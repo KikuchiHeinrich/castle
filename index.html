@@ -368,6 +368,82 @@ b{font-weight:800}
   0%,100%{transform:translateY(0) skewY(0deg)}
   50%{transform:translateY(1px) skewY(-6deg) scaleX(.92)}
 }
+/* ---------- preview summoning circle & morph ---------- */
+.unit-stage.preview .unit-rig{
+  outline:2px dashed rgba(92,225,230,.78);outline-offset:1px;border-radius:8px;
+  background:rgba(92,225,230,.07);
+}
+.unit-stage.preview .unit-body{
+  opacity:.7;
+  filter:saturate(.85) drop-shadow(0 0 5px rgba(92,225,230,.6));
+  animation:ghostFlicker .72s steps(3,end) infinite;
+}
+.unit-stage.preview .unit-img{
+  filter:drop-shadow(0 2px 0 rgba(12,48,68,.7));
+}
+.summon-circle{
+  position:absolute;left:4px;right:4px;bottom:3px;height:18px;border-radius:50%;
+  border:2.5px dashed #5ce1e6;
+  background:radial-gradient(ellipse at center,rgba(92,225,230,.36) 0%,rgba(242,116,31,.12) 65%,transparent 100%);
+  box-shadow:0 0 10px rgba(92,225,230,.35);
+  animation:summonPulse 1.1s steps(3,end) infinite;
+}
+.summon-circle::after{
+  content:"";position:absolute;inset:3px 7px;border-radius:50%;
+  border:1.5px dashed var(--gold2);opacity:.75;
+}
+.unit-tag.pv{
+  background:var(--orange);color:#fff;border-style:dashed;border-color:#ffe066;
+}
+.unit-stage.reinforce-pv .unit-ground{
+  box-shadow:0 0 0 2px rgba(92,225,230,.7),0 2px 0 rgba(0,0,0,.55);
+}
+.unit-stage.reinforce-pv .unit-rig{
+  outline:2px dashed rgba(255,224,102,.7);outline-offset:2px;border-radius:8px;
+}
+.morph-arrow{
+  font-family:var(--mono);font-size:18px;font-weight:900;color:var(--gold2);
+  align-self:center;text-shadow:2px 2px 0 var(--border);margin:0 -4px;
+}
+.unit-stage.morph .unit-rig{animation:unitMorphHop .34s steps(4,end) both}
+.unit-stage.summon .unit-rig{animation:unitSummonPop .28s steps(3,end) both}
+.poof-ring{
+  position:absolute;left:50%;bottom:26px;width:0;height:0;pointer-events:none;z-index:4;
+}
+.poof-ring i{
+  position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;
+  background:#aef6ff;border:1px solid var(--border);
+  animation:poofBit .36s steps(4,end) both;
+}
+.poof-ring i:nth-child(1){--dx:-24px;--dy:-18px}
+.poof-ring i:nth-child(2){--dx:24px;--dy:-18px}
+.poof-ring i:nth-child(3){--dx:-28px;--dy:4px;background:var(--gold2)}
+.poof-ring i:nth-child(4){--dx:28px;--dy:4px;background:var(--gold2)}
+.poof-ring i:nth-child(5){--dx:-10px;--dy:-28px}
+.poof-ring i:nth-child(6){--dx:12px;--dy:-26px;background:#ff9f43}
+@keyframes ghostFlicker{
+  0%,100%{opacity:.72;transform:translateY(0)}
+  33%{opacity:.54;transform:translateY(1px)}
+  66%{opacity:.78;transform:translateY(-1px)}
+}
+@keyframes summonPulse{
+  0%,100%{transform:scaleX(1);opacity:.9}
+  50%{transform:scaleX(1.06);opacity:.65}
+}
+@keyframes unitMorphHop{
+  0%{opacity:.2;transform:translateY(6px) scale(1.18,.82);filter:brightness(2.3) contrast(1.8)}
+  45%{opacity:.85;transform:translateY(-10px) scale(.92,1.12);filter:brightness(1.4) drop-shadow(0 0 6px #5ce1e6)}
+  100%{opacity:1;transform:none;filter:none}
+}
+@keyframes unitSummonPop{
+  0%{opacity:0;transform:translateY(10px) scale(.7);filter:brightness(2)}
+  60%{opacity:.9;transform:translateY(-5px) scale(1.06)}
+  100%{opacity:1;transform:none;filter:none}
+}
+@keyframes poofBit{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}
+}
 
 /* ---------- cards ---------- */
 .card{
@@ -1073,17 +1149,24 @@ function unitStageHTML(p,o={}){
   const openSrc=o.hooded?hoodedDataURL(p.h,false):avSpriteURL(o.type,false);
   const shutSrc=o.hooded?hoodedDataURL(p.h,true):avSpriteURL(o.type,true);
   const label=o.label||(o.hooded?'? 未知':tName(o.type));
-  return`<div class="unit-stage ${p.folded?'folded':''} ${cls}" style="--h:${p.h}">
-    <div class="unit-banner"><div class="flag-pole"></div><div class="flag-cloth" style="animation-delay:${bDelay}">${flagSVG(p.h)}</div></div>
-    <div class="unit-ground"></div>
-    <div class="unit-shadow" style="animation-delay:${bDelay}"></div>
+  const pvCls=o.preview?'preview ':'';
+  const rfCls=o.reinforcePreview?'reinforce-pv ':'';
+  const morphCls=o.morph?o.morph+' ':'';
+  const floor=o.preview
+    ?`<div class="summon-circle"></div>`
+    :`<div class="unit-banner"><div class="flag-pole"></div><div class="flag-cloth" style="animation-delay:${bDelay}">${flagSVG(p.h)}</div></div>
+      <div class="unit-ground"></div>
+      <div class="unit-shadow" style="animation-delay:${bDelay}"></div>`;
+  const poof=o.morph?`<div class="poof-ring"><i></i><i></i><i></i><i></i><i></i><i></i></div>`:'';
+  return`<div class="unit-stage ${p.folded?'folded':''} ${pvCls}${rfCls}${morphCls}${cls}" style="--h:${p.h}">
+    ${floor}${poof}
     <div class="unit-rig">
       <div class="unit-body" style="animation-delay:${bDelay}">
         <img class="unit-img open" src="${openSrc}" alt="${label}">
         <img class="unit-img shut" src="${shutSrc}" alt="" style="animation-delay:${delay}">
       </div>
     </div>
-    <div class="unit-tag ${o.hooded?'hood':''}">${label}</div>
+    <div class="unit-tag ${o.hooded?'hood':o.preview?'pv':''}">${label}</div>
   </div>`;
 }
 function glyphHTML(t,junk=0){
@@ -1174,7 +1257,7 @@ const byRank=(a,b)=>b.r-a.r||SUITS[b.s].w-SUITS[a.s].w;
 let G=null;
 const UI={cfg:{opp:1,mult:1,chips:100},sel:new Set(),extra:null,sort:'rank',confirmFold:false,coachOn:true,coachStep:0,coachDone:false,
   learnTab:0,drawer:false,learn:false,fresh:new Set(),dealAll:false,lastPot:0,resultAnim:false,timer:null,landing:true,end:null,
-  prevState:{},prevBet:{},justRaisedId:null,lastPrimaryMode:null,lastPrimaryBg:null,settleStage:0,settleDone:false,settleTimers:[],settleRaf:null};
+  prevState:{},prevBet:{},justRaisedId:null,lastPrimaryMode:null,lastPrimaryBg:null,lastPreviewType:null,settleStage:0,settleDone:false,settleTimers:[],settleRaf:null};
 try{UI.coachDone=localStorage.getItem('castle_coach_done')==='1';UI.coachOn=!UI.coachDone;}catch(e){}
 const AIS=[{name:'小林',ch:'林',h:205},{name:'阿澈',ch:'澈',h:28},{name:'白露',ch:'露',h:150}];
 const me=()=>G.players[0];
@@ -1203,7 +1286,7 @@ function newGame(){
   for(let i=0;i<UI.cfg.opp;i++)players.push({id:i+1,...AIS[i],human:false});
   players.forEach(p=>{Object.assign(p,{chips:UI.cfg.chips,hand:[],field:[],batches:[],bet:0,paid:0,folded:false,agreed:false,ready:false,out:false,raises:0,aggr:.5+Math.random()*.4,delta:0,start:UI.cfg.chips});});
   G={players,mult:UI.cfg.mult,ante:1,round:0,pot:0,turn:0,phase:'bet',log:[],result:null};
-  UI.end=null;UI.landing=false;UI.lastPot=0;UI.prevState={};UI.prevBet={};UI.justRaisedId=null;UI.lastPrimaryMode=null;
+  UI.end=null;UI.landing=false;UI.lastPot=0;UI.prevState={};UI.prevBet={};UI.justRaisedId=null;UI.lastPrimaryMode=null;UI.lastPreviewType=null;
   startRound();
 }
 function log(who,text){G.log.unshift({who,text});if(G.log.length>30)G.log.pop();}
@@ -1219,7 +1302,7 @@ function startRound(){
     const a=Math.min(G.ante,p.chips);p.chips-=a;p.paid=a;G.pot+=a;
   });
   UI.sel.clear();UI.extra=null;UI.confirmFold=false;UI.dealAll=true;
-  UI.prevState={};UI.prevBet={};UI.justRaisedId=null;UI.lastPrimaryMode=null;UI.lastPrimaryBg=null;
+  UI.prevState={};UI.prevBet={};UI.justRaisedId=null;UI.lastPrimaryMode=null;UI.lastPrimaryBg=null;UI.lastPreviewType=null;
   G.turn=G.players.indexOf(al[(G.round-1)%al.length]);
   log('',`第 ${G.round} 回合开始，每人交 ${G.ante} 底注`);
   scheduleTurn();
@@ -1634,7 +1717,13 @@ function renderMe(){
   const pillTxt=pl.turn?'轮到你':(p.folded?'已弃牌':p.agreed?'✓ 同意摊牌':'等待中');
   const modeChanged=Boolean(pl.turn&&UI.lastPrimaryMode!==null&&UI.lastPrimaryMode!==pl.mode);
   const prevBg=UI.lastPrimaryBg;
-  const myUnit=ev?unitStageHTML(p,{type:ev.type}):'';
+  const pvDiff=Boolean(pv&&(!ev||pv.type!==ev.type));
+  const pvMorph=pv?(UI.lastPreviewType===null?'summon':(UI.lastPreviewType!==pv.type?'morph':'')):'';
+  const myUnit=ev
+    ?(unitStageHTML(p,{type:ev.type,reinforcePreview:Boolean(pv&&pv.type===ev.type)})
+      +(pvDiff?`<span class="morph-arrow">→</span>`+unitStageHTML(p,{type:pv.type,preview:true,morph:pvMorph,label:'预 · '+tName(pv.type)}):''))
+    :(pv?unitStageHTML(p,{type:pv.type,preview:true,morph:pvMorph,label:'预 · '+tName(pv.type)}):'');
+  UI.lastPreviewType=pv?pv.type:null;
   $('#me').innerHTML=`
   <div class="field-zone" id="field">
     <div class="zlabel"><h3>出战区</h3><div class="eval-inline">${evalHTML}</div><div class="r"><span class="turn-pill wait">已出 ${p.field.length} 张</span></div></div>
