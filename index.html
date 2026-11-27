@@ -63,6 +63,7 @@ b{font-weight:800}
 .app.shake-sm{animation:shakeSm .26s cubic-bezier(.36,.07,.19,.97) both}
 .app.shake-md{animation:shakeMd .36s cubic-bezier(.36,.07,.19,.97) both}
 .app.shake-lg{animation:shakeLg .48s cubic-bezier(.36,.07,.19,.97) both}
+.app.shake-xl{animation:shakeXl .62s cubic-bezier(.36,.07,.19,.97) both}
 .sidebar{
   background:var(--panel2);border:4px solid var(--border);border-radius:10px;
   box-shadow:6px 6px 0 #0a0b0e;padding:10px;
@@ -443,6 +444,202 @@ b{font-weight:800}
 @keyframes poofBit{
   0%{opacity:1;transform:translate(0,0) scale(1)}
   100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}
+}
+
+/* ---------- deploy entrances (T1-T5, reinforce, opp) ---------- */
+.opp-deploy-banner{
+  position:absolute;right:10px;bottom:8px;z-index:8;pointer-events:none;
+  padding:2px 10px;border-radius:4px;border:2.5px solid var(--border);
+  background:var(--orange);color:#fff;font-size:12px;font-weight:900;letter-spacing:.1em;
+  box-shadow:3px 3px 0 var(--border);
+  animation:oppBannerSlide .9s cubic-bezier(.2,.9,.3,1) both;
+}
+.unit-stage.deploy-opp .unit-rig{animation:unitDrop .42s steps(5,end) both}
+.unit-stage.deploy-rf .unit-rig{animation:unitReinforce .34s steps(3,end) both}
+.unit-stage.deploy-t1 .unit-rig{animation:unitDrop .45s steps(5,end) both}
+.unit-stage.deploy-t2 .unit-rig{animation:unitDrop .56s steps(6,end) both}
+.unit-stage.deploy-t3 .unit-rig{animation:unitDropBig .72s steps(6,end) both}
+.unit-stage.deploy-t4 .unit-rig,.unit-stage.deploy-t5 .unit-rig{animation:unitDropBig .8s steps(6,end) both}
+.dust-puff{
+  position:absolute;left:50%;bottom:8px;width:0;height:0;pointer-events:none;z-index:4;
+}
+.dust-puff i{
+  position:absolute;width:8px;height:6px;margin:-3px 0 0 -4px;border-radius:2px;
+  background:#e6dcc8;border:1px solid var(--border);
+  animation:dustOut .48s steps(4,end) both;
+}
+.dust-puff i:nth-child(1){--dx:-26px;--dy:-4px}
+.dust-puff i:nth-child(2){--dx:26px;--dy:-4px}
+.dust-puff i:nth-child(3){--dx:-18px;--dy:-12px}
+.dust-puff i:nth-child(4){--dx:18px;--dy:-12px}
+.light-ray{
+  position:absolute;left:50%;bottom:10px;width:44px;height:120px;margin-left:-22px;
+  pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,rgba(255,240,140,0) 0%,rgba(255,232,102,.78) 55%,rgba(255,255,255,.95) 100%);
+  animation:rayFlash .72s ease-out both;
+}
+.circle-burst{
+  position:absolute;left:50%;bottom:4px;width:72px;height:24px;margin-left:-36px;
+  border-radius:50%;border:3px solid #5ce1e6;box-shadow:0 0 14px #ffe066;
+  pointer-events:none;z-index:1;animation:burstRing .8s ease-out both;
+}
+.spark-burst{position:absolute;left:50%;bottom:32px;width:0;height:0;pointer-events:none;z-index:5}
+.spark-burst i{
+  position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;
+  background:var(--gold2);border:1px solid var(--border);
+  animation:sparkFly .76s ease-out both;
+}
+.rf-ring{
+  position:absolute;left:50%;bottom:12px;width:54px;height:16px;margin-left:-27px;
+  border-radius:50%;border:2.5px solid var(--gold2);pointer-events:none;z-index:4;
+  animation:burstRing .38s ease-out both;
+}
+
+#deployFx{
+  position:fixed;inset:0;z-index:45;display:grid;place-items:center;
+  cursor:pointer;overflow:hidden;
+}
+#deployFx.t4{background:rgba(12,16,24,.32);animation:fxFlash4 1.55s ease-out both}
+#deployFx.t5{background:rgba(8,6,18,.78);animation:fxDim5 2.05s ease-out both}
+.dfx-stage{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;
+  pointer-events:none;
+}
+.dfx-halo{
+  position:absolute;top:-22px;width:150px;height:150px;border-radius:50%;
+  border:6px dashed var(--gold2);box-shadow:0 0 36px rgba(192,132,252,.85),inset 0 0 24px rgba(255,224,102,.55);
+  animation:haloSpin 1.9s linear both;
+}
+.dfx-crown{
+  width:40px;height:28px;margin-bottom:-6px;z-index:3;
+  animation:crownDrop .55s cubic-bezier(.2,.9,.3,1) both;
+}
+.dfx-unit{
+  width:112px;height:112px;image-rendering:pixelated;image-rendering:crisp-edges;z-index:2;
+  filter:drop-shadow(0 6px 0 rgba(0,0,0,.75));
+}
+#deployFx.t4 .dfx-unit{animation:unitZoom4 .7s cubic-bezier(.2,.9,.3,1) both}
+#deployFx.t5 .dfx-unit{animation:unitSlowMo5 1.8s cubic-bezier(.16,.84,.28,1) both}
+.dfx-banner{
+  position:relative;z-index:4;display:flex;align-items:center;gap:12px;
+  padding:10px 28px;border:4px solid var(--border);border-radius:8px;
+  background:linear-gradient(90deg,#1d2438 0%,#2b3654 50%,#1d2438 100%);
+  box-shadow:8px 8px 0 var(--border),0 0 26px rgba(255,224,102,.45);
+  animation:bannerSlide .42s cubic-bezier(.2,.95,.3,1) both;
+}
+#deployFx.t5 .dfx-banner{
+  background:linear-gradient(90deg,#2a123f 0%,#4f1d73 50%,#2a123f 100%);
+  border-color:var(--gold2);
+}
+.dfx-banner b{
+  font-family:var(--disp);font-size:34px;font-weight:900;letter-spacing:.18em;margin-right:-.18em;
+  color:var(--gold2);text-shadow:3px 3px 0 var(--border);
+}
+.dfx-stamp{
+  padding:3px 8px;border:3px solid var(--border);border-radius:5px;
+  background:var(--red);color:#fff;font-family:var(--disp);font-size:15px;font-weight:900;
+  transform:rotate(-8deg);box-shadow:2px 2px 0 var(--border);
+  animation:stampSlam .35s .35s cubic-bezier(.34,1.56,.64,1) both;
+}
+.dfx-storm{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.dfx-storm i{
+  position:absolute;width:10px;height:10px;border:1.5px solid var(--border);
+  animation:stormBit 1.4s ease-out both;
+}
+.dfx-skip{
+  position:fixed;right:18px;bottom:16px;font-size:12px;font-weight:900;
+  color:var(--ink2);background:#14171d;border:2px solid var(--border);
+  padding:4px 10px;border-radius:5px;opacity:.85;
+}
+@keyframes oppBannerSlide{
+  0%{opacity:0;transform:translateX(18px) scale(.85)}
+  20%{opacity:1;transform:none}
+  80%{opacity:1;transform:none}
+  100%{opacity:0;transform:translateY(-6px)}
+}
+@keyframes unitDrop{
+  0%{opacity:0;transform:translateY(-36px) scale(.9,1.15)}
+  65%{opacity:1;transform:translateY(3px) scale(1.12,.88)}
+  100%{opacity:1;transform:none}
+}
+@keyframes unitDropBig{
+  0%{opacity:0;transform:translateY(-54px) scale(.8,1.25);filter:brightness(2)}
+  55%{opacity:1;transform:translateY(4px) scale(1.18,.84);filter:brightness(1.4)}
+  100%{opacity:1;transform:none;filter:none}
+}
+@keyframes unitReinforce{
+  0%{transform:scale(1)}
+  40%{transform:translateY(-8px) scale(1.08,.94)}
+  100%{transform:none}
+}
+@keyframes dustOut{
+  0%{opacity:.95;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}
+}
+@keyframes rayFlash{
+  0%{opacity:0;transform:scaleX(.2)}
+  25%{opacity:1;transform:scaleX(1.25)}
+  100%{opacity:0;transform:scaleX(.7)}
+}
+@keyframes burstRing{
+  0%{opacity:1;transform:scale(.4)}
+  100%{opacity:0;transform:scale(1.9)}
+}
+@keyframes sparkFly{
+  0%{opacity:1;transform:translate(0,0) scale(1.2)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}
+}
+@keyframes fxFlash4{
+  0%{background:rgba(255,255,255,.65)}
+  18%{background:rgba(16,24,42,.38)}
+  82%{opacity:1}
+  100%{opacity:0}
+}
+@keyframes fxDim5{
+  0%{background:rgba(255,238,170,.78)}
+  15%{background:rgba(10,6,22,.82)}
+  85%{opacity:1}
+  100%{opacity:0}
+}
+@keyframes bannerSlide{
+  0%{opacity:0;transform:translateX(-110px) skewX(-8deg)}
+  100%{opacity:1;transform:none}
+}
+@keyframes unitZoom4{
+  0%{opacity:0;transform:scale(.4) translateY(20px)}
+  60%{opacity:1;transform:scale(1.12)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes unitSlowMo5{
+  0%{opacity:0;transform:scale(.45) translateY(24px);filter:brightness(2.2)}
+  30%{opacity:1;transform:scale(1.08);filter:drop-shadow(0 0 18px #ffd23f)}
+  85%{opacity:1;transform:scale(1.2)}
+  100%{opacity:1;transform:scale(1.22)}
+}
+@keyframes haloSpin{
+  0%{opacity:0;transform:scale(.4) rotate(0deg)}
+  25%{opacity:1;transform:scale(1.08) rotate(60deg)}
+  100%{opacity:.85;transform:scale(1) rotate(220deg)}
+}
+@keyframes crownDrop{
+  0%{opacity:0;transform:translateY(-28px) scale(1.4)}
+  100%{opacity:1;transform:none}
+}
+@keyframes stampSlam{
+  0%{opacity:0;transform:scale(2.4) rotate(-18deg)}
+  100%{opacity:1;transform:rotate(-8deg)}
+}
+@keyframes stormBit{
+  0%{opacity:1;transform:translate(0,0) scale(1.1) rotate(0deg)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3) rotate(180deg)}
+}
+@keyframes shakeXl{
+  0%,100%{transform:none}
+  12%{transform:translate(-13px,7px) rotate(-2.1deg)}
+  28%{transform:translate(12px,-6px) rotate(2deg)}
+  44%{transform:translate(-9px,5px) rotate(-1.4deg)}
+  60%{transform:translate(7px,-4px) rotate(1deg)}
+  78%{transform:translate(-4px,2px) rotate(-.5deg)}
 }
 
 /* ---------- cards ---------- */
@@ -1158,8 +1355,23 @@ function unitStageHTML(p,o={}){
       <div class="unit-ground"></div>
       <div class="unit-shadow" style="animation-delay:${bDelay}"></div>`;
   const poof=o.morph?`<div class="poof-ring"><i></i><i></i><i></i><i></i><i></i><i></i></div>`:'';
-  return`<div class="unit-stage ${p.folded?'folded':''} ${pvCls}${rfCls}${morphCls}${cls}" style="--h:${p.h}">
-    ${floor}${poof}
+  const dp=o.deploy||0;
+  let fx='';
+  if(dp==='rf')fx=`<div class="rf-ring"></div>`;
+  else if(dp==='opp'||dp>=1){
+    fx=`<div class="dust-puff"><i></i><i></i><i></i><i></i></div>`;
+    if(dp>=2)fx+=`<div class="light-ray"></div>`;
+    if(dp>=3){
+      const sp=Array.from({length:8},(_,i)=>{
+        const a=(i/8)*Math.PI*2,dx=Math.round(Math.cos(a)*34),dy=Math.round(Math.sin(a)*28);
+        return`<i style="--dx:${dx}px;--dy:${dy}px;${i%2?'background:#5ce1e6':''}"></i>`;
+      }).join('');
+      fx+=`<div class="circle-burst"></div><div class="spark-burst">${sp}</div>`;
+    }
+  }
+  const dpCls=dp==='rf'?'deploy-rf':dp==='opp'?'deploy-opp':(dp>=1?`deploy-t${dp}`:'');
+  return`<div class="unit-stage ${p.folded?'folded':''} ${pvCls}${rfCls}${morphCls}${dpCls} ${cls}" style="--h:${p.h}">
+    ${floor}${poof}${fx}
     <div class="unit-rig">
       <div class="unit-body" style="animation-delay:${bDelay}">
         <img class="unit-img open" src="${openSrc}" alt="${label}">
@@ -1257,7 +1469,8 @@ const byRank=(a,b)=>b.r-a.r||SUITS[b.s].w-SUITS[a.s].w;
 let G=null;
 const UI={cfg:{opp:1,mult:1,chips:100},sel:new Set(),extra:null,sort:'rank',confirmFold:false,coachOn:true,coachStep:0,coachDone:false,
   learnTab:0,drawer:false,learn:false,fresh:new Set(),dealAll:false,lastPot:0,resultAnim:false,timer:null,landing:true,end:null,
-  prevState:{},prevBet:{},justRaisedId:null,lastPrimaryMode:null,lastPrimaryBg:null,lastPreviewType:null,settleStage:0,settleDone:false,settleTimers:[],settleRaf:null};
+  prevState:{},prevBet:{},justRaisedId:null,lastPrimaryMode:null,lastPrimaryBg:null,lastPreviewType:null,
+  deploy:null,deployHoldMs:0,deployTimers:[],settleStage:0,settleDone:false,settleTimers:[],settleRaf:null};
 try{UI.coachDone=localStorage.getItem('castle_coach_done')==='1';UI.coachOn=!UI.coachDone;}catch(e){}
 const AIS=[{name:'小林',ch:'林',h:205},{name:'阿澈',ch:'澈',h:28},{name:'白露',ch:'露',h:150}];
 const me=()=>G.players[0];
@@ -1266,10 +1479,46 @@ const live=()=>G.players.filter(p=>!p.out&&!p.folded);
 const maxBet=()=>Math.max(0,...live().map(p=>p.bet));
 const later=(fn,ms)=>{clearTimeout(UI.timer);UI.timer=setTimeout(fn,ms);};
 const reducedMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function unitTier(t){return t<=4?1:t<=9?2:t<=14?3:t<=18?4:5;}
+function clearDeploy(){
+  UI.deployTimers.forEach(id=>clearTimeout(id));
+  UI.deployTimers=[];
+  const fx=$('#deployFx');if(fx)fx.remove();
+}
+function skipDeploy(){
+  const fx=$('#deployFx');if(!fx)return;
+  clearDeploy();
+  if(G&&G.phase==='bet'&&!G.players[G.turn].human){later(aiAct,420);}
+}
+function launchDeployFx(d){
+  clearDeploy();
+  if(!d||d.kind!=='tier'||d.tier<4||reducedMotion()||!document.body||!document.body.appendChild)return;
+  const is5=d.tier>=5,dur=is5?2050:1550;
+  const el=document.createElement('div');
+  el.id='deployFx';el.className=is5?'t5':'t4';
+  const storm=Array.from({length:is5?20:10},(_,i)=>{
+    const ang=(i/(is5?20:10))*Math.PI*2,dist=120+(i%4)*55;
+    const dx=Math.round(Math.cos(ang)*dist),dy=Math.round(Math.sin(ang)*dist);
+    const col=is5?(i%2?'#ffd23f':'#c084fc'):(i%2?'#5ce1e6':'#ffe066');
+    return`<i style="left:50%;top:50%;background:${col};--dx:${dx}px;--dy:${dy}px;animation-delay:${(i%5)*45}ms"></i>`;
+  }).join('');
+  const crown=is5?`<svg class="dfx-crown" viewBox="0 0 20 14"><path fill="#ffd23f" stroke="#121317" stroke-width="1.5" d="M2 12L1 3l5 4 4-6 4 6 5-4-1 9z"/></svg>`:'';
+  const stamp=is5?`<span class="dfx-stamp">御</span>`:'';
+  el.innerHTML=`<div class="dfx-storm">${storm}</div>
+    <div class="dfx-stage">
+      ${is5?'<div class="dfx-halo"></div>':''}${crown}
+      <img class="dfx-unit" src="${avSpriteURL(d.type)}" alt="${tName(d.type)}">
+      <div class="dfx-banner"><b>${tName(d.type)}</b>${stamp}</div>
+    </div>
+    <div class="dfx-skip">点击跳过</div>`;
+  el.addEventListener('click',skipDeploy);
+  document.body.appendChild(el);
+  UI.deployTimers.push(setTimeout(()=>{el.remove();},dur));
+}
 function triggerShake(lvl){
   if(reducedMotion())return;
   const el=document.querySelector('.app');if(!el)return;
-  el.classList.remove('shake-sm','shake-md','shake-lg');
+  el.classList.remove('shake-sm','shake-md','shake-lg','shake-xl');
   void el.offsetWidth;
   el.classList.add('shake-'+lvl);
 }
@@ -1281,17 +1530,17 @@ function clearSettle(){
 }
 
 function newGame(){
-  clearTimeout(UI.timer);clearSettle();
+  clearTimeout(UI.timer);clearSettle();clearDeploy();
   const players=[{id:0,name:'你',ch:'你',h:42,human:true}];
   for(let i=0;i<UI.cfg.opp;i++)players.push({id:i+1,...AIS[i],human:false});
   players.forEach(p=>{Object.assign(p,{chips:UI.cfg.chips,hand:[],field:[],batches:[],bet:0,paid:0,folded:false,agreed:false,ready:false,out:false,raises:0,aggr:.5+Math.random()*.4,delta:0,start:UI.cfg.chips});});
   G={players,mult:UI.cfg.mult,ante:1,round:0,pot:0,turn:0,phase:'bet',log:[],result:null};
-  UI.end=null;UI.landing=false;UI.lastPot=0;UI.prevState={};UI.prevBet={};UI.justRaisedId=null;UI.lastPrimaryMode=null;UI.lastPreviewType=null;
+  UI.end=null;UI.landing=false;UI.lastPot=0;UI.prevState={};UI.prevBet={};UI.justRaisedId=null;UI.lastPrimaryMode=null;UI.lastPreviewType=null;UI.deploy=null;UI.deployHoldMs=0;
   startRound();
 }
 function log(who,text){G.log.unshift({who,text});if(G.log.length>30)G.log.pop();}
 function startRound(){
-  clearSettle();
+  clearSettle();clearDeploy();
   G.round++;G.pot=0;G.result=null;G.phase='bet';
   const al=alive();
   const used=new Set(al.flatMap(p=>p.hand.map(c=>c.id)));
@@ -1302,7 +1551,7 @@ function startRound(){
     const a=Math.min(G.ante,p.chips);p.chips-=a;p.paid=a;G.pot+=a;
   });
   UI.sel.clear();UI.extra=null;UI.confirmFold=false;UI.dealAll=true;
-  UI.prevState={};UI.prevBet={};UI.justRaisedId=null;UI.lastPrimaryMode=null;UI.lastPrimaryBg=null;UI.lastPreviewType=null;
+  UI.prevState={};UI.prevBet={};UI.justRaisedId=null;UI.lastPrimaryMode=null;UI.lastPrimaryBg=null;UI.lastPreviewType=null;UI.deploy=null;UI.deployHoldMs=0;
   G.turn=G.players.indexOf(al[(G.round-1)%al.length]);
   log('',`第 ${G.round} 回合开始，每人交 ${G.ante} 底注`);
   scheduleTurn();
@@ -1310,6 +1559,7 @@ function startRound(){
 }
 function scheduleTurn(){
   render();
+  const hold=UI.deployHoldMs||0;UI.deployHoldMs=0;
   if(G.phase!=='bet')return;
   const p=G.players[G.turn];
   if(p.human){
@@ -1317,7 +1567,7 @@ function scheduleTurn(){
     coachEvent('myturn');
     if(p.field.length)coachEvent('myturnAgain');
   }else{
-    later(aiAct,850+Math.random()*700);
+    later(aiAct,Math.max(850+Math.random()*700,hold));
   }
 }
 function clearAgreed(){G.players.forEach(p=>p.agreed=false);}
@@ -1339,20 +1589,32 @@ function act(p,addIds,extra){
   const raised=p.bet+extra>mb;
   let txt=[];
   if(cards.length){
+    const prevEv=p.field.length?best(p.field):null;
     p.hand=p.hand.filter(c=>!addIds.includes(c.id));
     const sorted=[...cards].sort(byRank);
     p.field.push(...cards);
     p.batches.push({cards:sorted,reveal:revealOf(cards)});
     cards.forEach(c=>UI.fresh.add(c.id));
     clearAgreed();
+    const newEv=best(p.field);
+    if(p.human){
+      if(prevEv&&newEv.type===prevEv.type)UI.deploy={id:p.id,kind:'reinforce',type:newEv.type,tier:0};
+      else UI.deploy={id:p.id,kind:'tier',type:newEv.type,tier:unitTier(newEv.type)};
+    }else{
+      UI.deploy={id:p.id,kind:'opp',first:!prevEv};
+    }
     const pub=revealOf(cards);
     const first=p.batches.length===1;
     txt.push(`${first?'打出':'加牌'} ${cards.length} 张`+(pub?`，公开 <em>${cardTxt(sorted[0])}</em>`:'，暗扣'));
   }
   p.chips-=extra;p.bet+=extra;G.pot+=extra;
   if(raised){clearAgreed();p.raises++;UI.justRaisedId=p.id;}
-  if(raised)triggerShake(extra>=4||p.bet>=6?'lg':(extra>=2||p.bet>=4?'md':'sm'));
-  else if(cards.length&&p.batches.length>1)triggerShake('sm');
+  const dTier=(UI.deploy&&UI.deploy.kind==='tier')?UI.deploy.tier:0;
+  if(dTier>=5)triggerShake('xl');
+  else if(dTier===4)triggerShake('lg');
+  else if(raised)triggerShake(extra>=4||p.bet>=6?'lg':(extra>=2||p.bet>=4?'md':'sm'));
+  else if(dTier===3)triggerShake('md');
+  else if(dTier===2||(cards.length&&p.batches.length>1))triggerShake('sm');
   if(extra>0){
     if(!cards.length)txt.push(raised?`加注到 <em>${p.bet}</em>`:`跟注，补 ${extra}`);
     else txt.push(`投入 ${extra}（累计 ${p.bet}）`);
@@ -1577,6 +1839,14 @@ function render(){
   renderLanding();
   if(!G){return;}
   renderTop();renderOpps();renderCenter();renderMe();renderOverlay();renderDrawer();renderLearn();
+  const d=UI.deploy;
+  if(d&&d.kind==='tier'&&d.tier>=4&&!reducedMotion()){
+    UI.deployHoldMs=d.tier>=5?2050:1550;
+    launchDeployFx(d);
+  }else{
+    UI.deployHoldMs=0;
+  }
+  UI.deploy=null;
   UI.fresh.clear();UI.dealAll=false;UI.resultAnim=false;
   G.players.forEach(p=>{UI.prevState[p.id]=stKey(p);UI.prevBet[p.id]=p.bet;});
   UI.justRaisedId=null;
@@ -1627,8 +1897,10 @@ function renderOpps(){
     const gap=liveP?Math.max(0,mb-p.bet):0;
     const tokCls=gap>0?'behind':(liveP&&p.bet>0&&p.bet===mb?'ok':'');
     const batches=p.batches.map(b=>`<div class="batch">${[...b.cards].sort((x,y)=>(y.id===b.reveal)-(x.id===b.reveal)).map(c=>c.id===b.reveal?cardHTML(c,{cls:'sm pub '+(UI.fresh.has(c.id)?'enter':'')}):cardHTML(c,{back:true,cls:'sm '+(UI.fresh.has(c.id)?'enter':'')})).join('')}</div>`).join('');
-    const oppUnit=p.field.length?unitStageHTML(p,{hooded:true,cls:'sm-pad'}):'';
+    const oppDp=UI.deploy&&UI.deploy.kind==='opp'&&UI.deploy.id===p.id;
+    const oppUnit=p.field.length?unitStageHTML(p,{hooded:true,cls:'sm-pad',deploy:oppDp?'opp':0}):'';
     return`<div class="opp ${stateTintCls(sk)} ${animCls}">
+      ${oppDp?`<div class="opp-deploy-banner">${UI.deploy.first?'出兵':'增援'}</div>`:''}
       <div class="oh">${avatar(p)}<div><div class="oname">${p.name}</div><div class="osub">手牌 ${p.out?0:p.hand.length}</div></div>
         <div class="obet-hero">
           <div class="obet-lbl"><span>已押</span>${gap>0?`<span class="gap-tag">-${gap}</span>`:''}</div>
@@ -1717,10 +1989,11 @@ function renderMe(){
   const pillTxt=pl.turn?'轮到你':(p.folded?'已弃牌':p.agreed?'✓ 同意摊牌':'等待中');
   const modeChanged=Boolean(pl.turn&&UI.lastPrimaryMode!==null&&UI.lastPrimaryMode!==pl.mode);
   const prevBg=UI.lastPrimaryBg;
+  const myDp=(UI.deploy&&UI.deploy.id===p.id)?(UI.deploy.kind==='reinforce'?'rf':UI.deploy.tier):0;
   const pvDiff=Boolean(pv&&(!ev||pv.type!==ev.type));
   const pvMorph=pv?(UI.lastPreviewType===null?'summon':(UI.lastPreviewType!==pv.type?'morph':'')):'';
   const myUnit=ev
-    ?(unitStageHTML(p,{type:ev.type,reinforcePreview:Boolean(pv&&pv.type===ev.type)})
+    ?(unitStageHTML(p,{type:ev.type,reinforcePreview:Boolean(pv&&pv.type===ev.type),deploy:myDp})
       +(pvDiff?`<span class="morph-arrow">→</span>`+unitStageHTML(p,{type:pv.type,preview:true,morph:pvMorph,label:'预 · '+tName(pv.type)}):''))
     :(pv?unitStageHTML(p,{type:pv.type,preview:true,morph:pvMorph,label:'预 · '+tName(pv.type)}):'');
   UI.lastPreviewType=pv?pv.type:null;
@@ -1982,7 +2255,7 @@ document.addEventListener('click',e=>{
     case'cfgMult':UI.cfg.mult=+t.dataset.v;renderLanding();break;
     case'coachToggleLand':UI.coachOn=!UI.coachOn;if(UI.coachOn)UI.coachStep=0;renderLanding();break;
     case'start':if(UI.coachOn)UI.coachStep=0;newGame();break;
-    case'home':clearTimeout(UI.timer);clearSettle();G=null;UI.landing=true;UI.end=null;UI.drawer=false;UI.learn=false;
+    case'home':clearTimeout(UI.timer);clearSettle();clearDeploy();G=null;UI.landing=true;UI.end=null;UI.drawer=false;UI.learn=false;
       $('#top').innerHTML='';$('#opps').innerHTML='';$('#center').innerHTML='';$('#me').innerHTML='';$('#overlay').innerHTML='';$('#coach').innerHTML='';renderLanding();break;
     case'sel':toggleSel(t.dataset.id);break;
     case'sort':UI.sort=UI.sort==='rank'?'suit':'rank';render();break;
