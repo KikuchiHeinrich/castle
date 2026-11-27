@@ -642,6 +642,173 @@ b{font-weight:800}
   78%{transform:translate(-4px,2px) rotate(-.5deg)}
 }
 
+/* ---------- showdown battlefield overlay ---------- */
+.battle-stage{
+  position:relative;width:min(900px,100%);height:430px;overflow:hidden;
+  border-radius:12px;border:4px solid var(--border);
+  background:linear-gradient(180deg,#121728 0%,#1f2a42 56%,#2b364a 74%,#1a202c 74%);
+  box-shadow:10px 10px 0 #08090c;cursor:pointer;user-select:none;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.btl-stars{
+  position:absolute;inset:0 0 110px 0;pointer-events:none;opacity:.55;
+  background-image:
+    radial-gradient(2px 2px at 14% 18%,#fff9e8 99%,transparent),
+    radial-gradient(2px 2px at 33% 11%,#ffe066 99%,transparent),
+    radial-gradient(2px 2px at 64% 22%,#fff9e8 99%,transparent),
+    radial-gradient(2px 2px at 84% 14%,#ffe066 99%,transparent),
+    radial-gradient(2px 2px at 48% 28%,#cfd6de 99%,transparent);
+}
+.btl-hud{
+  position:relative;z-index:10;padding:10px 14px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:rgba(14,16,22,.82);border-bottom:3px solid var(--border);
+}
+.btl-title{font-family:var(--disp);font-size:18px;color:var(--gold2);letter-spacing:.12em;text-shadow:2px 2px 0 var(--border)}
+.btl-pips{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.btl-pip{
+  padding:3px 9px;border-radius:4px;border:2px solid var(--border);
+  background:#1c212c;color:var(--muted);font-size:11.5px;font-weight:900;
+  transition:background .15s,color .15s,transform .18s;
+}
+.btl-pip.tie{background:#343c4e;color:var(--ink);transform:scale(1.04)}
+.btl-pip.win{background:var(--gold2);color:var(--border);transform:scale(1.1);box-shadow:0 0 10px rgba(255,224,102,.5)}
+.btl-msg{
+  position:relative;z-index:10;align-self:center;margin-top:6px;
+  padding:4px 14px;border-radius:6px;border:2.5px solid var(--border);
+  background:#14171d;color:var(--ink);font-size:13.5px;font-weight:900;
+  box-shadow:3px 3px 0 var(--border);min-height:28px;
+}
+.btl-msg b{color:var(--gold2)}
+.btl-arena{
+  position:relative;flex:1;width:100%;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 24px 66px;
+}
+.btl-ground{
+  position:absolute;left:0;right:0;bottom:0;height:74px;z-index:1;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 16px,transparent 16px 32px),
+    linear-gradient(180deg,#398e57 0 12px,#2a6b41 12px 18px,#524030 18px 42px,#3a2d22 42px 74px);
+  border-top:4px solid var(--border);
+}
+.btl-castles{
+  position:absolute;left:0;right:0;bottom:70px;z-index:2;pointer-events:none;
+  display:flex;justify-content:space-between;padding:0 12px;
+}
+.btl-castle-col{display:flex;gap:8px;align-items:flex-end}
+.btl-castle{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:opacity .3s,filter .3s;
+}
+.btl-castle.dim{opacity:.42;filter:grayscale(.7)}
+.btl-castle svg{width:76px;height:86px;shape-rendering:crispEdges;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.55))}
+.btl-castle span{
+  font-size:11px;font-weight:900;padding:1px 7px;border-radius:4px;
+  border:2px solid var(--border);background:hsl(var(--h),58%,38%);color:#fff;
+}
+.btl-sides{
+  position:relative;z-index:5;width:100%;display:flex;justify-content:space-between;align-items:flex-end;
+  padding:0 54px;
+}
+.btl-side{display:flex;gap:14px;align-items:flex-end}
+.btl-unit{
+  position:relative;width:88px;height:112px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  transition:transform .4s steps(5,end),opacity .35s;
+}
+.btl-unit.left{--dir:1}
+.btl-unit.right{--dir:-1}
+.btl-sprite-wrap{
+  position:relative;width:80px;height:80px;transform-origin:bottom center;
+}
+.btl-sprite{
+  width:80px;height:80px;display:block;image-rendering:pixelated;image-rendering:crisp-edges;
+  filter:drop-shadow(0 3px 0 rgba(0,0,0,.7));
+}
+.btl-unit.right .btl-sprite{transform:scaleX(-1)}
+.btl-name{
+  margin-top:4px;padding:2px 7px;border-radius:4px;border:2px solid var(--border);
+  background:var(--panel3);color:#fff;font-size:11.5px;font-weight:900;white-space:nowrap;
+  box-shadow:2px 2px 0 var(--border);
+}
+.btl-name.secret{background:#161922;color:var(--gold2)}
+.btl-hood-poof,.btl-smoke{
+  position:absolute;left:50%;top:36%;width:0;height:0;pointer-events:none;z-index:8;
+}
+.btl-hood-poof i,.btl-smoke i{
+  position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:2px;
+  background:#cfd6de;border:1.5px solid var(--border);opacity:0;
+}
+.btl-vflag{
+  position:absolute;right:-16px;bottom:22px;width:26px;height:52px;opacity:0;pointer-events:none;z-index:6;
+}
+.btl-vflag .vpole{position:absolute;left:0;bottom:0;width:4px;height:50px;background:#fff4cc;border:1.5px solid var(--border)}
+.btl-vflag .vcloth{position:absolute;left:4px;top:3px;width:22px;height:16px}
+.btl-vflag .vcloth svg{width:100%;height:100%;shape-rendering:crispEdges}
+.btl-sparkle{position:absolute;left:50%;top:32%;width:0;height:0;pointer-events:none;z-index:9}
+.btl-sparkle i{
+  position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;opacity:0;
+  background:var(--gold2);border:1px solid var(--border);
+}
+
+/* battle phases */
+.battle-stage.ph-reveal .btl-hood-poof i{animation:poofBit .42s steps(4,end) both}
+.battle-stage.ph-reveal .btl-unit.revealed .btl-sprite-wrap{animation:unhoodPop .34s steps(3,end) both}
+.battle-stage.ph-march .btl-unit.left{transform:translateX(150px)}
+.battle-stage.ph-march .btl-unit.right{transform:translateX(-150px)}
+.battle-stage.ph-march .btl-unit .btl-sprite-wrap{animation:marchHop .36s steps(2,end) 2}
+.battle-stage.fold-mode.ph-march .btl-unit.left{transform:translateX(260px)}
+.battle-stage.ph-tie .btl-unit.left{animation:tieBumpL .4s steps(4,end) both}
+.battle-stage.ph-tie .btl-unit.right{animation:tieBumpR .4s steps(4,end) both}
+.battle-stage.ph-strike .btl-unit.is-win{z-index:9;animation:winLunge .55s steps(5,end) both}
+.battle-stage.ph-strike .btl-unit.is-lose{animation:loseKnock .62s steps(5,end) forwards}
+.battle-stage.ph-strike .btl-unit.is-lose .btl-smoke i{animation:smokeFade .6s .18s steps(4,end) both}
+.battle-stage.ph-victory .btl-unit.is-lose{opacity:0;pointer-events:none}
+.battle-stage.ph-victory .btl-unit.is-win{
+  transform:translateX(calc(var(--dir) * 180px))!important;z-index:9;
+}
+.battle-stage.fold-mode.ph-victory .btl-unit.is-win{transform:translateX(260px)!important}
+.battle-stage.ph-victory .btl-unit.is-win .btl-sprite-wrap{animation:winJump .55s steps(3,end) infinite}
+.battle-stage.ph-victory .btl-unit.is-win .btl-vflag{opacity:1;animation:flagPlant .32s steps(3,end) both}
+.battle-stage.ph-victory .btl-unit.is-win .btl-sparkle i{animation:sparkFly .75s ease-out infinite}
+
+.btl-fx{position:absolute;inset:0;pointer-events:none;z-index:12;display:grid;place-items:center}
+.btl-slash{width:130px;height:130px;opacity:0}
+.btl-clash{width:76px;height:76px;opacity:0;position:absolute}
+.btl-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:13}
+.battle-stage.ph-tie .btl-clash{animation:clashPop .38s steps(3,end) both}
+.battle-stage.ph-strike .btl-slash{animation:slashHit .42s .1s steps(4,end) both}
+.battle-stage.ph-strike .btl-flash{animation:hitFlash .28s .12s ease-out both}
+
+@keyframes unhoodPop{0%{transform:scale(.85);filter:brightness(2)}100%{transform:none;filter:none}}
+@keyframes marchHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes tieBumpL{0%{transform:translateX(150px)}35%{transform:translateX(215px) scale(1.06)}100%{transform:translateX(150px)}}
+@keyframes tieBumpR{0%{transform:translateX(-150px)}35%{transform:translateX(-215px) scale(1.06)}100%{transform:translateX(-150px)}}
+@keyframes clashPop{0%{opacity:1;transform:scale(.5) rotate(0deg)}60%{opacity:1;transform:scale(1.2) rotate(25deg)}100%{opacity:0;transform:scale(1.4)}}
+@keyframes winLunge{
+  0%{transform:translateX(calc(var(--dir) * 150px))}
+  35%{transform:translateX(calc(var(--dir) * 235px)) scale(1.14)}
+  100%{transform:translateX(calc(var(--dir) * 180px))}
+}
+@keyframes loseKnock{
+  0%{transform:translateX(calc(var(--dir) * 150px));opacity:1}
+  25%{transform:translateX(calc(var(--dir) * 90px)) rotate(calc(var(--dir) * 12deg));filter:brightness(3)}
+  65%{transform:translateX(calc(var(--dir) * 55px)) translateY(14px) rotate(calc(var(--dir) * 24deg));opacity:.55;filter:grayscale(1)}
+  100%{transform:translateX(calc(var(--dir) * 40px)) translateY(24px);opacity:0}
+}
+@keyframes smokeFade{
+  0%{opacity:1;transform:translate(0,0) scale(.9)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5)}
+}
+@keyframes slashHit{
+  0%{opacity:0;transform:scale(.5) rotate(-25deg)}
+  30%{opacity:1;transform:scale(1.15) rotate(5deg)}
+  100%{opacity:0;transform:scale(1.3) rotate(18deg)}
+}
+@keyframes hitFlash{0%{opacity:.55}100%{opacity:0}}
+@keyframes winJump{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px) scale(1.04)}}
+@keyframes flagPlant{0%{opacity:0;transform:translateY(-28px)}100%{opacity:1;transform:none}}
+
 /* ---------- cards ---------- */
 .card{
   width:var(--cw);height:var(--ch);border-radius:7px;position:relative;flex:none;
@@ -1470,7 +1637,7 @@ let G=null;
 const UI={cfg:{opp:1,mult:1,chips:100},sel:new Set(),extra:null,sort:'rank',confirmFold:false,coachOn:true,coachStep:0,coachDone:false,
   learnTab:0,drawer:false,learn:false,fresh:new Set(),dealAll:false,lastPot:0,resultAnim:false,timer:null,landing:true,end:null,
   prevState:{},prevBet:{},justRaisedId:null,lastPrimaryMode:null,lastPrimaryBg:null,lastPreviewType:null,
-  deploy:null,deployHoldMs:0,deployTimers:[],settleStage:0,settleDone:false,settleTimers:[],settleRaf:null};
+  deploy:null,deployHoldMs:0,deployTimers:[],battleDone:false,settleStage:0,settleDone:false,settleTimers:[],settleRaf:null};
 try{UI.coachDone=localStorage.getItem('castle_coach_done')==='1';UI.coachOn=!UI.coachDone;}catch(e){}
 const AIS=[{name:'小林',ch:'林',h:205},{name:'阿澈',ch:'澈',h:28},{name:'白露',ch:'露',h:150}];
 const me=()=>G.players[0];
@@ -1650,12 +1817,147 @@ function settle(winner,mode,rows,step,second){
   G.players.forEach(p=>{if(p.out)return;p.delta=(p===winner?pot:0)-p.paid-p.bet;if(p===winner)p.chips+=pot;p.ready=!p.human;});
   G.phase='result';G.result={mode,winner,pot,rows,step,second};
   UI.resultAnim=!red;UI.sel.clear();UI.confirmFold=false;
+  UI.battleDone=red;
   UI.settleStage=red?5:1;UI.settleDone=red;
   triggerShake(winner===me()?'lg':'md');
   log('',`${winner.name==='你'?'你':winner.name} 拿走奖池 ${pot}`);
   render();
   if(red)coachEvent('result');
-  else startSettleSequence();
+  else startBattleSequence();
+}
+function castleSilhouetteSVG(hue){
+  return`<svg viewBox="0 0 32 36"><path fill="hsl(${hue},45%,24%)" stroke="#121317" stroke-width="1.5" d="M2 35V12h4v3h3v-3h4v3h6v-3h4v3h3v-3h4v23z"/><path fill="hsl(${hue},55%,36%)" d="M4 14h24v19H4z"/><path fill="#121317" d="M12 34v-9a4 4 0 0 1 8 0v9z"/><path fill="hsl(${hue},75%,54%)" d="M15 4h2v8h-2zm2 0h7v4h-7z"/></svg>`;
+}
+function judgeLine(R){
+  if(R.mode!=='show')return'其余玩家均已撤兵';
+  const w=R.winner,a=w.ev,b=R.second.ev,s=R.step;
+  const nm=x=>x.id===0?'你':x.name;
+  if(s===1)return`<b>${nm(w)}</b> ${tName(a.type)} ＞ <b>${nm(R.second)}</b> ${tName(b.type)}`;
+  if(s===2)return`杂牌：<b>${nm(w)}</b> ${a.junk} ＜ <b>${nm(R.second)}</b> ${b.junk}`;
+  if(s===3)return`点数：<b>${rl(a.top)}</b> ＞ ${rl(b.top)}`;
+  const sa=Object.values(SUITS).find(x=>x.w===a.topSuit),sb=Object.values(SUITS).find(x=>x.w===b.topSuit);
+  return`花色：<b>${sa.g}${sa.n}</b> ＞ ${sb.g}${sb.n}`;
+}
+function battleHTML(R){
+  const w=R.winner,isFold=R.mode==='fold';
+  const liveList=isFold?[w]:R.rows.filter(p=>!p.folded);
+  const leftP=liveList.includes(me())?me():w;
+  const rightList=liveList.filter(p=>p!==leftP);
+  const leftCastles=[leftP];
+  const rightCastles=isFold?R.rows.filter(p=>p!==leftP):rightList;
+  const poofBits=Array.from({length:6},(_,i)=>{
+    const a=(i/6)*Math.PI*2;
+    return`<i style="--dx:${Math.round(Math.cos(a)*28)}px;--dy:${Math.round(Math.sin(a)*22)}px"></i>`;
+  }).join('');
+  const sparkBits=Array.from({length:6},(_,i)=>{
+    const a=(i/6)*Math.PI*2;
+    return`<i style="--dx:${Math.round(Math.cos(a)*36)}px;--dy:${Math.round(Math.sin(a)*30)}px;${i%2?'background:#fff':''}"></i>`;
+  }).join('');
+  const unitCard=(p,side)=>{
+    const isW=p===w,t=p.ev?p.ev.type:1,nm=p.ev?tName(t):p.name;
+    const hide=!isFold&&!p.human;
+    const initSrc=hide?hoodedDataURL(p.h):avSpriteURL(t);
+    const revSrc=avSpriteURL(t);
+    return`<div class="btl-unit ${side} ${isW?'is-win':'is-lose'} ${hide?'':'revealed'}" data-pid="${p.id}" data-rev="${revSrc}" data-nm="${nm}">
+      <div class="btl-hood-poof">${poofBits}</div>
+      <div class="btl-smoke">${poofBits}</div>
+      <div class="btl-sparkle">${sparkBits}</div>
+      <div class="btl-vflag"><div class="vpole"></div><div class="vcloth">${flagSVG(p.h)}</div></div>
+      <div class="btl-sprite-wrap"><img class="btl-sprite" src="${initSrc}" alt="${nm}"></div>
+      <div class="btl-name ${hide?'secret':''}">${hide?'???':nm}</div>
+    </div>`;
+  };
+  const stepNames=['牌型','杂牌','点数','花色'];
+  const pips=isFold?'':`<div class="btl-pips">${stepNames.map((n,i)=>`<div class="btl-pip" id="bpip-${i+1}">${i+1} · ${n}</div>`).join('')}</div>`;
+  return`<div class="veil"><div class="battle-stage ${isFold?'fold-mode':''}" id="battleStage">
+    <div class="btl-stars"></div>
+    <div class="btl-hud">
+      <span class="btl-title">第 ${G.round} 回合 · 交锋</span>
+      ${pips}
+      <span class="skip-hint">点击跳过</span>
+    </div>
+    <div class="btl-msg" id="btlMsg">${isFold?'敌军撤退':'亮牌现身'}</div>
+    <div class="btl-arena">
+      <div class="btl-castles">
+        <div class="btl-castle-col">${leftCastles.map(p=>`<div class="btl-castle" style="--h:${p.h}">${castleSilhouetteSVG(p.h)}<span>${p.name}</span></div>`).join('')}</div>
+        <div class="btl-castle-col">${rightCastles.map(p=>`<div class="btl-castle ${isFold?'dim':''}" style="--h:${p.h}">${castleSilhouetteSVG(p.h)}<span>${p.name}</span></div>`).join('')}</div>
+      </div>
+      <div class="btl-sides">
+        <div class="btl-side">${unitCard(leftP,'left')}</div>
+        <div class="btl-side">${rightList.map(p=>unitCard(p,'right')).join('')}</div>
+      </div>
+      <div class="btl-fx">
+        <svg class="btl-clash" viewBox="0 0 48 48"><path fill="#ffe066" stroke="#121317" stroke-width="2" d="M24 2l4 14 14-4-10 10 12 8-14 2 4 14-10-10-10 10 4-14-14-2 12-8L10 12l14 4z"/></svg>
+        <svg class="btl-slash" viewBox="0 0 64 64"><path fill="#fff9e8" stroke="#121317" stroke-width="2.5" d="M8 54L52 6l4 10L18 58z"/><path fill="#ffd23f" d="M14 50L50 12l2 5L19 52z"/></svg>
+      </div>
+      <div class="btl-flash"></div>
+      <div class="btl-ground"></div>
+    </div>
+  </div></div>`;
+}
+function startBattleSequence(){
+  clearSettle();
+  const R=G.result;if(!R)return;
+  const stg=()=>document.getElementById('battleStage');
+  const setMsg=h=>{const m=document.getElementById('btlMsg');if(m)m.innerHTML=h;};
+  if(R.mode==='fold'){
+    UI.settleTimers.push(
+      setTimeout(()=>{const el=stg();if(el)el.classList.add('ph-march');},120),
+      setTimeout(()=>{
+        const el=stg();if(el){el.classList.remove('ph-march');el.classList.add('ph-victory');}
+        setMsg(`<b>${R.winner.name}</b> 插旗胜出`);
+      },500),
+      setTimeout(()=>{
+        UI.battleDone=true;renderOverlay();startSettleSequence();
+      },1180)
+    );
+    return;
+  }
+  const names=['牌型','杂牌','点数','花色'];
+  UI.settleTimers.push(
+    setTimeout(()=>{
+      const el=stg();if(!el)return;
+      el.classList.add('ph-reveal');
+      el.querySelectorAll('.btl-unit:not(.revealed)').forEach(u=>{
+        u.classList.add('revealed');
+        const img=u.querySelector('.btl-sprite');if(img&&u.dataset.rev)img.src=u.dataset.rev;
+        const nm=u.querySelector('.btl-name');if(nm){nm.textContent=u.dataset.nm||'';nm.classList.remove('secret');}
+      });
+    },160),
+    setTimeout(()=>{
+      const el=stg();if(!el)return;
+      el.classList.remove('ph-reveal');el.classList.add('ph-march');
+      setMsg('双方进军');
+    },620)
+  );
+  let t=1050;
+  for(let k=1;k<R.step;k++){
+    const tk=t,stepK=k;
+    UI.settleTimers.push(setTimeout(()=>{
+      const el=stg();if(!el)return;
+      el.classList.remove('ph-tie');void el.offsetWidth;el.classList.add('ph-tie');
+      const pip=document.getElementById('bpip-'+stepK);if(pip)pip.classList.add('tie');
+      setMsg(`${names[stepK-1]}平手`);
+      triggerShake('sm');
+    },tk));
+    t+=500;
+  }
+  UI.settleTimers.push(
+    setTimeout(()=>{
+      const el=stg();if(!el)return;
+      el.classList.remove('ph-march','ph-tie');el.classList.add('ph-strike');
+      const pip=document.getElementById('bpip-'+R.step);if(pip)pip.classList.add('win');
+      setMsg(judgeLine(R));
+      triggerShake('lg');
+    },t),
+    setTimeout(()=>{
+      const el=stg();if(!el)return;
+      el.classList.remove('ph-strike');el.classList.add('ph-victory');
+    },t+680),
+    setTimeout(()=>{
+      UI.battleDone=true;renderOverlay();startSettleSequence();
+    },t+1420)
+  );
 }
 function applySettleStage(s){
   UI.settleStage=s;
@@ -1720,9 +2022,7 @@ function animateSettleNumbers(){
 function startSettleSequence(){
   clearSettle();
   const R=G.result;if(!R)return;
-  const nCards=R.mode==='show'?R.rows.reduce((s,p)=>s+(p.folded?0:p.field.length),0):0;
-  const t2=R.mode==='show'?Math.min(820,260+nCards*52):320;
-  const t3=t2+420,t4=t3+380,t5=t4+560;
+  const t2=220,t3=500,t4=780,t5=1280;
   UI.settleTimers.push(
     setTimeout(()=>applySettleStage(2),t2),
     setTimeout(()=>applySettleStage(3),t3),
@@ -1731,9 +2031,9 @@ function startSettleSequence(){
   );
 }
 function skipSettle(){
-  if(!G||G.phase!=='result'||UI.settleDone)return;
+  if(!G||G.phase!=='result'||(UI.battleDone&&UI.settleDone))return;
   clearSettle();
-  UI.settleStage=5;UI.settleDone=true;UI.resultAnim=false;
+  UI.battleDone=true;UI.settleStage=5;UI.settleDone=true;UI.resultAnim=false;
   renderOverlay();
   coachEvent('result');
   requestAnimationFrame(positionCoach);
@@ -2067,6 +2367,7 @@ function renderOverlay(){
   }
   if(G.phase!=='result'){ov.innerHTML='';return;}
   const R=G.result,p0=me(),w=R.winner,youWin=w===p0;
+  if(!UI.battleDone){ov.innerHTML=battleHTML(R);return;}
   const anim=UI.resultAnim,showNums=UI.settleStage>=4;
   const stCls=[2,3,4,5].filter(n=>n<=UI.settleStage).map(n=>'s'+n).join(' ');
   let judge='';
@@ -2246,7 +2547,7 @@ function doPrimary(){
   if(act(me(),ids,extra))coachEvent(mode==='play'||mode==='add'?'play':'act');
 }
 document.addEventListener('click',e=>{
-  if(G&&G.phase==='result'&&!UI.settleDone&&e.target.closest('#overlay')){skipSettle();return;}
+  if(G&&G.phase==='result'&&(!UI.battleDone||!UI.settleDone)&&e.target.closest('#overlay')){skipSettle();return;}
   const t=e.target.closest('[data-act]');if(!t)return;
   const a=t.dataset.act;
   switch(a){
