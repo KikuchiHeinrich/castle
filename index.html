@@ -102,28 +102,31 @@ b{font-weight:800}
 
 /* ---------- sidebar center info ---------- */
 .center{display:flex;flex-direction:column;gap:9px;flex:1}
+/* ---------- castle keep & war chest reskin ---------- */
 .pot-box{
-  background:var(--panel);border:3px solid var(--border);border-radius:8px;
-  padding:10px 10px 9px;box-shadow:0 4px 0 #0c0d10;
+  background:linear-gradient(180deg,#2d2723 0%,var(--panel) 100%);
+  border:3px solid var(--border);border-radius:8px;
+  padding:9px 10px;box-shadow:0 4px 0 #0c0d10;position:relative;overflow:hidden;
+}
+.pot-box::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:4px;
+  background:repeating-linear-gradient(90deg,var(--gold) 0 10px,#8a5a05 10px 14px);
 }
 .pot-head{
   display:flex;align-items:center;justify-content:space-between;
-  font-size:11.5px;font-weight:800;color:var(--ink2);letter-spacing:.1em;margin-bottom:6px;
+  font-size:11.5px;font-weight:800;color:var(--gold2);letter-spacing:.08em;margin-bottom:6px;margin-top:2px;
 }
 .pot-main{
   display:flex;align-items:center;gap:10px;
   background:#14171d;border:2.5px solid var(--border);border-radius:6px;
-  padding:8px 10px;
+  padding:7px 10px;
 }
-.stack{position:relative;width:36px;height:34px;flex:none}
-.stack i{
-  position:absolute;left:2px;width:32px;height:11px;border-radius:4px;
-  background:var(--gold);border:2px solid var(--border);
+.war-chest{width:40px;height:36px;flex:none;display:block;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.6))}
+.coin-ico{
+  display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:3px;
+  background:radial-gradient(circle at 35% 35%,#fff4cc 0,var(--gold2) 40%,#c98810 100%);
+  border:2px solid var(--border);
 }
-.stack i:nth-child(1){bottom:0;background:#c98810}
-.stack i:nth-child(2){bottom:6px;background:#e3a218}
-.stack i:nth-child(3){bottom:12px;background:#f7b924}
-.stack i:nth-child(4){bottom:18px;background:#ffe066}
 .pot-val{
   font-family:var(--mono);font-size:34px;font-weight:900;line-height:1;
   color:var(--gold2);text-shadow:3px 3px 0 var(--border);font-variant-numeric:tabular-nums;
@@ -238,12 +241,22 @@ b{font-weight:800}
   display:flex;flex-direction:column;gap:8px;justify-content:space-between;
 }
 
-/* ---------- opponents & whole-card state tints ---------- */
+/* ---------- opponents & whole-card castle keep state tints ---------- */
 .opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
 .opp{
   background:var(--panel2);border:3.5px solid var(--border);border-radius:9px;
-  padding:8px 10px;box-shadow:4px 4px 0 #0b1612;position:relative;
+  padding:14px 10px 8px;box-shadow:4px 4px 0 #0b1612;position:relative;overflow:hidden;
   transition:background .22s,border-color .22s,filter .22s,opacity .22s,transform .24s cubic-bezier(.34,1.56,.64,1);
+}
+.keep-merlons{
+  position:absolute;left:0;right:0;top:0;height:8px;pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,hsl(var(--h,210),42%,30%) 0 14px,var(--border) 14px 17px,#111318 17px 26px,var(--border) 26px 29px);
+  border-bottom:2.5px solid var(--border);
+}
+.keep-banner{
+  position:absolute;left:0;top:8px;bottom:0;width:5px;pointer-events:none;
+  background:hsl(var(--h,210),70%,48%);border-right:1.5px solid var(--border);
 }
 .opp.st-turn{
   background:#423514;border-color:var(--gold2);
@@ -265,10 +278,12 @@ b{font-weight:800}
 
 .oh{display:flex;align-items:center;gap:8px}
 .avatar{
-  width:32px;height:32px;border-radius:5px;display:grid;place-items:center;
+  width:34px;height:36px;border-radius:5px 5px 15px 15px;display:grid;place-items:center;
   font-family:var(--disp);font-size:15px;font-weight:900;color:#fff;flex:none;
-  background:hsl(var(--h),58%,42%);border:2.5px solid var(--border);
-  box-shadow:2px 2px 0 var(--border);text-shadow:1px 1px 0 var(--border);
+  background:linear-gradient(180deg,hsl(var(--h),64%,48%) 0%,hsl(var(--h),54%,34%) 100%);
+  border:2.5px solid var(--border);
+  box-shadow:inset 0 0 0 2px rgba(255,224,102,.35),2px 2px 0 var(--border);
+  text-shadow:1px 1px 0 var(--border);
 }
 .oname{font-size:14px;font-weight:900;line-height:1.15}
 .osub{font-size:11px;font-weight:700;color:var(--muted)}
@@ -854,8 +869,14 @@ b{font-weight:800}
 /* ---------- player table area (middle 出战区 + bottom 手牌 & 操作) ---------- */
 .me{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between}
 .field-zone{
-  background:rgba(0,0,0,.22);border:3px solid var(--border);border-radius:9px;
-  padding:7px 10px 9px;box-shadow:inset 0 3px 0 rgba(0,0,0,.24);margin:auto 0;
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(22,66,44,.62) 0 58%,rgba(54,42,30,.58) 58% 100%);
+  border:3px solid var(--border);border-radius:9px;
+  padding:8px 10px 9px;box-shadow:inset 0 3px 0 rgba(0,0,0,.28),0 3px 0 rgba(0,0,0,.25);margin:auto 0;
+}
+.field-zone::before{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:5px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,224,102,.18) 0 18px,transparent 18px 36px);
 }
 .zlabel{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
 .zlabel h3{
@@ -879,10 +900,11 @@ b{font-weight:800}
 .field-zone .card.face:nth-child(even){transform:rotate(1.4deg) translateY(-1px)}
 .field-zone .card.face:nth-child(odd){transform:rotate(-1.4deg) translateY(1px)}
 
-/* bottom deck: whole-card state tints + enlarged fanned hand + chunky action bar */
+/* bottom castle keep: whole-card state tints + enlarged fanned hand + chunky action bar */
 .deck-wrap{
+  position:relative;overflow:hidden;
   background:var(--panel2);border:4px solid var(--border);border-radius:10px;
-  padding:8px 12px 9px;box-shadow:5px 5px 0 #0a0b0e;
+  padding:14px 12px 9px;box-shadow:5px 5px 0 #0a0b0e;
   display:flex;flex-direction:column;gap:6px;
   transition:background .22s,border-color .22s,filter .22s,opacity .22s,transform .24s cubic-bezier(.34,1.56,.64,1);
 }
@@ -1002,10 +1024,13 @@ b{font-weight:800}
 
 .btns{display:grid;grid-template-columns:2fr 1.25fr 1fr;gap:8px}
 .btn{
-  padding:10px 12px;border-radius:7px;font-size:15px;font-weight:900;letter-spacing:.04em;
+  padding:7px 10px;border-radius:7px;font-size:15px;font-weight:900;letter-spacing:.04em;
   border:3px solid var(--border);color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.55);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;
   transition:transform .26s cubic-bezier(.34,1.56,.64,1),box-shadow .16s,filter .12s,background .2s;
 }
+.btn .b-main{font-size:15.5px;font-weight:900;letter-spacing:.08em}
+.btn .b-sub{font-size:10.5px;font-weight:800;opacity:.88;letter-spacing:0}
 .btn.primary,.btn.primary.play{
   background:var(--orange);box-shadow:0 5px 0 var(--orangeD);
 }
@@ -2554,10 +2579,10 @@ function myPlan(){
   if(sel.length&&feas)mode=p.field.length?'add':'play';
   else if(feas&&extra>need)mode='raise';
   else if(feas&&extra===need&&need>0)mode='call';
-  if(mode==='play')label=`出牌 · 投入 ${extra}`;
-  if(mode==='add')label=`加牌 · 投入 ${extra}`;
-  if(mode==='raise')label=`加注至 ${p.bet+extra}`;
-  if(mode==='call')label=`跟注 · 补 ${extra}`;
+  if(mode==='play')label=`<span class="b-main">出征</span><small class="b-sub">出牌 · 投入 ${extra}</small>`;
+  if(mode==='add')label=`<span class="b-main">增援</span><small class="b-sub">加牌 · 投入 ${extra}</small>`;
+  if(mode==='raise')label=`<span class="b-main">加注</span><small class="b-sub">加注至 ${p.bet+extra}</small>`;
+  if(mode==='call')label=`<span class="b-main">跟注</span><small class="b-sub">补齐 ${extra}</small>`;
   const canAgree=turn&&p.field.length>0&&p.bet>=mb;
   const spare=p.hand.length-sel.length;
   let hint='';
@@ -2622,12 +2647,21 @@ function renderTop(){
 }
 function statusOf(p){
   if(p.out)return['淘汰','x'];
-  if(p.folded)return['已弃牌','x'];
+  if(p.folded)return['已撤兵','x'];
   if(G.phase==='result')return[p.delta>=0&&G.result.winner===p?'胜出':'已结算','idle'];
-  if(p.agreed)return['✓ 同意摊牌','ok'];
+  if(p.agreed)return['✓ 开战','ok'];
   if(G.phase==='bet'&&G.players[G.turn]===p)return['决策中','turn'];
-  if(!p.field.length)return['未出牌','idle'];
-  return['等待','idle'];
+  if(!p.field.length)return['未出征','idle'];
+  return['守城','idle'];
+}
+function warChestSVG(){
+  return`<svg class="war-chest" viewBox="0 0 24 22" shape-rendering="crispEdges">
+    <path fill="#121317" d="M2 5h20v15H2z"/>
+    <path fill="#8a4f1d" d="M3 6h18v13H3z"/>
+    <path fill="#b86f2c" d="M3 6h18v5H3z"/>
+    <path fill="#ffd23f" d="M4 10h16v2H4zm2-4h2v13H6zm10 0h2v13h-2zm-5 4h2v4h-2z"/>
+    <path fill="#ffe066" d="M8 3h3v2H8zm5 0h3v2h-3z"/>
+  </svg>`;
 }
 function renderOpps(){
   const mb=maxBet();
@@ -2645,8 +2679,9 @@ function renderOpps(){
     const batches=p.batches.map(b=>`<div class="batch">${[...b.cards].sort((x,y)=>(y.id===b.reveal)-(x.id===b.reveal)).map(c=>c.id===b.reveal?cardHTML(c,{cls:'sm pub '+(UI.fresh.has(c.id)?'enter':'')}):cardHTML(c,{back:true,cls:'sm '+(UI.fresh.has(c.id)?'enter':'')})).join('')}</div>`).join('');
     const oppDp=UI.deploy&&UI.deploy.kind==='opp'&&UI.deploy.id===p.id;
     const oppUnit=p.field.length?unitStageHTML(p,{hooded:true,cls:'sm-pad',deploy:oppDp?'opp':0}):'';
-    return`<div class="opp ${stateTintCls(sk)} ${animCls}">
-      ${oppDp?`<div class="opp-deploy-banner">${UI.deploy.first?'出兵':'增援'}</div>`:''}
+    return`<div class="opp ${stateTintCls(sk)} ${animCls}" style="--h:${p.h}">
+      <div class="keep-merlons"></div><div class="keep-banner"></div>
+      ${oppDp?`<div class="opp-deploy-banner">${UI.deploy.first?'出征':'增援'}</div>`:''}
       <div class="oh">${avatar(p)}<div><div class="oname">${p.name}</div><div class="osub">手牌 ${p.out?0:p.hand.length}</div></div>
         <div class="obet-hero">
           <div class="obet-lbl"><span>已押</span>${gap>0?`<span class="gap-tag">-${gap}</span>`:''}</div>
@@ -2654,10 +2689,10 @@ function renderOpps(){
         </div>
       </div>
       <div class="ochips-row">
-        <span class="ochip-val">筹码 <b>${p.chips}</b> · 出战 <b>${p.field.length}</b></span>
+        <span class="ochip-val"><i class="coin-ico"></i>金库 <b>${p.chips}</b> · 出战 <b>${p.field.length}</b></span>
         <span class="status ${cl} ${stChanged?'stamp-pop':''}">${st}</span>
       </div>
-      <div class="ofield">${oppUnit}<div class="ofield-cards">${batches||'<span class="empty">未出牌</span>'}</div></div>
+      <div class="ofield">${oppUnit}<div class="ofield-cards">${batches||'<span class="empty">未出征</span>'}</div></div>
     </div>`;}).join('');
 }
 function renderCenter(){
@@ -2683,19 +2718,19 @@ function renderCenter(){
   const tokCls=gap>0?'behind':(liveMe&&p.bet>0&&p.bet===mb?'ok':'');
   $('#center').innerHTML=`
   <div class="pot-box" id="pot">
-    <div class="pot-head"><span>奖池</span><span>×${G.mult} 倍</span></div>
+    <div class="pot-head"><span>战利宝箱 · 奖池</span><span>×${G.mult} 倍</span></div>
     <div class="pot-main">
-      <div class="stack"><i></i><i></i><i></i><i></i></div>
+      ${warChestSVG()}
       <strong class="pot-val ${potChanged?'bump':''}">${G.pot}</strong>
     </div>
     <div class="pot-sub"><span>场上最高</span><b>${mb}</b></div>
   </div>
   <div class="hand-box">
-    <div class="box-lbl"><span>当前牌型</span>${isPv?'<span class="pv-pill">预览</span>':''}</div>
+    <div class="box-lbl"><span>出战兵种</span>${isPv?'<span class="pv-pill">预出战</span>':''}</div>
     <div class="cm-grid">${handBox}</div>
   </div>
   <div class="stats-row">
-    <div class="stat-tile"><small>筹码</small><b>${p.chips}</b></div>
+    <div class="stat-tile"><small><i class="coin-ico"></i>金库</small><b>${p.chips}</b></div>
     <div class="stat-tile bet"><small>已押</small>
       <div class="my-bet-line"><span class="chip-tok lg ${tokCls} ${betPunch?'punch':''}">${p.bet}</span>${gap>0?`<span class="gap-tag">-${gap}</span>`:''}</div>
       <div class="cap-sub">上限 ${pl.cap}</div>
@@ -2732,7 +2767,7 @@ function renderMe(){
   const gap=liveMe?Math.max(0,mb-p.bet):0;
   const tokCls=gap>0?'behind':(liveMe&&p.bet>0&&p.bet===mb?'ok':'');
   const pillCls=pl.turn?'':(p.folded?'fold':p.agreed?'ok':'wait');
-  const pillTxt=pl.turn?'轮到你':(p.folded?'已弃牌':p.agreed?'✓ 同意摊牌':'等待中');
+  const pillTxt=pl.turn?'轮到你':(p.folded?'已撤兵':p.agreed?'✓ 开战':'守城');
   const modeChanged=Boolean(pl.turn&&UI.lastPrimaryMode!==null&&UI.lastPrimaryMode!==pl.mode);
   const prevBg=UI.lastPrimaryBg;
   const myDp=(UI.deploy&&UI.deploy.id===p.id)?(UI.deploy.kind==='reinforce'?'rf':UI.deploy.tier):0;
@@ -2745,12 +2780,13 @@ function renderMe(){
   UI.lastPreviewType=pv?pv.type:null;
   $('#me').innerHTML=`
   <div class="field-zone" id="field">
-    <div class="zlabel"><h3>出战区</h3><div class="eval-inline">${evalHTML}</div><div class="r"><span class="turn-pill wait">已出 ${p.field.length} 张</span></div></div>
+    <div class="zlabel"><h3>战场 · 出战区</h3><div class="eval-inline">${evalHTML}</div><div class="r"><span class="turn-pill wait">已出 ${p.field.length} 张</span></div></div>
     <div class="field-body">${myUnit}<div class="zcards">${fieldCards}${ghosts}${fieldEmpty}</div></div>
   </div>
-  <div class="deck-wrap ${pl.turn?'mine':''} ${stateTintCls(sk)} ${animCls}">
+  <div class="deck-wrap ${pl.turn?'mine':''} ${stateTintCls(sk)} ${animCls}" style="--h:${p.h}">
+    <div class="keep-merlons"></div><div class="keep-banner"></div>
     <div class="hand" id="hand">
-      <div class="zlabel"><h3>手牌区</h3><span class="turn-pill ${pillCls} ${stChanged?'stamp-pop':''}">${pillTxt}</span>
+      <div class="zlabel">${avatar(p)}<h3>城主手牌</h3><span class="turn-pill ${pillCls} ${stChanged?'stamp-pop':''}">${pillTxt}</span>
         <div class="hand-bet-badge">
           <span style="font-size:11px;font-weight:900;color:var(--ink2)">已押</span>
           <span class="chip-tok lg ${tokCls} ${betPunch?'punch':''}">${p.bet}</span>
@@ -2796,8 +2832,8 @@ function decisionHTML(p,pl,modeChanged=false){
     <div class="ctl">
       <div class="btns">
         ${primary}
-        <button class="btn agree" data-act="agree" id="agreeBtn" ${pl.canAgree?'':'disabled'}>同意摊牌</button>
-        <button class="btn fold ${UI.confirmFold?'confirm':''}" data-act="fold" ${pl.turn?'':'disabled'}>${UI.confirmFold?'确认弃牌':'弃牌'}</button>
+        <button class="btn agree" data-act="agree" id="agreeBtn" ${pl.canAgree?'':'disabled'}><span class="b-main">开战</span><small class="b-sub">同意摊牌</small></button>
+        <button class="btn fold ${UI.confirmFold?'confirm':''}" data-act="fold" ${pl.turn?'':'disabled'}><span class="b-main">${UI.confirmFold?'确认撤兵':'撤兵'}</span><small class="b-sub">${UI.confirmFold?'确认弃牌':'弃牌'}</small></button>
       </div>
     </div>
   </div>`;
@@ -2868,30 +2904,28 @@ function renderDrawer(){
   <div class="note2">A23 ✓ · QKA ✓ · KA2 ✕</div>`;
 }
 const LEARN=[
-['一局在做什么',`<h4>先别急着认牌</h4>
-<p class="big">每回合，你从手牌里挑牌打出去，组成一个组合，再决定愿意为它投入多少筹码。</p>
-<p>大家投入的筹码集中在桌子中央，叫<b>奖池</b>。回合结束时，还在竞争的玩家比牌，<b>牌最强的人拿走整个奖池</b>。觉得不划算，可以中途退出，保住剩下的筹码。</p>
-<p>结算后，筹码用光的人被淘汰，最后只剩一人时，他赢下整局。</p>
-<p class="big">输掉一回合没关系。你要争取的是：很多回合之后，自己还有筹码，其他人已经没有了。</p>`],
-['一回合的流程',`<h4>一回合，从头到尾</h4>
-<div class="flow"><span>拿牌</span><i>→</i><span>交底注</span><i>→</i><span>轮流出牌与投入</span><i>→</i><span>同意亮牌</span><i>→</i><span>比大小</span><i>→</i><span>分筹码</span><i>→</i><span>下一回合</span></div>
-<ol><li><b>拿牌</b>：第一回合每人 6 张，只有自己能看见。</li><li><b>交底注</b>：系统自动从每人取 1 筹码放进奖池。</li><li><b>轮流行动</b>：出牌、加牌、投入筹码，或退出。</li><li><b>决定亮牌</b>：所有还在竞争的人都同意，就亮牌比较。</li><li><b>分筹码</b>：胜者拿走奖池，其他人失去已投入的筹码。</li><li><b>准备下一回合</b>：所有人点准备，才继续发牌。</li></ol>
-<table><tr><th>地方</th><th>里面放什么</th></tr><tr><td>手牌区</td><td>还没打出去的牌，只有你能看见</td></tr><tr><td>出战区</td><td>已经打出去的牌，本回合靠它们比大小</td></tr><tr><td>中央奖池</td><td>大家已经投入的筹码，胜者拿走</td></tr></table>
-<p>下一回合：出战区的牌收回牌堆，没打出的手牌留着，系统把手牌补足到 6 张。</p>`],
-['押注',`<h4>筹码怎么算</h4>
-<table><tr><th>数字</th><th>含义</th></tr><tr><td>底注</td><td>每回合自动交 1，直接进奖池，不算进「已押」</td></tr><tr><td>已押</td><td>本回合你主动押进去的累计数</td></tr><tr><td>再投</td><td>这一次准备追加多少</td></tr></table>
-<p class="big">本次需要补 = 场上最高已押 − 自己的已押。</p>
-<p><b>跟注</b>：把累计押注补到和场上最高一样多。<b>加注</b>：把累计押注提到比场上最高更多。<b>弃牌</b>：退出本回合，已投入的不退回。<b>同意摊牌</b>：跟齐之后可点；所有人都同意才亮牌，有人再出牌、加牌或加注，同意会清空。</p>
-<p><b>累计押注上限 = 出战区总牌数 × 倍数</b>（不含底注）。×1 时，出战 3 张最多押 3；对方押到 4 而你只有 3 张，需要先加牌提高上限。上限不是必须押满。</p>`],
-['比大小',`<h4>四步，哪步分出胜负就停在哪</h4>
-<ol><li><b>比牌型</b>：一对比单张强，所以一对 3 能赢单张 A。</li><li><b>比杂牌</b>：打出的牌里没用来组成牌型的叫杂牌，少的赢。你出 9、9，对方出 K、K、2，你赢。</li><li><b>比最大点数</b>：看组成牌型的牌，不看杂牌。</li><li><b>比花色</b>：♠ ＞ ♣ ＞ ♥ ＞ ♦。</li></ol>
-<p>点数从小到大：2 3 4 5 6 7 8 9 10 J Q K A。游戏会自动从整个出战区里找出最强牌型。</p>
-<p class="big">加牌能提高押注上限，但没组成更强牌型时，只会增加杂牌。</p>`],
-['观察对手',`<h4>看公开信息</h4>
-<ul><li><b>一次只打 1 张</b>：暗扣，不公开。</li><li><b>一次打出至少 2 张</b>：只公开这一批里最大的一张，其余暗扣。</li><li>每次加牌，都单独按这个规则处理。</li></ul>
-<p>公开的大牌只是线索，不是对方的完整组合。对方押得多，也不等于他有好牌。</p>
-<p class="big">第一次玩，照这五件事做：</p>
-<ol><li>认清手牌和出战区，只有打出去的牌参加比较。</li><li>轮到自己再操作：先选牌，再核对投入。</li><li>看别人已押多少：想继续就补差额，不划算就弃牌。</li><li>亮牌时按顺序看：牌型、杂牌、最大点数、花色。</li><li>看清筹码变化再准备。</li></ol>`]];
+['城主之战',`<h4>各城主派兵交锋</h4>
+<p class="big">每回合，城主从手牌调兵遣将到战场（出战区），凑出强力兵种，并从金库押入筹码。</p>
+<p>投入的筹码汇入中央<b>战利宝箱（奖池）</b>。回合结束时，仍在场上的城主开战比拼，<b>兵种最强者独揽宝箱</b>。局势不利时可撤兵（弃牌），保住金库。</p>
+<p>金库耗尽的城主出局，最后守住城堡者胜出。</p>`],
+['回合流程',`<h4>一回合，从头到尾</h4>
+<div class="flow"><span>摸牌</span><i>→</i><span>交底注</span><i>→</i><span>轮流出征与押注</span><i>→</i><span>开战摊牌</span><i>→</i><span>战场交锋</span><i>→</i><span>分宝箱</span><i>→</i><span>下一回合</span></div>
+<ol><li><b>摸牌</b>：第一回合每位城主 6 张，只有自己可见。</li><li><b>交底注</b>：自动从金库扣 1 放入战利宝箱。</li><li><b>轮流行动</b>：出征（出牌）、增援（加牌）、跟注/加注，或撤兵（弃牌）。</li><li><b>决定开战</b>：所有未撤兵的城主都点开战（同意摊牌），即亮牌交锋。</li><li><b>分宝箱</b>：胜者拿走战利宝箱，其余人失去已押筹码。</li><li><b>准备下局</b>：点击准备，进入下一回合。</li></ol>
+<table><tr><th>区域</th><th>用途</th></tr><tr><td>城主手牌</td><td>未出征的兵牌，仅自己可见</td></tr><tr><td>战场 · 出战区</td><td>已派遣的兵牌，自动组成最强兵种上阵</td></tr><tr><td>战利宝箱（奖池）</td><td>各方投入的金库筹码，胜者独得</td></tr></table>
+<p>下一回合：战场兵牌收回，留下的手牌保留，系统补足至 6 张。</p>`],
+['押注',`<h4>金库怎么算</h4>
+<table><tr><th>名目</th><th>含义</th></tr><tr><td>底注</td><td>每回合自动交 1 进宝箱，不算进「已押」</td></tr><tr><td>已押</td><td>本回合主动投入的累计数</td></tr><tr><td>再投</td><td>本次出征或增援准备追加的数额</td></tr></table>
+<p class="big">本次需补 = 场上最高已押 − 自己的已押。</p>
+<p><b>跟注</b>：补齐到与场上最高相同。<b>加注</b>：压过场上最高。<b>撤兵（弃牌）</b>：退出本回合，已押不退。<b>开战（同意摊牌）</b>：跟齐后可点；全员同意即开战，有人出征、增援或加注时会重置。</p>
+<p><b>累计押注上限 = 出战区总牌数 × 倍数</b>（不含底注）。上限不足时，需增援提高上限。</p>`],
+['交锋规则',`<h4>四步，先分胜负即停</h4>
+<ol><li><b>比牌型（兵种）</b>：对子胜单张，一对 3 可胜单张 A。</li><li><b>比杂牌</b>：未组成兵种的余牌越少越强。如 9、9 胜过 K、K、2。</li><li><b>比最大点数</b>：只看组成兵种的牌，不看杂牌。</li><li><b>比花色</b>：♠ ＞ ♣ ＞ ♥ ＞ ♦。</li></ol>
+<p>点数由小到大：2 3 4 5 6 7 8 9 10 J Q K A。系统自动从出战区选出最强兵种。</p>
+<p class="big">增援可抬高押注上限，但未升级兵种时只会增加杂牌。</p>`],
+['侦察敌军',`<h4>看清公开情报</h4>
+<ul><li><b>单批只出 1 张</b>：暗扣，不公开。</li><li><b>单批至少 2 张</b>：仅公开该批最大一张，其余暗扣。</li><li>敌军兵种在开战前始终披着兜帽隐藏。</li></ul>
+<p class="big">新手四步：</p>
+<ol><li>点选好牌，看清出战区预出战兵种。</li><li>轮到自己时核对投入，点击出征或增援。</li><li>盯紧对手已押差额，不划算果断撤兵。</li><li>战场四步交锋分胜负，点准备进下局。</li></ol>`]];
 function renderLearn(){
   const el=$('#learn');
   if(!UI.learn){el.innerHTML='';return;}
@@ -2926,12 +2960,12 @@ function renderLanding(){
 
 // ============================== COACH ==============================
 const COACH=[
- {t:'#pot',side:'bottom',title:'奖池',text:'牌最强者拿走奖池。',wait:'next'},
- {t:'#hand',side:'top',title:'手牌区',text:'点一张牌。',wait:'select'},
- {t:'#decision',side:'top',title:'出牌与押注',text:'点「出牌」。',wait:'play'},
- {t:'#opps',side:'bottom',title:'对手',text:'每批只公开最大一张。',wait:'next'},
- {t:'#decision',side:'top',title:'你的回合',text:'跟注、加注、弃牌或同意摊牌。',wait:'next'},
- {t:'#readyBtn',side:'bottom',title:'结算',text:'确认筹码后准备下局。',wait:'ready'}];
+ {t:'#pot',side:'bottom',title:'战利宝箱',text:'最强兵种独揽奖池。',wait:'next'},
+ {t:'#hand',side:'top',title:'城主手牌',text:'点选牌，战场将预演兵种。',wait:'select'},
+ {t:'#decision',side:'top',title:'出征与押注',text:'点「出征」派遣兵种。',wait:'play'},
+ {t:'#opps',side:'bottom',title:'敌方城堡',text:'敌将披兜帽，每批仅公开最大一张。',wait:'next'},
+ {t:'#decision',side:'top',title:'城主回合',text:'增援、跟注、加注、撤兵或开战。',wait:'next'},
+ {t:'#readyBtn',side:'bottom',title:'战后结算',text:'核对金库后准备下局。',wait:'ready'}];
 function coachEvent(ev){
   if(!UI.coachOn||!G||UI.landing)return;
   const s=COACH[UI.coachStep];if(!s)return;
