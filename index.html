@@ -166,10 +166,10 @@ b{font-weight:800}
 
 .px-av{image-rendering:pixelated;image-rendering:crisp-edges;display:block;flex:none;
   border-radius:5px;border:2px solid var(--border);background:#14171d;box-shadow:2px 2px 0 rgba(0,0,0,.45)}
-.px-av.sm{width:30px;height:30px}
-.px-av.md{width:38px;height:38px}
-.px-av.lg{width:48px;height:48px}
-.px-av.xl{width:64px;height:64px;border-width:3px;box-shadow:4px 4px 0 var(--border)}
+.px-av.sm{width:32px;height:32px}
+.px-av.md{width:40px;height:40px}
+.px-av.lg{width:60px;height:60px}
+.px-av.xl{width:80px;height:80px;border-width:3px;box-shadow:4px 4px 0 var(--border)}
 
 /* Graphic pattern glyphs */
 .gp{display:inline-flex;align-items:flex-end;gap:3px;flex-wrap:wrap}
@@ -299,26 +299,26 @@ b{font-weight:800}
 
 /* ---------- stationed pixel unit & idle animation ---------- */
 .unit-stage{
-  position:relative;width:76px;height:80px;flex:none;
+  position:relative;width:86px;height:90px;flex:none;
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   user-select:none;
 }
-.unit-stage.sm-pad{width:72px;height:78px}
+.unit-stage.sm-pad{width:82px;height:86px}
 .unit-ground{
   position:absolute;left:4px;right:4px;bottom:4px;height:12px;border-radius:3px;
   background:linear-gradient(180deg,#2d7a4f 0 4px,#4a3b2c 4px 12px);
   border:2px solid var(--border);box-shadow:0 2px 0 rgba(0,0,0,.55);
 }
 .unit-shadow{
-  position:absolute;bottom:11px;left:50%;width:36px;height:6px;margin-left:-18px;
+  position:absolute;bottom:11px;left:50%;width:42px;height:6px;margin-left:-21px;
   border-radius:50%;background:rgba(0,0,0,.45);
   animation:unitShadow 1.1s steps(2,end) infinite;
 }
 .unit-banner{
-  position:absolute;left:6px;bottom:14px;width:24px;height:44px;pointer-events:none;z-index:1;
+  position:absolute;left:4px;bottom:14px;width:24px;height:48px;pointer-events:none;z-index:1;
 }
 .unit-banner .flag-pole{
-  position:absolute;left:0;bottom:0;width:3px;height:42px;
+  position:absolute;left:0;bottom:0;width:3px;height:46px;
   background:#d8dee9;border:1px solid var(--border);
 }
 .unit-banner .flag-pole::before{
@@ -331,7 +331,7 @@ b{font-weight:800}
 }
 .unit-banner .flag-cloth svg{width:100%;height:100%;display:block;shape-rendering:crispEdges}
 .unit-rig{
-  position:relative;z-index:2;width:64px;height:64px;margin-bottom:9px;
+  position:relative;z-index:2;width:80px;height:80px;margin-bottom:8px;
   transform-origin:bottom center;
 }
 .unit-body{
@@ -515,7 +515,7 @@ b{font-weight:800}
   animation:crownDrop .55s cubic-bezier(.2,.9,.3,1) both;
 }
 .dfx-unit{
-  width:112px;height:112px;image-rendering:pixelated;image-rendering:crisp-edges;z-index:2;
+  width:120px;height:120px;image-rendering:pixelated;image-rendering:crisp-edges;z-index:2;
   filter:drop-shadow(0 6px 0 rgba(0,0,0,.75));
 }
 #deployFx.t4 .dfx-unit{animation:unitZoom4 .7s cubic-bezier(.2,.9,.3,1) both}
@@ -1382,55 +1382,497 @@ const tn=t=>TYPES[t][0]+' · '+TYPES[t][1];
 const tName=t=>TYPES[t][1];
 const STRAIGHTISH=new Set([4,7,9,10,14,15,18,19,22]);
 
-// 16x16 Soul Knight-inspired chibi pixel portraits (1..22)
+// 20x20 Soul Knight-inspired chibi pixel portraits (1..22, >=12 anime girls + polished lords/dragons)
 const PX_PAL={
-  k:'#121317',w:'#fff9e8',f:'#ffd1a6',s:'#d99b66',m:'#cdd8e8',n:'#7b889e',
-  g:'#ffd23f',o:'#e07a16',r:'#ef4444',d:'#991b1b',b:'#38bdf8',u:'#1d4ed8',
-  p:'#c084fc',v:'#6b21a8',e:'#4ade80',t:'#15803d',c:'#334155',h:'#f472b6',y:'#fef08a'
+  k:'#121317',w:'#fff9e8',f:'#ffd8b8',s:'#e6a87c',m:'#d0dce8',n:'#7a879e',
+  g:'#ffd23f',o:'#e87d1e',r:'#ef4444',d:'#991b1b',b:'#38bdf8',u:'#1d4ed8',
+  a:'#7dd3fc',p:'#c084fc',v:'#6b21a8',e:'#4ade80',t:'#15803d',c:'#334155',
+  h:'#ff7eb6',q:'#fce786',z:'#5c3a28',i:'#312e81',y:'#fef08a'
 };
 const PX_SPRITES=[null,
-  ['......kkkk......','....kkmmmmkk....','...kmmmmmnnnk...','...kkkkkkkkkk.k.','...kffffffffkkmk','...kfkkffkkfkknk','...kfkkffkkfkksk','...kffffffffk.sk','....kkkkkkkk..sk','...kkssggsskk.sk','..kffssssssffksk','...kksskksskk.sk','....kcc..cck..k.','....kss..ssk....','....kkk..kkk....','................'],
-  ['.....k..k..k....','....ksskkssk....','...kssssssssk.k.','...krrrrrrrrkkmk','...kffffffffkkmk','...kfkkffkkfkkmk','...kfkkffkkfkkmn','...kffffffffkkmn','....kkkkkkkkkggk','...kkbbuubbkkksk','..kffbbuubbffksk','...kkbbggbbkk.k.','....kcc..cck....','....kss..ssk....','....kkk..kkk....','................'],
-  ['.......kkk......','......kwwbk.....','.....kwwbbbk....','....kbbbbbbbk...','...kbbbbbbbbbk..','...kbbkkbbkkbk..','...kbbkkbbkkbk..','...kbhbbbbbhbk..','....kbbbbbbbk...','...kkuuuuuuukk..','..kbbuuuuuubbkk.','..k.kuuuuuuk..k.','....kbb..bbk....','....kww..wwk....','....kkk..kkk....','................'],
-  ['.......kkkk.....','......kppppk....','.....kppppppk...','....kppvvvvppk..','..kkggggggggkk..','.kppppvvvvppppk.','..kkkcccccckkk..','...kccyccycck...','...kcccccccck.k.','...kkvvvvvvkkkhk','..kppvvvvvvppkpk','..kk.kvvvvk.kksk','.....kppppk...sk','.....kcccck...sk','.....kkkkkk...k.','................'],
-  ['.k...k..k..k..k.','kmk.kmmmmmmk.kmk','kmkkmmmmmmmmkkmn','kmnkrrrrrrrrkkmn','kmnkffffffffkkmn','kmnkfkkffkkfkkmn','kmnkfkkffkkfkkmn','kggkffffffffkggk','.kskkkkkkkkkkksk','.kskkuccccukksk.','..kkkffuuuffkkk.','....kccggcck....','....kcc..cck....','....kmm..mmk....','....kkk..kkk....','................'],
-  ['..kk........kk..','.kwwk......kwwk.','.kbbwk.kk.kwbbk.','..kbbbkbbkbbbk..','..kbbbbbbbbbbk..','.kbbwwkbbkwwbbk.','.kbbwwkbbkwwbbk.','..kbbuuuuuubbk..','..kbuuuuuuuubk..','.kbbuuuuuuuubbk.','.kwbuuwwwwuuubwk','..kkuuuuuuuukk..','...kbbbbbbbuuk..','..kwwbbbbbbk....','...kkkkkkkk.....','................'],
-  ['.....kkkkkk.....','....keeeeeeek...','...keeeetteeek..','...ktttttttttk..','...kffffffffk...','..kckwwffwwkck..','..kckbkffkbkck..','...kffffffffk...','....kkkkkkkk....','..kktteeeettkk..','.kffteegeetkwwk.','.k.kteeeeetkwwk.','....ktttttkkggk.','....kss..ssk....','....kkk..kkk....','................'],
-  ['......kkkk......','.....krrrrk.....','....krrddrrk....','...kkmmmmmmkk...','...kmmmmmnnnk...','...kmkkkkkknk...','...kmkykkyknk...','...kmmmnknnnk...','....kkkkkkkk....','..kccmmggmmcck..','.kmmkmmnnmmkkmk.','.kmnkmmnnmmk.sk.','.kggkcc..cck.k..','..kk.kmm.mmk....','.....kkk.kkk....','................'],
-  ['.....k.kk.k.....','....kggggggk....','....kogggook....','...kggggggggk...','...kffffffffk...','...kfkkffkkfk...','...kfkkffkkfk...','...kffffffffk...','....kkkkkkkk....','..kkrrwwwwrrkk..','.kffrrugguurffk.','.kk.rruuuurr.kk.','....kcc..cck....','....krr..rrk....','....kkk..kkk....','................'],
-  ['...k..kkkk..k...','..kwwkwwwwkwwk..','..kwwwwwwwwwwk..','...kwwmmmmwwk...','...kffffffffk...','..kckwwffwwkck..','..kckbkffkbkck..','...kffffffffk.k.','....kkkkkkkk.kwk','..kkwwbbbbwwkwek','.kffwwbbbbwwkeek','..kkwwwwwwwwkttk','....kww..wwk.kk.','....kcc..cck....','....kkk..kkk....','................'],
-  ['.kk..........kk.','kwwk..kkkk..kwwk','kbbwkbbbbbbkwbbk','.kbbbbbbbbbbbbk.','.kbbukbbbbkubbk.','.kbyykbbbbkyybk.','.kbbukbbbbkubbk.','..kbbwkkkkwbbk..','.kbbuuuuuuuubbk.','kwwbuubbbbuubwwk','kbbuuuuuuuuuubbk','.kbuuwwwwwwuubk.','kwwbbbbbbbbbbwwk','kbbbbuuuuuubbbbk','.kkkkkkkkkkkkkk.','................'],
-  ['...kk......kk...','..kggk....kggk..','...keekkkkeek...','..keeeeeeeeeek..','..keeykeekyeek..','..keekkeekkeek..','..keeeekkeeeek..','...keewwwwwek...','.k..kkkkkkkk..k.','kee.keggggek.eek','ktekkeoooookketk','.kk.keggggek.kk.','....kee..eek....','....kgg..ggk....','....kkk..kkk....','................'],
-  ['.k...........kk.','kmk..kkkkk..kmmk','kmk.kccccck.kmnk','.kkkccccccckkmnk','...kccykyccckmnk','...kccckccckkmnk','...kffffffffkmnk','....kkkkkkkkkmnk','..kkccggggcckggk','.kccmmccccmmkssk','.kccmmccccmmkssk','..kkccsssscck.k.','....kcc..cck....','....kcc..cck....','....kkk..kkk....','................'],
-  ['....kkkkkkkk....','...kwwwwwwwwk...','..kwwmmmmmmwwk..','...kffffffffk...','...kfkkffgkkfk..','...kfkkffggkfk..','...kffffffffk...','..kkrrrrrrrrkk..','.krrvvggggvvrrk.','krrvvvvrrvvvvrrk','krrvvvrrrrvvvrrk','kddvvvrrrrvvvddk','.kkddcc..ccddkk.','....kdd..ddk....','....kkk..kkk....','................'],
-  ['......kkkk......','.....kbbbbk.....','....kbbggbbk....','...kbbuuuuubk...','...kbuccccubk...','...kucbccbcuk...','...kbuccccubk...','....kbuuuubk.kk.','...kkugggguukhhk','..kbbuuuuuubkhwk','..kffuuuuuffkhhk','...kkuuuuuukk.k.','....kbb..bbk....','....kuu..uuk....','....kkk..kkk....','................'],
-  ['.kk..........kk.','kcck..kkkk..kcck','.kcckppppppkcck.','..kkppppppppkk..','...kpvvvvvvpk...','...kpyykkyypk...','...kpvvvvvvpk...','..kppvvwwvvppk..','kppkcvvvvvvckppk','kvpkcvvggvvckpvk','.kk.kvvvvvvk.kk.','....kvvggvvk.kyk','....kpp..ppkkyk.','....kcc..cck.kyk','....kkk..kkk..k.','................'],
-  ['.......kkk......','......kpggk.....','.....kpppppk....','....kpvpppvpk...','..kkggggggggkk..','...kffffffffk...','...kfkkffkkfk...','...kwwwwwwwwk...','...kwwwwwwwwk...','..kkwwwmmwwwkk..','.kppkwwwwwwkppk.','.ksk.kwwwwk.kpk.','.ksk..kwwk......','.ksk..kppk......','..k...kkkk......','................'],
-  ['.k....kkkk....k.','kwk..kggggk..kwk','kwkkggggggggkkwk','.kkkmmggggmmkkk.','...kffffffffk...','...kfkkffkkfk...','.kkkffffffffkkk.','kggkmwwwwwwmkmmk','kgmkwggwwggwkmmk','kmwkmggggggmkmnk','kggkmwwwwwwmkggk','.kgkmwmmmmwmksk.','..kk.kmm.mmk.k..','.....kgg.ggk....','.....kkk.kkk....','................'],
-  ['...k..k..k..k...','...kggkggkggk...','...kggrggrggk...','...kggggggggk...','...kooooooook...','...kffffffffk...','...kfkkffkkfk...','...kffffffffk.k.','..kkwwwwwwwwkkgk','.krrwwwwwwwwkggk','.krrvvggggvvkksk','.kddvvvvvvvvkksk','..kkddggggddk.k.','....kgg..ggk....','....kkk..kkk....','................'],
-  ['.kk..........kk.','kggk..kkkk..kggk','.kggkrrrrrrkggk.','..kkrrrrrrrrkk..','..krrddrrddrrk..','..krryydryyrrk..','.koorrrrrrrrook.','koorkrrwwrrkrook','krrdkggggggkdrrk','kddrkroooorkrddk','.kk.krgggggk.kk.','....krr..rrk....','....kdd..ddk....','....kgg..ggk....','....kkk..kkk....','................'],
-  ['....kkkkkkkk....','...kggggggggk...','....kkkkkkkk....','....kmmmmmmk....','...kmffffffmk...','...kfbkffkbfk...','...kffffffffk...','.kk.kkkkkkkk.kk.','kwwkwwggggwwkwwk','kwwmwwggggwwmwwk','kwwwkwwwwwwkwwwk','.kkwkwwggwwkwkk.','..k.kww..wwk.k..','....kgg..ggk....','....kkk..kkk....','................'],
-  ['..k..k.kk.k..k..','..kckkckkckkck..','..kccgrggrgcck..','..kcccccccccck..','...kcccccccck...','...kcrrccrrck...','...kcdrccrdck...','...kcccccccck...','.kkpccccccccpkk.','kppcvvrrrrvvcppk','kccvvvvggvvvvcck','kccvvvrrrrvvvcck','.kkccvv..vvcckk.','....kcc..cck....','....kkk..kkk....','................']
+  // 1 散兵 (scout)
+  ['.......kkkkkk.......',
+   '.....kkmmmmmmkk.....',
+   '....kmmmmmmmnnnk....',
+   '....kmmmmmnnnnnk....',
+   '....kkkkkkkkkkkk....',
+   '....kffffffffffk.k..',
+   '....kffwkffwkffkkmk.',
+   '....kffkkffkkffkknk.',
+   '....kffffffffffkkmk.',
+   '.....kkkkkkkkkk..sk.',
+   '....kkssggggsskk.sk.',
+   '...kffssssssssffksk.',
+   '...kk.ksskkssk.k.k..',
+   '......kssggssk......',
+   '......kcc..cck......',
+   '......kcc..cck......',
+   '......kss..ssk......',
+   '......kkk..kkk......',
+   '....................',
+   '....................'],
+  // 2 单剑 (swordsman)
+  ['......k..kk..k......',
+   '.....kzzkzzkzzk.....',
+   '....kzzzzzzzzzzk.k..',
+   '....krrrrrrrrrrkkmk.',
+   '....kffffffffffkkmk.',
+   '....kfzzffffzzfkkmk.',
+   '....kfwkffffwkfkkmk.',
+   '....kfbkffffbkfkknk.',
+   '....kfhffffffhfkggk.',
+   '.....kkkkkkkkkk.sk..',
+   '....kbbbuuuubbbksk..',
+   '...kfbbbuuuubbbfkk..',
+   '....kbbggggggbbk....',
+   '.....kbuuuuuubk.....',
+   '.....kcc....cck.....',
+   '.....kss....ssk.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................'],
+  // 3 浪花 (wave-girl with blue twin tails)
+  ['......kkkkkkkk......',
+   '....kkbbbbbbbbkk....',
+   '...kbbwwbbbbwwbbk...',
+   '..kwkbbbkbbkbbbkwk..',
+   '.kbbkbbffffffbbkbbk.',
+   '.kbbkbffffffffbkbbk.',
+   '.kbbkfwbkffkbwfkbbk.',
+   '.kbukfbukffkubfkubk.',
+   '.kbukfhffffffhfkubk.',
+   '..k.kbbffffffbbk.k..',
+   '.kb..kkkkkkkkkk..bk.',
+   'kbb..kwwuuuuwwk..bbk',
+   '.kk.kfbauuuuaubk.kk.',
+   '....k.kbuuuubk.k....',
+   '......kbb..bbk......',
+   '......kff..ffk......',
+   '......kbb..bbk......',
+   '......kkk..kkk......',
+   '....................',
+   '....................'],
+  // 4 术士 (witch girl with pointed hat)
+  ['........kkkk........',
+   '.......kppppk.......',
+   '......kppppppk......',
+   '.....kppvvvvppk.....',
+   '....kppggggggppk....',
+   '..kkppppvvvvppppkk..',
+   '.kppppppppppppppppk.',
+   '..kkkkppppppppkkkk..',
+   '...kppffffffffppk...',
+   '...kpffwpffpwffpk.k.',
+   '...kpffvpffpvffpkgyk',
+   '...kpfhffffffhfpkzk.',
+   '....kppffffffppkzk..',
+   '.....kkkkkkkkkk.zk..',
+   '....kvvvggggvvvkzk..',
+   '...kfvvvvvvvvvvfkk..',
+   '....kvvvv..vvvvzk...',
+   '.....kpp....ppk.....',
+   '.....kkk....kkk.....',
+   '....................'],
+  // 5 双剑 (dual-blade bob-hair girl)
+  ['..k..............k..',
+   '.kmk...kkkkkk...kmk.',
+   '.kmk.kkmmmmmmkk.kmk.',
+   '.knkkmmwwmmwwmmkknk.',
+   '.knkmkmmmmmmmmkmknk.',
+   '.kggkmffffffffmkggk.',
+   '..kskmfwmffmwfmksk..',
+   '..kskmfcmffmcfmksk..',
+   '..k.kmfhffffhfmk.k..',
+   '....kkffffffffkk....',
+   '.....kkkkkkkkkk.....',
+   '....krrrrrrrrrrk....',
+   '...kfccggggggccfk...',
+   '...k.kcccccccck.k...',
+   '.....kcc....cck.....',
+   '.....kmm....mmk.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................'],
+  // 6 洪水 (water-maiden with flowing blue hime hair)
+  ['......kkkkkkkk......',
+   '....kkaaaaaaaakk....',
+   '...kaawwaaaawwaak...',
+   '..kaaabaaaaaaabaaak.',
+   '..kaabffffffffbaaak.',
+   '..kaafbbffffbbfaaak.',
+   '..kaafwbkffkbwfaaak.',
+   '..kbbfbukffkubfbbbk.',
+   '..kbbfhffffffhfbbbk.',
+   '..kbbkffffffffkbbbk.',
+   '..kbukkkkkkkkkkubbk.',
+   '..kbukwwbbbbwwkubbk.',
+   '..kbukabbbbbbakubbk.',
+   '..kbuukbuuuubkkuubk.',
+   '..kbuukbbbbbbkkuubk.',
+   '...k.kkbb..bbkk.k...',
+   '......kff..ffk......',
+   '......kbb..bbk......',
+   '......kkk..kkk......',
+   '....................'],
+  // 7 学者 (glasses girl with book)
+  ['......kkkkkkkk......',
+   '....kkzzzzzzzzkk....',
+   '...kzzzzzzzzzzzzk...',
+   '..kzzzzzwwwwzzzzzk..',
+   '..kzzzffffffffzzzk..',
+   '..kzzkcccffcccwkzk..',
+   '..kzzkcfwkfcwfckzk..',
+   '..kzzkcfckfcfcckzk..',
+   '..kzzkfhffffhfckzk..',
+   '...kzkffffffffkzk...',
+   '....kkkkkkkkkkkk....',
+   '...kkeeeeeeeeeekk...',
+   '..kffettggggtteffk..',
+   '..k.kewggggggwek....',
+   '....kewffffffwek....',
+   '....kttttttttttk....',
+   '.....ktt....ttk.....',
+   '.....kss....ssk.....',
+   '.....kkk....kkk.....',
+   '....................'],
+  // 8 骑士 (knight)
+  ['.......kkkkkk.......',
+   '......krrrrrrk......',
+   '.....krrddddrrk.....',
+   '....kkmmmmmmmmkk....',
+   '....kmmmmmmmnnnk....',
+   '....kmkkkkkkkkmk....',
+   '....kmkyykkkyymk....',
+   '....kmkkkkkkkkmk....',
+   '....kmmmmmnnnnnk....',
+   '.....kkkkkkkkkk.....',
+   '..k..kccmmmmcck..k..',
+   '.kmkkmmggggggmmkkmk.',
+   '.kmnkmmmnnnnmmmkknk.',
+   '.kggkmmmnnnnmmmk.k..',
+   '..kk.kcc....cck.....',
+   '.....kmm....mmk.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................'],
+  // 9 领主 (lord)
+  ['.....k..kkkk..k.....',
+   '....kggggggggggk....',
+   '....kogggggggook....',
+   '....kggggggggggk....',
+   '....kffffffffffk....',
+   '....kffwkffwkffk....',
+   '....kffkkffkkffk....',
+   '....kffffffffffk....',
+   '....kffssssssffk....',
+   '.....kkkkkkkkkk.....',
+   '...kkrrrrwwrrrrkk...',
+   '..kffrrrgggggrrffk..',
+   '..kk.rrruuuuurr.kk..',
+   '.....rruuuuuurr.....',
+   '.....kcc....cck.....',
+   '.....krr....rrk.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................'],
+  // 10 博士 (lab-coat girl with goggles & flask)
+  ['......kkkkkkkk......',
+   '....kkeeeeeeeeeek...',
+   '...keecccccccceek...',
+   '..keekaaakkaaakeek..',
+   '..keekccckkccckeek..',
+   '..keekffffffffkeek..',
+   '..keefwfkffkfwfeek..',
+   '..kekffekffkeffkek..',
+   '..kekfhffffffhfkek..',
+   '...k.kffffffffk.k...',
+   '....kkkkkkkkkkkk....',
+   '...kkwwwwwwwwwwkk...',
+   '..kffwwbbbbbbwwffk.k',
+   '..k.kwwbbbbbbwwk.kak',
+   '....kwwwwwwwwwwk.kpk',
+   '....kwwwwwwwwwwkkkpk',
+   '.....kww....wwk.kkk.',
+   '.....kcc....cck.....',
+   '.....kkk....kkk.....',
+   '....................'],
+  // 11 海啸 (shark-hood girl)
+  ['........kkkk........',
+   '.......kbbbuk.......',
+   '......kbbuuubk......',
+   '...kkkbbbbbbbbkkk...',
+   '..kbbbbbbbbbbbbbbk..',
+   '..kbbkwwkwwkwwkbbk..',
+   '..kbkffffffffffkbk..',
+   '..kbkfwbkffkbwfkbk..',
+   '..kbkfbukffkubfkbk..',
+   '..kbkfhffffffhfkbk..',
+   '..kbbkffffffffkbbk..',
+   '...kkbbbbbbbbbbkk...',
+   '..kbbbuuwwwwuubbbk..',
+   '.kffbbuuuuuuuubbffk.',
+   '..kkbbuwwwwwwuubbkk.',
+   '....kbbbbbbbbbbk....',
+   '.....kbb....bbk.....',
+   '.....kff....ffk.....',
+   '.....kkk....kkk.....',
+   '....................'],
+  // 12 龙 (chibi dragon)
+  ['...kk..........kk...',
+   '..kggk........kggk..',
+   '...keekkkkkkkkeek...',
+   '..keeeeeeeeeeeeeek..',
+   '..keeeyykeekyyeeek..',
+   '..keeekkkeekkkeeek..',
+   '..keeeeeekkeeeeeek..',
+   '...keewwwwwwwweek...',
+   '.k..kkkkkkkkkkkk..k.',
+   'keek.keggggggek.keek',
+   'ktek.keooooooek.ketk',
+   'ktekkeeggggggeekketk',
+   '.kk..keeeeeeeeek.kk.',
+   '.....kee....eek.....',
+   '.....kgg....ggk.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................',
+   '....................'],
+  // 13 大剑 (greatsword knight)
+  ['.k...............k..',
+   'kmk....kkkkkk...kmmk',
+   'kmk..kkcccccckk.kmnk',
+   'kmnkkcccccccccckkmnk',
+   'kmnkccyyyyyyyycckmnk',
+   '.kkkccckkkkkkccckmnk',
+   '....kffffffffffkkmnk',
+   '....kffwkffwkffkkmnk',
+   '....kffkkffkkffkkggk',
+   '.....kkkkkkkkkk..sk.',
+   '...kkccggggggcck.sk.',
+   '..kccmmccccccmmkssk.',
+   '..kccmmccccccmmk.k..',
+   '...kkccsssssscck....',
+   '.....kcc....cck.....',
+   '.....kcc....cck.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................'],
+  // 14 公爵 (duke)
+  ['.....kkkkkkkkkk.....',
+   '....kmmmmmmmmmmk....',
+   '...kmmwwwwwwwwmmk...',
+   '...kmfffffffffmmk...',
+   '...kmffwkffgwkffmk..',
+   '...kmffkkffggkffmk..',
+   '...kmfffffffffmmk...',
+   '...kkrrrrrrrrrrkk...',
+   '..krrvvggggggvvrrk..',
+   '.krrvvvvrrrrvvvvrrk.',
+   '.krrvvvvrrrrvvvvrrk.',
+   '.kddvvvvrrrrvvvvddk.',
+   '..kkddcc....ccddkk..',
+   '.....kdd....ddk.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................',
+   '....................',
+   '....................'],
+  // 15 魔导 (mage girl with orb)
+  ['......kkkkkkkk......',
+   '....kkiiiiiiiiikk...',
+   '...kiibbbggbbbiiik..',
+   '..kibbwwbbbbwwbbik..',
+   '..kibffffffffffbik..',
+   '..kibfbffffffbfbik..',
+   '..kibfwbkffkbwfbik..',
+   '..kibfbakffkabfbik..',
+   '..kiifhffffffhfiiik.',
+   '..kiikffffffffkiiik.',
+   '..kiikkkkkkkkkkiiik.',
+   '..kikbbggggggbbkik..',
+   '.kffkbbuuuuuubbkfkk.',
+   '.k.k.kbuuuuuubk.kyak',
+   '.....kbbuuuuubk.kaak',
+   '.....kbb....bbk..kk.',
+   '.....kff....ffk.....',
+   '.....kii....iik.....',
+   '.....kkk....kkk.....',
+   '....................'],
+  // 16 灾难 (storm imp girl with horns & wings)
+  ['...kk..........kk...',
+   '..krrk.kkkkkk.krrk..',
+   '..kddkppppppppkddk..',
+   '...kkppvvvvvvppkk...',
+   '..kppvvffffffvvppk..',
+   '..kpvvfwrffrwfvvpk..',
+   '..kpvvfdrffrdfvvpk..',
+   '..kpvvfhffffhfvvpk..',
+   '.kkpvvffffffffvvpkk.',
+   'kppk.kkkkkkkkkk.kppk',
+   'kvpkkvvvggggvvvkkpvk',
+   '.kk.kvvvccccvvvk.kk.',
+   '....kvvvvvvvvvvk....',
+   '.....kpp....ppk.....',
+   '.....kcc....cck.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................',
+   '....................'],
+  // 17 贤者 (shrine-maiden sage girl)
+  ['......kkkkkkkk......',
+   '....kkcccccccckk....',
+   '...kcciiwwwwiicck...',
+   '..kccirrkcckrrccik..',
+   '..kcicffffffffcicck.',
+   '..kciifccffccfciick.',
+   '..kciifwcfcfwcfiick.',
+   '..kciifrcffcrfiick..',
+   '..kciifhffffhfciick.',
+   '..kcikffffffffkcick.',
+   '..kcikkkkkkkkkkcick.',
+   '...kkwwwwwwwwwwkk.k.',
+   '..kffwwrrrrrrwwffkwk',
+   '..k.krrrrrrrrrrk.kgk',
+   '....krrrrrrrrrrk.kwk',
+   '....kddddddddddk.k..',
+   '.....kdd....ddk.....',
+   '.....kww....wwk.....',
+   '.....kkk....kkk.....',
+   '....................'],
+  // 18 正义 (paladin girl with shield & blonde hair)
+  ['......kkkkkkkk......',
+   '....kkqqqqqqqqkk....',
+   '...kqqggggggggqqk...',
+   '..kqqqwwqqqqwwqqqk..',
+   '..kqqqffffffffqqqk..',
+   '..kqqqfbbffbbfqqqk..',
+   '..kqqqfwbffbwfqqqk..',
+   '..kqqqfbuffubfqqqk..',
+   '..kqqqfhffffhfqqqk..',
+   '...kqqffffffffqqk...',
+   '....kkkkkkkkkkkk....',
+   '..kkwwggggggggwwkk..',
+   '.kmmkwwgmmmmgwwkffk.',
+   '.kmgkwwggggggwwk.k..',
+   '.kmmkwwmmmmmmwwk....',
+   '.kggkww......wwk....',
+   '..kk.kqq....qqk.....',
+   '.....kgg....ggk.....',
+   '.....kkk....kkk.....',
+   '....................'],
+  // 19 皇帝 (emperor)
+  ['....k..k.kk.k..k....',
+   '....kggkggggkggk....',
+   '....kggrggrggrgk....',
+   '....kggggggggggk....',
+   '....kooooooooook....',
+   '....kffffffffffk....',
+   '....kffwkffwkffk....',
+   '....kffkkffkkffk....',
+   '....kffffffffffk....',
+   '.....kkkkkkkkkk.....',
+   '..kkwwwwwwwwwwwwkk..',
+   '.krrwwwwggggwwwwrrk.',
+   '.krrvvvvggggvvvvrrk.',
+   '.kddvvvvvvvvvvvvddk.',
+   '..kkddggggggggddkk..',
+   '.....kgg....ggk.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................'],
+  // 20 龙王 (dragon king)
+  ['.kk..............kk.',
+   'kggk...kkkkkk...kggk',
+   '.kggkrrrrrrrrrrkggk.',
+   '..kkrrrrrrrrrrrrkk..',
+   '..krrddrrrrrrddrrk..',
+   '..krryyykrrkyyyrrk..',
+   '..krrdddkrrkdddrrk..',
+   '.koorrrrrrrrrrrrook.',
+   'koorkrrwwwwwwrrkrook',
+   'krrdkggggggggggkdrrk',
+   'kddrkroooooooorrkddk',
+   '.kk..krggggggrk..kk.',
+   '.....krr....rrk.....',
+   '.....kdd....ddk.....',
+   '.....kgg....ggk.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................',
+   '....................'],
+  // 21 使徒 (angel girl with halo and wings)
+  ['.....kkkkkkkkkk.....',
+   '....kggggyyggggk....',
+   '.....kkkkkkkkkk.....',
+   '....kkmmmmmmmmkk....',
+   '...kmmwwwwwwwwmmk...',
+   '..kmmwffffffffwmmk..',
+   '.kwwmwfwbffbwfwmwwk.',
+   'kwaamwfbuFFBafwmwaak',
+   'kwwamwfhffffhfwmwaak',
+   '.kwwmwffffffffwmwwk.',
+   '..kmmkkkkkkkkkkmmk..',
+   '.kwwkwwggggggwwkwwk.',
+   'kwaakwwggggggwwkaawk',
+   '.kwwkwwwwwwwwwwkwwk.',
+   '..kk.kww....wwk.kk..',
+   '.....kgg....ggk.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................'],
+  // 22 暴君 (dark tyrant)
+  ['..k..k..kkkk..k..k..',
+   '..kckkckkcckkckkck..',
+   '..kccgrggrggrgcck...',
+   '..kcccccccccccccck..',
+   '...kcccccccccccck...',
+   '...kccrrrccrrrcck...',
+   '...kccryyccyyrcck...',
+   '...kcccccccccccck...',
+   '..kkpccccccccccpkk..',
+   '.kppcvvvrrrrvvvcppk.',
+   '.kccvvvvggggvvvvcck.',
+   '.kccvvvvrrrrvvvvcck.',
+   '..kkccvv....vvcckk..',
+   '.....kcc....cck.....',
+   '.....kkk....kkk.....',
+   '....................',
+   '....................',
+   '....................',
+   '....................',
+   '....................']
 ];
+// Fix uppercase typos in sprite 21 if any and ensure valid palette lookup
+PX_SPRITES[21]=PX_SPRITES[21].map(r=>r.toLowerCase());
 const PX_CACHE={};
 const PX_SPRITE_CACHE={};
 const PX_BLINK=[];
 function closeEyesGrid(g){
   const S=g.length,rows=g.map(r=>r.split(''));
-  const eyeCols=new Set(['k','w','b','y','u','r','c','p','e']);
-  const y0=Math.floor(S*0.26),y1=Math.floor(S*0.52);
+  const skin=new Set(['f','s','h']);
   let changed=false;
-  for(let y=y0;y<=y1;y++){
-    for(let x=2;x<S-2;x++){
-      const ch=rows[y][x];
-      if(!eyeCols.has(ch))continue;
-      const nb=[rows[y][x-1],rows[y][x+1],rows[y-1]?.[x],rows[y+1]?.[x]];
-      const nearSkin=nb.filter(n=>n==='f'||n==='s'||n==='h').length;
-      if(nearSkin>=1&&!(rows[y][x-1]==='.'||rows[y][x+1]==='.')){
-        const belowSkin=rows[y+1]&&(rows[y+1][x]==='f'||rows[y+1][x]==='h'||rows[y+1][x]==='s');
-        rows[y][x]=belowSkin?'f':'k';
-        changed=true;
-      }
+  for(let y=4;y<=9;y++){
+    for(let x=5;x<=14;x++){
+      if(rows[y][x]!=='w')continue;
+      const hasSkin=(skin.has(rows[y][x-1])||skin.has(rows[y][x+1])||skin.has(rows[y-1]?.[x]));
+      if(!hasSkin)continue;
+      const dx=skin.has(rows[y][x-1])&&!skin.has(rows[y][x+1])?1:(skin.has(rows[y][x+1])&&!skin.has(rows[y][x-1])?-1:0);
+      const cols=dx?[x,x+dx]:[x];
+      cols.forEach(cx=>{
+        if(cx>=5&&cx<=14&&!skin.has(rows[y][cx])){rows[y][cx]='f';changed=true;}
+        if(cx>=5&&cx<=14&&rows[y+1]&&!skin.has(rows[y+1][cx])){rows[y+1][cx]='k';changed=true;}
+      });
     }
   }
   return changed?rows.map(r=>r.join('')):g;
@@ -1469,22 +1911,26 @@ function avSpriteURL(t,blink=false){
   return(PX_SPRITE_CACHE[key]=cv.toDataURL());
 }
 const HOOD_GRID=[
-  '......kkkk......',
-  '.....kcccck.....',
-  '....kcccccck....',
-  '...kcckcckcck...',
-  '...kckkkkkkck...',
-  '...kckkggkkck...',
-  '...kckkkkkkck...',
-  '....kcccccck....',
-  '...kkcccccckk...',
-  '..kcckggggkcck..',
-  '..kcckcccckcck..',
-  '...kkcccccckk...',
-  '....kcccccck....',
-  '....kcc..cck....',
-  '....kkk..kkk....',
-  '................'
+  '.......kkkkkk.......',
+  '......kcccccck......',
+  '.....kcccccccck.....',
+  '....kcckcccckcck....',
+  '....kckkkkkkkkck....',
+  '....kckkggggkkck....',
+  '....kckkggggkkck....',
+  '....kckkkkkkkkck....',
+  '.....kcccccccck.....',
+  '....kkcccccccckk....',
+  '...kccckggggkccck...',
+  '...kccckcccckccck...',
+  '....kkkcccccckkk....',
+  '.....kcccccccck.....',
+  '.....kcc....cck.....',
+  '.....kcc....cck.....',
+  '.....kkk....kkk.....',
+  '....................',
+  '....................',
+  '....................'
 ];
 function hoodedDataURL(hue=210,blink=false){
   const key='hood_'+hue+'_'+(blink?1:0);
@@ -1494,7 +1940,7 @@ function hoodedDataURL(hue=210,blink=false){
   const trim=`hsl(${hue},70%,52%)`;
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){
     let ch=HOOD_GRID[y][x];if(ch==='.')continue;
-    if(blink&&y===5&&(x===7||x===8))ch='k';
+    if(blink&&(y===5||y===6)&&(x>=8&&x<=11))ch='k';
     ctx.fillStyle=ch==='g'?trim:(PX_PAL[ch]||'#fff');
     ctx.fillRect(x,y,1,1);
   }
