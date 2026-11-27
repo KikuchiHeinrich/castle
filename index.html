@@ -288,12 +288,86 @@ b{font-weight:800}
 .status.ok{background:var(--green);color:#fff}
 .status.x{background:#181a20;color:var(--muted)}
 .ofield{
-  display:flex;gap:6px;align-items:flex-end;min-height:calc(var(--ch)*.66 + 8px);
-  margin-top:6px;padding:4px 6px;background:rgba(0,0,0,.28);
-  border:2px solid var(--border);border-radius:6px;flex-wrap:wrap;
+  display:flex;gap:8px;align-items:flex-end;min-height:84px;
+  margin-top:6px;padding:6px 8px;background:rgba(0,0,0,.28);
+  border:2px solid var(--border);border-radius:6px;flex-wrap:nowrap;
 }
+.ofield-cards{display:flex;gap:5px;align-items:flex-end;flex-wrap:wrap;min-width:0;flex:1}
 .batch{display:flex;gap:3px;padding:2px;background:rgba(255,255,255,.04);border-radius:4px}
 .ofield .empty{font-size:11px;font-weight:700;color:var(--muted);align-self:center}
+
+/* ---------- stationed pixel unit & idle animation ---------- */
+.unit-stage{
+  position:relative;width:76px;height:80px;flex:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  user-select:none;
+}
+.unit-stage.sm-pad{width:72px;height:78px}
+.unit-ground{
+  position:absolute;left:4px;right:4px;bottom:4px;height:12px;border-radius:3px;
+  background:linear-gradient(180deg,#2d7a4f 0 4px,#4a3b2c 4px 12px);
+  border:2px solid var(--border);box-shadow:0 2px 0 rgba(0,0,0,.55);
+}
+.unit-shadow{
+  position:absolute;bottom:11px;left:50%;width:36px;height:6px;margin-left:-18px;
+  border-radius:50%;background:rgba(0,0,0,.45);
+  animation:unitShadow 1.1s steps(2,end) infinite;
+}
+.unit-banner{
+  position:absolute;left:6px;bottom:14px;width:24px;height:44px;pointer-events:none;z-index:1;
+}
+.unit-banner .flag-pole{
+  position:absolute;left:0;bottom:0;width:3px;height:42px;
+  background:#d8dee9;border:1px solid var(--border);
+}
+.unit-banner .flag-pole::before{
+  content:"";position:absolute;left:-1.5px;top:-4px;width:4px;height:4px;background:var(--gold2);border:1px solid var(--border);
+}
+.unit-banner .flag-cloth{
+  position:absolute;left:3px;top:2px;width:18px;height:14px;
+  transform-origin:left center;
+  animation:flagWave .64s steps(2,end) infinite;
+}
+.unit-banner .flag-cloth svg{width:100%;height:100%;display:block;shape-rendering:crispEdges}
+.unit-rig{
+  position:relative;z-index:2;width:64px;height:64px;margin-bottom:9px;
+  transform-origin:bottom center;
+}
+.unit-body{
+  position:relative;width:100%;height:100%;transform-origin:bottom center;
+  animation:unitBreath 1.1s steps(2,end) infinite;
+}
+.unit-img{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  image-rendering:pixelated;image-rendering:crisp-edges;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.65));
+}
+.unit-img.shut{opacity:0;animation:unitBlink 4.2s steps(1,end) infinite}
+.unit-tag{
+  position:relative;z-index:3;margin-top:-10px;
+  padding:1px 6px;border-radius:4px;border:2px solid var(--border);
+  background:var(--panel3);color:var(--ink);font-size:10.5px;font-weight:900;line-height:1.2;
+  white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.5);
+}
+.unit-tag.hood{background:#181b22;color:var(--gold2)}
+.unit-stage.folded .unit-rig,.unit-stage.folded .unit-banner{filter:grayscale(.9);opacity:.55;animation:none}
+.unit-stage.folded .unit-body,.unit-stage.folded .flag-cloth,.unit-stage.folded .unit-img.shut,.unit-stage.folded .unit-shadow{animation:none}
+@keyframes unitBreath{
+  0%,100%{transform:translateY(0) scaleY(1)}
+  50%{transform:translateY(2px) scaleY(.95)}
+}
+@keyframes unitShadow{
+  0%,100%{transform:scaleX(1);opacity:.45}
+  50%{transform:scaleX(1.08);opacity:.6}
+}
+@keyframes unitBlink{
+  0%,92%,100%{opacity:0}
+  93%,99%{opacity:1}
+}
+@keyframes flagWave{
+  0%,100%{transform:translateY(0) skewY(0deg)}
+  50%{transform:translateY(1px) skewY(-6deg) scaleX(.92)}
+}
 
 /* ---------- cards ---------- */
 .card{
@@ -359,6 +433,8 @@ b{font-weight:800}
 .eval-inline .arrow{color:var(--gold2);font-weight:900}
 
 .zcards{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;min-height:var(--ch);padding-top:4px}
+.field-body{display:flex;gap:12px;align-items:flex-end}
+.field-body .zcards{flex:1;min-width:0}
 .field-zone .card.face{transform:rotate(calc((var(--i,0) - 2)*1deg))}
 .field-zone .card.face:nth-child(even){transform:rotate(1.4deg) translateY(-1px)}
 .field-zone .card.face:nth-child(odd){transform:rotate(-1.4deg) translateY(1px)}
@@ -897,26 +973,118 @@ const PX_SPRITES=[null,
   ['..k..k.kk.k..k..','..kckkckkckkck..','..kccgrggrgcck..','..kcccccccccck..','...kcccccccck...','...kcrrccrrck...','...kcdrccrdck...','...kcccccccck...','.kkpccccccccpkk.','kppcvvrrrrvvcppk','kccvvvvggvvvvcck','kccvvvrrrrvvvcck','.kkccvv..vvcckk.','....kcc..cck....','....kkk..kkk....','................']
 ];
 const PX_CACHE={};
+const PX_SPRITE_CACHE={};
+const PX_BLINK=[];
+function closeEyesGrid(g){
+  const S=g.length,rows=g.map(r=>r.split(''));
+  const eyeCols=new Set(['k','w','b','y','u','r','c','p','e']);
+  const y0=Math.floor(S*0.26),y1=Math.floor(S*0.52);
+  let changed=false;
+  for(let y=y0;y<=y1;y++){
+    for(let x=2;x<S-2;x++){
+      const ch=rows[y][x];
+      if(!eyeCols.has(ch))continue;
+      const nb=[rows[y][x-1],rows[y][x+1],rows[y-1]?.[x],rows[y+1]?.[x]];
+      const nearSkin=nb.filter(n=>n==='f'||n==='s'||n==='h').length;
+      if(nearSkin>=1&&!(rows[y][x-1]==='.'||rows[y][x+1]==='.')){
+        const belowSkin=rows[y+1]&&(rows[y+1][x]==='f'||rows[y+1][x]==='h'||rows[y+1][x]==='s');
+        rows[y][x]=belowSkin?'f':'k';
+        changed=true;
+      }
+    }
+  }
+  return changed?rows.map(r=>r.join('')):g;
+}
 function avDataURL(t){
   if(PX_CACHE[t])return PX_CACHE[t];
-  const cv=document.createElement('canvas');cv.width=16;cv.height=16;
-  const ctx=cv.getContext('2d'),g=PX_SPRITES[t]||PX_SPRITES[1];
+  const g=PX_SPRITES[t]||PX_SPRITES[1],S=g.length;
+  const cv=document.createElement('canvas');cv.width=S;cv.height=S;
+  const ctx=cv.getContext('2d');
   ctx.fillStyle=t>=17?'#2c1428':t>=11?'#231736':t>=6?'#162336':'#181c24';
-  ctx.fillRect(0,0,16,16);
+  ctx.fillRect(0,0,S,S);
   if(t>=11){
-    const sp=[[0,0],[15,0],[0,15],[15,15],[1,1],[14,2],[2,14]];
+    const sp=[[0,0],[S-1,0],[0,S-1],[S-1,S-1],[1,1],[S-2,2],[2,S-2]];
     sp.slice(0,t>=17?5:3).forEach(([x,y],i)=>{
-      if(g[y][x]==='.'){ctx.fillStyle=t>=17?(i%2?'#ffd23f':'#fff9e8'):'#c084fc';ctx.fillRect(x,y,1,1);}
+      if(g[y]&&g[y][x]==='.'){ctx.fillStyle=t>=17?(i%2?'#ffd23f':'#fff9e8'):'#c084fc';ctx.fillRect(x,y,1,1);}
     });
   }
-  for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
     const ch=g[y][x];if(ch==='.')continue;
     ctx.fillStyle=PX_PAL[ch]||'#fff';ctx.fillRect(x,y,1,1);
   }
   return(PX_CACHE[t]=cv.toDataURL());
 }
+function avSpriteURL(t,blink=false){
+  const key=t+'_'+(blink?1:0);
+  if(PX_SPRITE_CACHE[key])return PX_SPRITE_CACHE[key];
+  const base=PX_SPRITES[t]||PX_SPRITES[1];
+  const g=blink?(PX_BLINK[t]||closeEyesGrid(base)):base;
+  const S=g.length;
+  const cv=document.createElement('canvas');cv.width=S;cv.height=S;
+  const ctx=cv.getContext('2d');
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    const ch=g[y][x];if(ch==='.')continue;
+    ctx.fillStyle=PX_PAL[ch]||'#fff';ctx.fillRect(x,y,1,1);
+  }
+  return(PX_SPRITE_CACHE[key]=cv.toDataURL());
+}
+const HOOD_GRID=[
+  '......kkkk......',
+  '.....kcccck.....',
+  '....kcccccck....',
+  '...kcckcckcck...',
+  '...kckkkkkkck...',
+  '...kckkggkkck...',
+  '...kckkkkkkck...',
+  '....kcccccck....',
+  '...kkcccccckk...',
+  '..kcckggggkcck..',
+  '..kcckcccckcck..',
+  '...kkcccccckk...',
+  '....kcccccck....',
+  '....kcc..cck....',
+  '....kkk..kkk....',
+  '................'
+];
+function hoodedDataURL(hue=210,blink=false){
+  const key='hood_'+hue+'_'+(blink?1:0);
+  if(PX_SPRITE_CACHE[key])return PX_SPRITE_CACHE[key];
+  const S=HOOD_GRID.length,cv=document.createElement('canvas');cv.width=S;cv.height=S;
+  const ctx=cv.getContext('2d');
+  const trim=`hsl(${hue},70%,52%)`;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+    let ch=HOOD_GRID[y][x];if(ch==='.')continue;
+    if(blink&&y===5&&(x===7||x===8))ch='k';
+    ctx.fillStyle=ch==='g'?trim:(PX_PAL[ch]||'#fff');
+    ctx.fillRect(x,y,1,1);
+  }
+  return(PX_SPRITE_CACHE[key]=cv.toDataURL());
+}
 function avHTML(t,sz='md',cls=''){
   return`<img class="px-av ${sz} ${cls}" src="${avDataURL(t)}" alt="${tName(t)}">`;
+}
+function flagSVG(hue,label=''){
+  return`<svg viewBox="0 0 12 10"><path fill="hsl(${hue},68%,46%)" d="M0 0h11v2h-1v2h1v2H9v1H0z"/><path fill="hsl(${hue},75%,64%)" d="M0 1h8v1H0z"/><path fill="#121317" d="M0 0h11v1H0zm0 6h9v1H0zm10 1h1V6h-1z"/></svg>`;
+}
+function unitStageHTML(p,o={}){
+  const cls=o.cls||'';
+  const delay=(-(p.id*1.17)%3.8).toFixed(2)+'s';
+  const bDelay=(-(p.id*0.43)%1.1).toFixed(2)+'s';
+  const openSrc=o.hooded?hoodedDataURL(p.h,false):avSpriteURL(o.type,false);
+  const shutSrc=o.hooded?hoodedDataURL(p.h,true):avSpriteURL(o.type,true);
+  const label=o.label||(o.hooded?'? 未知':tName(o.type));
+  return`<div class="unit-stage ${p.folded?'folded':''} ${cls}" style="--h:${p.h}">
+    <div class="unit-banner"><div class="flag-pole"></div><div class="flag-cloth" style="animation-delay:${bDelay}">${flagSVG(p.h)}</div></div>
+    <div class="unit-ground"></div>
+    <div class="unit-shadow" style="animation-delay:${bDelay}"></div>
+    <div class="unit-rig">
+      <div class="unit-body" style="animation-delay:${bDelay}">
+        <img class="unit-img open" src="${openSrc}" alt="${label}">
+        <img class="unit-img shut" src="${shutSrc}" alt="" style="animation-delay:${delay}">
+      </div>
+    </div>
+    <div class="unit-tag ${o.hooded?'hood':''}">${label}</div>
+  </div>`;
 }
 function glyphHTML(t,junk=0){
   const grp=(n,c='')=>`<span class="gp-g">${(`<span class="gp-c ${c}"></span>`).repeat(n)}</span>`;
@@ -1376,6 +1544,7 @@ function renderOpps(){
     const gap=liveP?Math.max(0,mb-p.bet):0;
     const tokCls=gap>0?'behind':(liveP&&p.bet>0&&p.bet===mb?'ok':'');
     const batches=p.batches.map(b=>`<div class="batch">${[...b.cards].sort((x,y)=>(y.id===b.reveal)-(x.id===b.reveal)).map(c=>c.id===b.reveal?cardHTML(c,{cls:'sm pub '+(UI.fresh.has(c.id)?'enter':'')}):cardHTML(c,{back:true,cls:'sm '+(UI.fresh.has(c.id)?'enter':'')})).join('')}</div>`).join('');
+    const oppUnit=p.field.length?unitStageHTML(p,{hooded:true,cls:'sm-pad'}):'';
     return`<div class="opp ${stateTintCls(sk)} ${animCls}">
       <div class="oh">${avatar(p)}<div><div class="oname">${p.name}</div><div class="osub">手牌 ${p.out?0:p.hand.length}</div></div>
         <div class="obet-hero">
@@ -1387,7 +1556,7 @@ function renderOpps(){
         <span class="ochip-val">筹码 <b>${p.chips}</b> · 出战 <b>${p.field.length}</b></span>
         <span class="status ${cl} ${stChanged?'stamp-pop':''}">${st}</span>
       </div>
-      <div class="ofield">${batches||'<span class="empty">未出牌</span>'}</div>
+      <div class="ofield">${oppUnit}<div class="ofield-cards">${batches||'<span class="empty">未出牌</span>'}</div></div>
     </div>`;}).join('');
 }
 function renderCenter(){
@@ -1465,10 +1634,11 @@ function renderMe(){
   const pillTxt=pl.turn?'轮到你':(p.folded?'已弃牌':p.agreed?'✓ 同意摊牌':'等待中');
   const modeChanged=Boolean(pl.turn&&UI.lastPrimaryMode!==null&&UI.lastPrimaryMode!==pl.mode);
   const prevBg=UI.lastPrimaryBg;
+  const myUnit=ev?unitStageHTML(p,{type:ev.type}):'';
   $('#me').innerHTML=`
   <div class="field-zone" id="field">
     <div class="zlabel"><h3>出战区</h3><div class="eval-inline">${evalHTML}</div><div class="r"><span class="turn-pill wait">已出 ${p.field.length} 张</span></div></div>
-    <div class="zcards">${fieldCards}${ghosts}${fieldEmpty}</div>
+    <div class="field-body">${myUnit}<div class="zcards">${fieldCards}${ghosts}${fieldEmpty}</div></div>
   </div>
   <div class="deck-wrap ${pl.turn?'mine':''} ${stateTintCls(sk)} ${animCls}">
     <div class="hand" id="hand">
