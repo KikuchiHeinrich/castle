@@ -308,6 +308,10 @@ b{font-weight:800}
   filter:grayscale(.85);opacity:.62;transform:rotate(-1.5deg) translateY(3px);
 }
 .opp.st-fold .ofield{opacity:.55}
+.opp.st-allin,.deck-wrap.st-allin{
+  background:linear-gradient(160deg,#44141c 0%,#28151f 100%);border-color:#ff6b6b;
+  box-shadow:0 0 0 3px var(--border),0 0 18px rgba(255,82,82,.45),5px 5px 0 #0b1612;
+}
 .opp.out{opacity:.32;filter:grayscale(1)}
 .opp.state-pop,.deck-wrap.state-pop{animation:stateBounce .44s cubic-bezier(.34,1.56,.64,1)}
 .opp.state-raise,.deck-wrap.state-raise{animation:raiseFlash .52s cubic-bezier(.34,1.56,.64,1)}
@@ -363,6 +367,7 @@ b{font-weight:800}
 .status.stamp-pop{animation:stampPop .36s cubic-bezier(.34,1.56,.64,1)}
 .status.turn{background:var(--gold2);color:var(--border)}
 .status.ok{background:var(--green);color:#fff}
+.status.allin{background:linear-gradient(135deg,#e03c3c,#f59e0b);color:#fff;animation:prepGlow 1.1s infinite}
 .status.x{background:#181a20;color:var(--muted)}
 .ofield{
   display:flex;gap:8px;align-items:flex-end;min-height:84px;
@@ -1061,6 +1066,7 @@ b{font-weight:800}
 }
 .turn-pill.wait{background:var(--panel3);color:var(--muted)}
 .turn-pill.ok{background:var(--green);color:#fff}
+.turn-pill.allin{background:linear-gradient(135deg,#e03c3c,#f59e0b);color:#fff}
 .turn-pill.fold{background:#181a20;color:var(--muted)}
 .turn-pill.stamp-pop{animation:stampPop .36s cubic-bezier(.34,1.56,.64,1)}
 
@@ -1161,6 +1167,9 @@ b{font-weight:800}
 .btn.primary.raise{
   background:#8b3dff;box-shadow:0 5px 0 #531bb0;
 }
+.btn.primary.allin{
+  background:linear-gradient(135deg,#dc2626,#f59e0b);box-shadow:0 5px 0 var(--redD);color:#fff;
+}
 .btn.primary.mode-pop{animation:modePop .38s cubic-bezier(.34,1.56,.64,1)}
 .btn.agree{background:var(--green);box-shadow:0 5px 0 var(--greenD)}
 .btn.fold{background:var(--red);box-shadow:0 5px 0 var(--redD)}
@@ -1254,6 +1263,7 @@ b{font-weight:800}
 }
 .tag.g{background:#181a20;color:var(--muted)}
 .tag.r{background:var(--red);color:#fff}
+.tag.allin{background:linear-gradient(135deg,#dc2626,#f59e0b);color:#fff}
 .rcards{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .rcards .card{--cw:36px}
 .rcards .note{font-size:12px;font-weight:800;color:var(--muted)}
@@ -1468,17 +1478,63 @@ b{font-weight:800}
 }
 .chk.on i{background:var(--gold2)}
 
-.end{text-align:center;padding:30px 24px}
+.end{
+  position:relative;overflow:hidden;text-align:center;padding:22px 24px 20px;width:min(680px,100%);
+}
+.end.win{border-color:var(--gold2);background:linear-gradient(180deg,#1e2a24 0%,#151a22 100%)}
+.end.lose{border-color:#7f1d1d;background:linear-gradient(180deg,#25191c 0%,#15171d 100%)}
+.end-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.end-fx i{
+  position:absolute;top:-14px;width:9px;height:9px;border:1.5px solid var(--border);
+  animation:endConfetti 2.8s linear infinite;
+}
+.end.lose .end-fx i{top:auto;bottom:-12px;width:7px;height:7px;border-radius:50%;animation:endEmber 3s ease-in infinite}
+.end-hero{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:14px}
+.end-crown{width:44px;height:30px;animation:crownDrop .55s cubic-bezier(.2,.9,.3,1) both}
+.end-champ{animation:winJump 1.1s steps(3,end) infinite}
 .end h2{
-  font-family:var(--disp);font-size:36px;color:var(--gold2);
-  text-shadow:4px 4px 0 var(--border);margin-bottom:14px;
+  font-family:var(--disp);font-size:34px;color:var(--gold2);
+  text-shadow:4px 4px 0 var(--border);margin:0;
 }
-.over-stats{display:inline-flex;gap:14px;margin-bottom:22px}
-.over-stats span{
-  padding:8px 14px;border-radius:7px;background:var(--panel);
-  border:3px solid var(--border);font-size:13px;font-weight:800;color:var(--ink2);
+.end.lose h2{color:#ff8080}
+.end-sub{font-size:13px;font-weight:900;color:var(--ink2);letter-spacing:.08em}
+.end-metrics{
+  position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;
 }
-.over-stats b{font-family:var(--mono);font-size:18px;color:var(--gold2);margin-left:6px}
+.em-tile{
+  padding:8px 6px;border-radius:7px;background:var(--panel);border:2.5px solid var(--border);
+  box-shadow:3px 3px 0 #0c0d10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+}
+.em-tile span{font-size:11px;font-weight:800;color:var(--muted)}
+.em-tile b{font-family:var(--mono);font-size:18px;font-weight:900;color:var(--gold2)}
+.em-tile .em-av{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:900;color:#fff}
+.end-board{
+  position:relative;z-index:2;display:flex;flex-direction:column;gap:5px;margin-bottom:16px;text-align:left;
+}
+.eb-row{
+  display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:7px;
+  background:#14171d;border:2.5px solid var(--border);
+}
+.eb-row.champ{background:#263226;border-color:var(--gold2)}
+.eb-row.out{opacity:.58}
+.eb-rank{font-family:var(--mono);font-size:14px;font-weight:900;color:var(--gold);min-width:24px}
+.eb-name{font-size:14px;font-weight:900;color:var(--ink)}
+.eb-chips{margin-left:auto;font-family:var(--mono);font-size:15px;font-weight:900;color:var(--gold2)}
+.end-actions{position:relative;z-index:2;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.end-actions .btn{min-width:140px;padding:12px 26px}
+@keyframes endConfetti{
+  0%{transform:translateY(0) rotate(0deg);opacity:1}
+  100%{transform:translateY(420px) rotate(320deg);opacity:0}
+}
+@keyframes endEmber{
+  0%{transform:translateY(0) scale(1);opacity:.85}
+  100%{transform:translateY(-360px) scale(.3);opacity:0}
+}
+@media (max-width:680px){
+  .end{padding:16px 12px}
+  .end h2{font-size:26px}
+  .end-metrics{grid-template-columns:1fr 1fr;gap:6px}
+}
 
 /* ---------- coach ---------- */
 #coach{position:fixed;z-index:70;pointer-events:none;inset:0}
@@ -2611,7 +2667,7 @@ function scheduleTurn(){
     later(aiAct,Math.max(850+Math.random()*700,hold));
   }
 }
-function clearAgreed(){G.players.forEach(p=>p.agreed=false);}
+function clearAgreed(){G.players.forEach(p=>{if(!p.allIn)p.agreed=false;});}
 function advance(from){
   const lv=live();
   if(lv.length===1)return finishFold(lv[0]);
@@ -2623,10 +2679,12 @@ function advance(from){
   showdown();
 }
 function revealOf(cards){return cards.length>=2?[...cards].sort(byRank)[0].id:null;}
-function act(p,addIds,extra){
+function act(p,addIds,extra,isAllIn=false){
   const cards=addIds.map(id=>p.hand.find(c=>c.id===id)).filter(Boolean);
   const cnt=p.field.length+cards.length,cap=cnt*G.mult,mb=maxBet(),need=Math.max(0,mb-p.bet);
-  if(cnt===0||extra<need||extra>p.chips||p.bet+extra>cap||(cards.length===0&&extra===0))return false;
+  const normalOk=extra>=need&&extra<=p.chips&&p.bet+extra<=cap&&(cards.length>0||extra>0);
+  const allInOk=isAllIn&&extra===p.chips&&p.bet+extra<=cap&&(p.bet+extra<mb||(p.chips===0&&cards.length>0));
+  if(cnt===0||(!normalOk&&!allInOk))return false;
   const raised=p.bet+extra>mb;
   let txt=[];
   if(cards.length){
@@ -2650,13 +2708,16 @@ function act(p,addIds,extra){
   }
   p.chips-=extra;p.bet+=extra;G.pot+=extra;
   if(raised){clearAgreed();p.raises++;UI.justRaisedId=p.id;}
+  if(allInOk||p.chips===0){p.allIn=true;p.agreed=true;}
   const dTier=(UI.deploy&&UI.deploy.kind==='tier')?UI.deploy.tier:0;
   if(dTier>=5)triggerShake('xl');
-  else if(dTier===4)triggerShake('lg');
+  else if(dTier===4||allInOk)triggerShake('lg');
   else if(raised)triggerShake(extra>=4||p.bet>=6?'lg':(extra>=2||p.bet>=4?'md':'sm'));
   else if(dTier===3)triggerShake('md');
   else if(dTier===2||(cards.length&&p.batches.length>1))triggerShake('sm');
-  if(extra>0){
+  if(allInOk){
+    txt.push(extra>0?`<em>背水一战</em>（全押 ${extra}）`:'<em>背水一战</em>');
+  }else if(extra>0){
     if(!cards.length)txt.push(raised?`加注到 <em>${p.bet}</em>`:`跟注，补 ${extra}`);
     else txt.push(`投入 ${extra}（累计 ${p.bet}）`);
   }
@@ -3049,7 +3110,7 @@ function skipSettle(){
 }
 function nextRound(){
   if(G.phase!=='result')return;
-  G.players.forEach(p=>{if(!p.out&&p.chips<=0)p.out=true;});
+  G.players.forEach(p=>{if(!p.out&&p.chips<=0){p.out=true;if(!p.human&&G.stats)G.stats.knockouts++;}});
   if(me().out){UI.end='lose';G.phase='over';return render();}
   if(alive().length===1){UI.end='win';G.phase='over';return render();}
   startRound();
@@ -3058,11 +3119,14 @@ function nextRound(){
 // ============================== AI ==============================
 function aiPlan(p){
   const mb=maxBet(),need=Math.max(0,mb-p.bet),M=G.mult,hand=p.hand,H=hand.length,opts=[];
+  const isShort=p.chips<need||(p.chips===0&&p.field.length===0);
   for(let m=0;m<(1<<H);m++){
     if(m===0&&!p.field.length)continue;
     const add=[];for(let i=0;i<H;i++)if(m>>i&1)add.push(hand[i]);
-    const tot=p.field.concat(add),ev=best(tot),cap=tot.length*M,maxE=Math.min(p.chips,cap-p.bet),feas=maxE>=need;
-    opts.push({add,ev,maxE,feas,score:ev.type*10-ev.junk*2-add.length*.6+ev.top/14+(feas?0:-1000)});
+    const tot=p.field.concat(add),ev=best(tot),cap=tot.length*M,maxE=Math.min(p.chips,cap-p.bet);
+    const allIn=isShort&&p.bet+p.chips<=cap;
+    const feas=isShort?allIn:(maxE>=need);
+    opts.push({add,ev,maxE,feas,allIn,score:ev.type*10-ev.junk*2-add.length*.6+ev.top/14+(feas?0:-1000)});
   }
   opts.sort((a,b)=>b.score-a.score);
   return{o:opts[0],need,mb};
@@ -3103,16 +3167,22 @@ function aiAct(){
   }
   const{o,need,mb}=aiPlan(p);
   if(!o.feas)return doFold(p);
+  const othersLive=live().filter(q=>q!==p);
+  if(othersLive.length>0&&othersLive.every(q=>q.allIn)&&p.field.length>0&&need===0)return doAgree(p);
   let threat=1.5;
   live().forEach(q=>{if(q!==p)threat=Math.max(threat,BASE[q.field.length]+(q.bet>=3?.5:0));});
   const myT=o.ev.type,margin=myT-threat+(Math.random()*3-1.5);
+  if(o.allIn){
+    if(margin<-2.2&&Math.random()<.45)return doFold(p);
+    return act(p,o.add.map(c=>c.id),p.chips,true)||doFold(p);
+  }
   if(need>0){
     let fp=margin<-3?.85:margin<-1.5?.5:margin<-.5?.2:margin<0?.1:0;
     if(need<=1)fp*=.3;
     if(Math.random()<fp)return doFold(p);
   }
   const ids=o.add.map(c=>c.id);let extra=need;
-  const canRaise=margin>.3&&p.raises<3&&Math.random()<p.aggr;
+  const canRaise=margin>.3&&p.raises<3&&Math.random()<p.aggr&&!(othersLive.length>0&&othersLive.every(q=>q.allIn));
   if(!ids.length){
     if(need===0){
       if(!canRaise||o.maxE<1)return doAgree(p);
@@ -3137,14 +3207,20 @@ function avatar(p){return`<div class="avatar" style="--h:${p.h}">${p.ch}</div>`;
 function myPlan(){
   const p=me(),sel=[...UI.sel].filter(id=>p.hand.some(c=>c.id===id));
   const cnt=p.field.length+sel.length,cap=cnt*G.mult,mb=maxBet(),need=Math.max(0,mb-p.bet);
-  const maxE=Math.min(p.chips,cap-p.bet),minE=need;
-  const feas=cnt>0&&maxE>=minE;
+  const isShort=p.chips<need||(p.chips===0&&p.field.length===0);
+  const allInCapOk=isShort&&cnt>0&&(p.bet+p.chips<=cap);
+  let maxE=Math.min(p.chips,cap-p.bet),minE=need;
+  let feas=isShort?allInCapOk:(cnt>0&&maxE>=minE);
+  if(allInCapOk){minE=p.chips;maxE=p.chips;}
   const turn=G.phase==='bet'&&G.players[G.turn]===p;
   let extra=UI.extra;
-  if(extra===null)extra=(!p.field.length&&need===0)?1:need;
+  if(extra===null)extra=(!p.field.length&&need===0)?Math.min(p.chips,1):need;
   extra=feas?Math.max(minE,Math.min(maxE,extra)):minE;
   let mode='none',label='选牌，或调整投入';
-  if(sel.length&&feas)mode=p.field.length?'add':'play';
+  if(allInCapOk){
+    mode='allin';
+    label=`<span class="b-main">背水一战</span><small class="b-sub">${p.chips>0?`全押 ${p.chips} · 败即出局`:'零筹出战 · 败即出局'}</small>`;
+  }else if(sel.length&&feas)mode=p.field.length?'add':'play';
   else if(feas&&extra>need)mode='raise';
   else if(feas&&extra===need&&need>0)mode='call';
   if(mode==='play')label=`<span class="b-main">出征</span><small class="b-sub">出牌 · 投入 ${extra}</small>`;
@@ -3155,24 +3231,26 @@ function myPlan(){
   const spare=p.hand.length-sel.length;
   let hint='';
   const cur=G.players[G.turn];
-  if(!turn)hint=p.folded?'已弃牌':p.agreed?'等待其他人':`等待 ${cur.name}`;
+  if(!turn)hint=p.folded?'已弃牌':p.allIn?'背水一战':p.agreed?'等待其他人':`等待 ${cur.name}`;
   else if(cnt===0)hint='选牌';
-  else if(!feas)hint=(p.chips<need||spare<=0)?`需补 <b>${need}</b> · 只能弃牌`:`需补 <b>${need}</b> · 上限 <b>${cap}</b>，再选牌`;
+  else if(allInCapOk)hint='筹码不足 · 可背水一战';
+  else if(!feas)hint=(isShort&&spare>0)?`上限 <b>${cap}</b>，再选牌可背水一战`:(p.chips<need||spare<=0)?`需补 <b>${need}</b> · 只能弃牌`:`需补 <b>${need}</b> · 上限 <b>${cap}</b>，再选牌`;
   else if(need>0)hint=`需补 <b>${need}</b>`;
   return{sel,cnt,cap,mb,need,minE,maxE,feas,turn,extra,mode,label,canAgree,hint,canPrimary:turn&&mode!=='none'};
 }
 
 // ============================== RENDER ==============================
-const MODE_BG={none:'#2d323d',play:'#f2741f',add:'#e89116',call:'#207ae6',raise:'#8b3dff'};
+const MODE_BG={none:'#2d323d',play:'#f2741f',add:'#e89116',call:'#207ae6',raise:'#8b3dff',allin:'#dc2626'};
 function stKey(p){
   if(p.out)return'out';
   if(p.folded)return'fold';
   if(G.phase==='bet'&&G.players[G.turn]===p)return'turn';
+  if(p.allIn&&G.phase==='bet')return'allin';
   if(p.agreed)return'agree';
   return'wait';
 }
 function stateTintCls(st){
-  return st==='turn'?'st-turn':st==='agree'?'st-agree':st==='fold'?'st-fold':st==='out'?'out':'';
+  return st==='turn'?'st-turn':st==='allin'?'st-allin':st==='agree'?'st-agree':st==='fold'?'st-fold':st==='out'?'out':'';
 }
 function render(){
   renderLanding();
@@ -3219,6 +3297,7 @@ function statusOf(p){
   if(p.out)return['淘汰','x'];
   if(p.folded)return['已撤兵','x'];
   if(G.phase==='result')return[p.delta>=0&&G.result.winner===p?'胜出':'已结算','idle'];
+  if(p.allIn&&G.phase==='bet')return['背水一战','allin'];
   if(p.agreed)return['✓ 开战','ok'];
   if(G.phase==='bet'&&G.players[G.turn]===p)return['决策中','turn'];
   if(!p.field.length)return['未出征','idle'];
@@ -3341,8 +3420,8 @@ function renderMe(){
   const liveMe=!p.out&&!p.folded;
   const gap=liveMe?Math.max(0,mb-p.bet):0;
   const tokCls=gap>0?'behind':(liveMe&&p.bet>0&&p.bet===mb?'ok':'');
-  const pillCls=pl.turn?'':(p.folded?'fold':p.agreed?'ok':'wait');
-  const pillTxt=pl.turn?'轮到你':(p.folded?'已撤兵':p.agreed?'✓ 开战':'守城');
+  const pillCls=pl.turn?'':(p.folded?'fold':p.allIn?'allin':p.agreed?'ok':'wait');
+  const pillTxt=pl.turn?'轮到你':(p.folded?'已撤兵':p.allIn?'背水一战':p.agreed?'✓ 开战':'守城');
   const modeChanged=Boolean(pl.turn&&UI.lastPrimaryMode!==null&&UI.lastPrimaryMode!==pl.mode);
   const prevBg=UI.lastPrimaryBg;
   const myDp=(UI.deploy&&UI.deploy.id===p.id)?(UI.deploy.kind==='reinforce'?'rf':UI.deploy.tier):0;
@@ -3428,9 +3507,50 @@ function renderOverlay(){
   const ov=$('#overlay');
   if(G.phase==='over'){
     const win=UI.end==='win';
-    ov.innerHTML=`<div class="veil"><div class="panel end"><h2>${win?'城堡归你':'筹码耗尽'}</h2>
-      <div class="over-stats"><span>回合<b>${G.round}</b></span><span>筹码<b>${me().chips}</b></span></div>
-      <div><button class="btn primary" data-act="home" style="padding:13px 36px">再来一局</button></div></div></div>`;
+    const sorted=[...G.players].sort((a,b)=>(b.out?-1:b.chips)-(a.out?-1:a.chips));
+    const champ=sorted[0];
+    const st=G.stats||{wins:0,bestType:0,maxPot:0,knockouts:0};
+    const heroSprite=win?(st.bestType||19):1;
+    const fx=Array.from({length:win?18:14},(_,i)=>{
+      const left=(i*5.7+3)%96;
+      const delay=((i*0.37)%2.4).toFixed(2)+'s';
+      const dur=(2.2+(i%5)*0.35).toFixed(2)+'s';
+      const col=win?(['#ffe066','#52e37d','#38bdf8','#f59e0b'][i%4]):(['#ef4444','#f97316','#64748b'][i%3]);
+      return`<i style="left:${left}%;background:${col};animation-delay:${delay};animation-duration:${dur}"></i>`;
+    }).join('');
+    const crown=win
+      ?`<svg class="end-crown" viewBox="0 0 24 18"><path fill="#ffd23f" stroke="#121317" stroke-width="1.8" d="M2 16L1 4l6 5 5-7 5 7 6-5-1 12z"/></svg>`
+      :`<svg class="end-crown" viewBox="0 0 24 22"><path fill="#7f1d1d" stroke="#121317" stroke-width="1.8" d="M2 20V7h3v3h3V7h3l2 4-1 3h2l-1-3 2-4h3v3h3V7h1v13z"/></svg>`;
+    const heroCenter=win
+      ?`<div class="end-champ">${avHTML(heroSprite,'xl')}</div>`
+      :`<div style="display:flex;align-items:center;gap:10px">${avatar(champ)}<span class="tag">${champ.name} 称王</span></div>`;
+    const bestHtml=st.bestType>0
+      ?`<div class="em-av">${avHTML(st.bestType,'sm')}<span>${tName(st.bestType)}</span></div>`
+      :`<b>—</b>`;
+    const board=sorted.map((p,idx)=>{
+      const isChamp=p===champ&&!p.out;
+      return`<div class="eb-row ${isChamp?'champ':''} ${p.out?'out':''}">
+        <span class="eb-rank">#${idx+1}</span>${avatar(p)}<span class="eb-name">${p.name}</span>
+        ${isChamp?'<span class="tag">称王</span>':p.out?'<span class="tag g">出局</span>':''}
+        <span class="eb-chips"><i class="coin-ico"></i>${p.chips}</span>
+      </div>`;
+    }).join('');
+    ov.innerHTML=`<div class="veil"><div class="panel end ${win?'win':'lose'}">
+      <div class="end-fx">${fx}</div>
+      <div class="end-hero">${crown}${heroCenter}<h2>${win?'城堡归你':'城堡易主'}</h2>
+        <div class="end-sub">${win?'独揽全城战利':`${champ.name} 称王`}</div></div>
+      <div class="end-metrics">
+        <div class="em-tile"><span>总回合</span><b>${G.round}</b></div>
+        <div class="em-tile"><span>胜场</span><b>${st.wins}</b></div>
+        <div class="em-tile"><span>最强兵种</span>${bestHtml}</div>
+        <div class="em-tile"><span>最大奖池</span><b>${st.maxPot}</b></div>
+      </div>
+      <div class="end-board">${board}</div>
+      <div class="end-actions">
+        <button class="btn primary" data-act="rematch">再来一局</button>
+        <button class="btn agree" data-act="home">返回大厅</button>
+      </div>
+    </div></div>`;
     return;
   }
   if(G.phase!=='result'){ov.innerHTML='';return;}
@@ -3467,7 +3587,7 @@ function renderOverlay(){
     const d=showNums?p.delta:0,curChips=showNums?p.chips:p.start;
     const extraTxt=p.extraPaid>0?`<span class="extra-tag">翻倍 −${p.extraPaid}</span>`:(p.refund>0?`<span class="extra-tag ok">退回 +${p.refund}</span>`:(p.sideWin>0?`<span class="extra-tag ok">边池 +${p.sideWin}</span>`:''));
     return`<div class="row ${isW?'win':''} ${fold?'fold':''}">
-      <div class="who">${avatar(p)}<span>${p.name}</span>${isW?'<span class="tag">胜</span>':fold?'<span class="tag g">弃</span>':''}${p.chips<=0?'<span class="tag r">出局</span>':''}</div>
+      <div class="who">${avatar(p)}<span>${p.name}</span>${isW?'<span class="tag">胜</span>':fold?'<span class="tag g">弃</span>':p.allIn?'<span class="tag allin">背水</span>':''}${p.chips<=0?'<span class="tag r">出局</span>':''}</div>
       <div class="rcards">${cards}</div><div class="rhand">${hand}</div>
       <div class="rchips"><span class="delta ${d>=0?'pos':'neg'}" id="rdelta-${p.id}">${d>=0?'+':'−'}${Math.abs(d)}</span><small id="rchips-${p.id}">${p.start} → ${curChips}</small>${extraTxt}</div></div>`;
   }).join('');
@@ -3498,26 +3618,22 @@ function renderDrawer(){
 const LEARN=[
 ['城主之战',`<h4>各城主派兵交锋</h4>
 <p class="big">每回合，城主从手牌调兵遣将到战场（出战区），凑出强力兵种，并从金库押入筹码。</p>
-<p>投入的筹码汇入中央<b>战利宝箱（奖池）</b>。回合结束时，仍在场上的城主开战比拼，<b>兵种最强者独揽宝箱</b>。局势不利时可撤兵（弃牌），保住金库。</p>
+<p>投入的筹码汇入中央<b>战利宝箱（奖池）</b>。战火随回合推进自动升级（阶段 I/II/III 提高底注与上限倍数）。开战比拼时，<b>高阶兵种胜出可触发 2～8 倍参战翻倍（及王权追加征收）</b>。</p>
 <p>金库耗尽的城主出局，最后守住城堡者胜出。</p>`],
 ['回合流程',`<h4>一回合，从头到尾</h4>
-<div class="flow"><span>摸牌</span><i>→</i><span>交底注</span><i>→</i><span>轮流出征与押注</span><i>→</i><span>开战摊牌</span><i>→</i><span>战场交锋</span><i>→</i><span>分宝箱</span><i>→</i><span>下一回合</span></div>
-<ol><li><b>摸牌</b>：第一回合每位城主 6 张，只有自己可见。</li><li><b>交底注</b>：自动从金库扣 1 放入战利宝箱。</li><li><b>轮流行动</b>：出征（出牌）、增援（加牌）、跟注/加注，或撤兵（弃牌）。</li><li><b>决定开战</b>：所有未撤兵的城主都点开战（同意摊牌），即亮牌交锋。</li><li><b>分宝箱</b>：胜者拿走战利宝箱，其余人失去已押筹码。</li><li><b>准备下局</b>：点击准备，进入下一回合。</li></ol>
-<table><tr><th>区域</th><th>用途</th></tr><tr><td>城主手牌</td><td>未出征的兵牌，仅自己可见</td></tr><tr><td>战场 · 出战区</td><td>已派遣的兵牌，自动组成最强兵种上阵</td></tr><tr><td>战利宝箱（奖池）</td><td>各方投入的金库筹码，胜者独得</td></tr></table>
-<p>下一回合：战场兵牌收回，留下的手牌保留，系统补足至 6 张。</p>`],
-['押注',`<h4>金库怎么算</h4>
-<table><tr><th>名目</th><th>含义</th></tr><tr><td>底注</td><td>每回合自动交 1 进宝箱，不算进「已押」</td></tr><tr><td>已押</td><td>本回合主动投入的累计数</td></tr><tr><td>再投</td><td>本次出征或增援准备追加的数额</td></tr></table>
-<p class="big">本次需补 = 场上最高已押 − 自己的已押。</p>
-<p><b>跟注</b>：补齐到与场上最高相同。<b>加注</b>：压过场上最高。<b>撤兵（弃牌）</b>：退出本回合，已押不退。<b>开战（同意摊牌）</b>：跟齐后可点；全员同意即开战，有人出征、增援或加注时会重置。</p>
-<p><b>累计押注上限 = 出战区总牌数 × 倍数</b>（不含底注）。上限不足时，需增援提高上限。</p>`],
+<div class="flow"><span>摸牌</span><i>→</i><span>交底注</span><i>→</i><span>整备/出征/押注</span><i>→</i><span>开战摊牌</span><i>→</i><span>战场交锋</span><i>→</i><span>分宝箱</span></div>
+<ol><li><b>摸牌与底注</b>：补足 6 张手牌，自动从金库扣当前阶段底注放入宝箱。</li><li><b>整备换牌</b>：未出牌前每回合限用 1 次，换 1 张免费，换 2 张花 1 金库（直接入池）。</li><li><b>轮流出征</b>：出征（出牌）、增援（加牌）、跟注/加注、背水一战，或撤兵（弃牌）。</li><li><b>开战结算</b>：全员同意摊牌即交锋；若高阶兵种胜出，参战败者按倍率补缴。</li></ol>
+<table><tr><th>阶段</th><th>回合</th><th>底注</th><th>押注上限倍数</th></tr><tr><td>阶段 I</td><td>1～6</td><td>1</td><td>×1</td></tr><tr><td>阶段 II</td><td>7～12</td><td>2</td><td>×2</td></tr><tr><td>阶段 III</td><td>13+</td><td>3</td><td>×3</td></tr></table>`],
+['押注与翻倍',`<h4>金库、翻倍与背水一战</h4>
+<p><b>累计押注上限 = 出战区总牌数 × 当前阶段倍数</b>（不含底注）。支持直接拖动押注刻度条，或点击「压满」。</p>
+<p><b>高阶兵种参战翻倍（仅摊牌生效）</b>：</p>
+<ul><li>1～5 阶：常规 ×1</li><li>6～10 阶：<b>×2</b></li><li>11～14 阶：<b>×4</b></li><li>15～18 阶：<b>×8</b></li><li>19～20 阶（皇帝/龙王）：<b>×8 + 王权追加 6</b></li><li>21～22 阶（使徒/暴君）：<b>×8 + 王权追加 10</b></li></ul>
+<p><b>背水一战</b>：筹码不足跟注时，在上限允许下全押剩余筹码出战；败即出局，胜仅按自身押注比例赢取宝箱（仍享翻倍）。</p>`],
 ['交锋规则',`<h4>四步，先分胜负即停</h4>
 <ol><li><b>比牌型（兵种）</b>：对子胜单张，一对 3 可胜单张 A。</li><li><b>比杂牌</b>：未组成兵种的余牌越少越强。如 9、9 胜过 K、K、2。</li><li><b>比最大点数</b>：只看组成兵种的牌，不看杂牌。</li><li><b>比花色</b>：♠ ＞ ♣ ＞ ♥ ＞ ♦。</li></ol>
-<p>点数由小到大：2 3 4 5 6 7 8 9 10 J Q K A。系统自动从出战区选出最强兵种。</p>
-<p class="big">增援可抬高押注上限，但未升级兵种时只会增加杂牌。</p>`],
+<p>点数由小到大：2 3 4 5 6 7 8 9 10 J Q K A。系统自动从出战区选出最强兵种。</p>`],
 ['侦察敌军',`<h4>看清公开情报</h4>
-<ul><li><b>单批只出 1 张</b>：暗扣，不公开。</li><li><b>单批至少 2 张</b>：仅公开该批最大一张，其余暗扣。</li><li>敌军兵种在开战前始终披着兜帽隐藏。</li></ul>
-<p class="big">新手四步：</p>
-<ol><li>点选好牌，看清出战区预出战兵种。</li><li>轮到自己时核对投入，点击出征或增援。</li><li>盯紧对手已押差额，不划算果断撤兵。</li><li>战场四步交锋分胜负，点准备进下局。</li></ol>`]];
+<ul><li><b>单批只出 1 张</b>：暗扣，不公开。</li><li><b>单批至少 2 张</b>：仅公开该批最大一张，其余暗扣。</li><li>敌军兵种在开战前始终披着兜帽隐藏；整备换牌次数公开。</li></ul>`]];
 function renderLearn(){
   const el=$('#learn');
   if(!UI.learn){el.innerHTML='';return;}
@@ -3631,7 +3747,7 @@ function doPrimary(){
   const pl=myPlan();if(!pl.canPrimary)return;
   const ids=pl.sel,extra=pl.extra,mode=pl.mode;
   UI.sel.clear();UI.extra=null;UI.confirmFold=false;
-  if(act(me(),ids,extra))coachEvent(mode==='play'||mode==='add'?'play':'act');
+  if(act(me(),ids,extra,mode==='allin'))coachEvent(mode==='play'||mode==='add'||mode==='allin'?'play':'act');
 }
 document.addEventListener('click',e=>{
   if(G&&G.phase==='result'&&(!UI.battleDone||!UI.settleDone)&&e.target.closest('#overlay')){skipSettle();return;}
@@ -3657,7 +3773,8 @@ document.addEventListener('click',e=>{
     case'maxBet':{const pl=myPlan();if(pl.turn&&pl.feas){UI.extra=pl.maxE;render();}break;}
     case'coachToggleLand':UI.coachOn=!UI.coachOn;if(UI.coachOn)UI.coachStep=0;renderLanding();break;
     case'start':if(UI.coachOn)UI.coachStep=0;newGame();break;
-    case'home':clearTimeout(UI.timer);clearSettle();clearDeploy();G=null;UI.landing=true;UI.end=null;UI.drawer=false;UI.learn=false;
+    case'rematch':newGame();break;
+    case'home':clearTimeout(UI.timer);clearSettle();clearDeploy();G=null;UI.landing=true;UI.end=null;UI.drawer=false;UI.learn=false;UI.prepBusy=false;UI.prepFresh.clear();UI.oppPrep=null;
       $('#top').innerHTML='';$('#opps').innerHTML='';$('#center').innerHTML='';$('#me').innerHTML='';$('#overlay').innerHTML='';$('#coach').innerHTML='';renderLanding();break;
     case'sel':toggleSel(t.dataset.id);break;
     case'prep':doHumanPrep();break;
