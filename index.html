@@ -765,7 +765,7 @@ b{font-weight:800}
 .battle-stage{
   --btl-march:150px;--btl-tie:215px;--btl-lunge:235px;--btl-win:180px;--btl-fold:260px;
   --btl-k1:90px;--btl-k2:55px;--btl-k3:40px;
-  position:relative;width:min(900px,100%);height:430px;overflow:hidden;
+  position:relative;width:min(920px,100%);height:476px;overflow:hidden;
   border-radius:12px;border:4px solid var(--border);
   background:linear-gradient(180deg,#121728 0%,#1f2a42 56%,#2b364a 74%,#1a202c 74%);
   box-shadow:10px 10px 0 #08090c;cursor:pointer;user-select:none;
@@ -803,12 +803,103 @@ b{font-weight:800}
 .btl-pip.tie{background:#343c4e;color:var(--ink);transform:scale(1.04)}
 .btl-pip.win{background:var(--gold2);color:var(--border);transform:scale(1.1);box-shadow:0 0 10px rgba(255,224,102,.5)}
 .btl-msg{
-  position:relative;z-index:10;align-self:center;margin-top:6px;
+  position:relative;z-index:10;align-self:center;margin-top:4px;
   padding:4px 14px;border-radius:6px;border:2.5px solid var(--border);
   background:#14171d;color:var(--ink);font-size:13.5px;font-weight:900;
   box-shadow:3px 3px 0 var(--border);min-height:28px;
 }
 .btl-msg b{color:var(--gold2)}
+.btl-rollcall{
+  position:relative;z-index:10;display:flex;justify-content:center;align-items:stretch;
+  gap:8px;padding:6px 12px 0;flex-wrap:wrap;
+}
+.rc-slot{
+  display:flex;flex-direction:column;gap:4px;padding:5px 8px;border-radius:8px;
+  border:2.5px solid var(--border);background:rgba(15,19,29,.92);
+  box-shadow:3px 3px 0 #08090c;min-width:148px;max-width:214px;
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1),border-color .18s,box-shadow .18s,opacity .18s;
+}
+.rc-slot.active{
+  border-color:var(--gold2);transform:translateY(-3px) scale(1.03);
+  box-shadow:0 0 0 2px rgba(255,224,102,.35),0 6px 16px rgba(0,0,0,.5),3px 3px 0 #08090c;
+}
+.rc-slot.done:not(.active){border-color:#4b556b}
+.rc-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rc-pname{
+  font-size:11px;font-weight:900;color:#fff;padding:1px 6px;border-radius:4px;
+  border:1.5px solid var(--border);background:hsl(var(--h,210),56%,40%);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px;
+}
+.rc-rtag{
+  font-family:var(--mono);font-size:9.5px;font-weight:900;color:var(--muted);
+  padding:1px 5px;border-radius:4px;background:#1b2232;border:1.5px solid var(--border);
+  transition:all .18s;
+}
+.rc-slot.bursted .rc-rtag{color:var(--gold2);background:#292014;border-color:rgba(255,224,102,.5)}
+.rc-body{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.rc-cards{display:flex;align-items:center;gap:2px;flex:1;justify-content:center;perspective:420px}
+.rc-cards.crowded{gap:0}
+.rc-cards.crowded .rc-card+.rc-card{margin-left:-5px}
+.rc-card{width:22px;height:31px;position:relative;flex:none}
+.rc-inner{
+  width:100%;height:100%;position:relative;transform-style:preserve-3d;
+  transition:transform .34s var(--stagger,0ms) cubic-bezier(.22,1.18,.36,1);
+}
+.rc-slot.flipped .rc-inner{transform:rotateY(180deg)}
+.rc-b,.rc-f{
+  position:absolute;inset:0;border-radius:4px;border:2px solid var(--border);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.rc-b{
+  background:repeating-linear-gradient(135deg,#8d1f26 0 4px,#a62830 4px 8px);
+  box-shadow:inset 0 0 0 1.5px rgba(255,224,102,.45);
+}
+.rc-f{
+  transform:rotateY(180deg);background:#fbf7ec;color:#18181b;font-family:var(--mono);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;
+}
+.rc-f.red{color:var(--crimson)}
+.rc-f b{font-size:10px;font-weight:900;letter-spacing:-.04em}
+.rc-f i{font-style:normal;font-size:8.5px;line-height:1}
+.rc-slot.flipped .rc-card.used .rc-f{box-shadow:0 0 0 1.5px var(--gold2),inset 0 0 0 1px rgba(255,224,102,.4)}
+.rc-slot.flipped .rc-card.junk{opacity:.66}
+.rc-unit{
+  position:relative;width:58px;flex:none;border-radius:6px;border:2.5px solid #3a4356;
+  background:linear-gradient(180deg,#232938,#161b26);box-shadow:2px 2px 0 var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.rc-unit.tc-0{border-color:#7c8599}
+.rc-unit.tc-1{border-color:#388bff;background:linear-gradient(180deg,#1f2e4a,#161e2e)}
+.rc-unit.tc-2{border-color:#34d399;background:linear-gradient(160deg,#16382b,#25331f)}
+.rc-unit.tc-3{border-color:#c084fc;background:linear-gradient(155deg,#2e1747,#1f1433 65%,#3b173c);box-shadow:0 0 10px rgba(192,132,252,.35),2px 2px 0 var(--border)}
+.rc-unit.tc-4{border-color:#fbbf24;background:linear-gradient(150deg,#451a1a,#2b1320 55%,#4a2c12);box-shadow:inset 0 0 0 1.5px #fbbf24,0 0 12px rgba(251,191,36,.42),2px 2px 0 var(--border)}
+.rc-unit.tc-5{border-color:#ffe875;background:linear-gradient(145deg,#1d1035,#3c133b 48%,#47310e);box-shadow:inset 0 0 0 1.5px #ffe875,0 0 14px rgba(255,224,102,.52),2px 2px 0 var(--border)}
+.rc-uhead{
+  display:flex;align-items:center;justify-content:space-between;padding:1px 3px;
+  background:#151821;border-bottom:1.5px solid var(--border);font-family:var(--mono);font-size:8px;font-weight:900;color:#cfd6de;
+}
+.rc-unit.tc-1 .rc-uhead{background:#1d4ed8;color:#dbeafe}
+.rc-unit.tc-2 .rc-uhead{background:linear-gradient(90deg,#047857,#d97706);color:#fef08a}
+.rc-unit.tc-3 .rc-uhead{background:linear-gradient(90deg,#7e22ce,#db2777);color:#f5d0fe}
+.rc-unit.tc-4 .rc-uhead{background:linear-gradient(90deg,#b91c1c,#f59e0b,#b91c1c);color:#fef3c7}
+.rc-unit.tc-5 .rc-uhead{background:linear-gradient(90deg,#7c3aed,#f59e0b,#ec4899);color:#fff7cc}
+.rc-uhead .uc-badge{font-size:7.5px;padding:0 2px;line-height:1.15}
+.rc-uimg{
+  width:36px;height:36px;margin:2px auto;display:block;
+  image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 2px 0 rgba(0,0,0,.65));
+}
+.rc-uname{
+  padding:1px 2px 2px;background:rgba(0,0,0,.48);border-top:1.5px solid var(--border);
+  font-size:9.5px;font-weight:900;color:var(--gold2);text-align:center;line-height:1.05;white-space:nowrap;
+}
+.rc-unit:not(.hood) .rc-uname{color:#fff}
+.rc-slot.bursted .rc-unit{animation:rcUnitBurst .42s cubic-bezier(.2,.95,.3,1) both}
+.rc-slot.bursted .rc-uimg{animation:unitBreath 1.1s .42s steps(2,end) infinite}
+@keyframes rcUnitBurst{
+  0%{transform:scale(.62) translateY(8px);filter:brightness(2.3)}
+  58%{transform:scale(1.16) translateY(-4px);filter:brightness(1.3)}
+  100%{transform:none;filter:none}
+}
 .btl-arena{
   position:relative;flex:1;width:100%;display:flex;align-items:flex-end;justify-content:space-between;
   padding:0 24px 66px;
@@ -881,8 +972,15 @@ b{font-weight:800}
 }
 
 /* battle phases */
-.battle-stage.ph-reveal .btl-hood-poof i{animation:poofBit .42s steps(4,end) both}
-.battle-stage.ph-reveal .btl-unit.revealed .btl-sprite-wrap{animation:unhoodPop .34s steps(3,end) both}
+.battle-stage:not(.fold-mode) .btl-unit.revealed .btl-hood-poof i{animation:poofBit .42s steps(4,end) both}
+.battle-stage:not(.fold-mode) .btl-unit.revealed .btl-sprite-wrap{animation:unhoodPop .34s steps(3,end) both}
+.rc-cry{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:12;
+  padding:1px 6px;border-radius:99px;background:#fff4cc;color:var(--border);
+  border:2px solid var(--border);box-shadow:2px 2px 0 var(--border);
+  font-size:9px;font-weight:900;white-space:nowrap;pointer-events:none;
+  animation:cryPop 1.05s cubic-bezier(.2,.9,.3,1) both;
+}
 .battle-stage.ph-march .btl-unit.left{transform:translateX(var(--btl-march))}
 .battle-stage.ph-march .btl-unit.right{transform:translateX(calc(-1 * var(--btl-march)))}
 .battle-stage.ph-march .btl-unit .btl-sprite-wrap{animation:marchHop .36s steps(2,end) 2}
@@ -1825,24 +1923,41 @@ b{font-weight:800}
   .btn .b-pill{font-size:9px;padding:0.5px 4px}
 
   .battle-stage{
-    height:340px;--btl-march:34px;--btl-tie:54px;--btl-lunge:66px;
+    height:min(432px,calc(100dvh - 18px));--btl-march:34px;--btl-tie:54px;--btl-lunge:66px;
     --btl-win:48px;--btl-fold:88px;--btl-k1:20px;--btl-k2:10px;--btl-k3:4px;
   }
-  .btl-hud{padding:6px 8px;gap:5px}
-  .btl-title{font-size:14px}
+  .btl-hud{padding:5px 8px;gap:4px}
+  .btl-title{font-size:13.5px}
   .btl-pips{display:grid;grid-template-columns:repeat(4,1fr);width:100%;order:3;gap:4px}
-  .btl-pip{font-size:10px;padding:3px 2px;justify-content:center;white-space:nowrap}
-  .btl-msg{font-size:11.5px;padding:2px 9px}
-  .btl-arena{padding:0 10px 50px}
-  .btl-ground{height:54px}
-  .btl-castles{bottom:50px;padding:0 6px}
-  .btl-castle svg{width:42px;height:48px}
+  .btl-pip{font-size:10px;padding:2.5px 2px;justify-content:center;white-space:nowrap}
+  .btl-rollcall{padding:4px 6px 0;gap:5px}
+  .btl-rollcall[data-n="3"],.btl-rollcall[data-n="4"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .rc-slot{min-width:0;max-width:none;padding:3px 5px;gap:3px}
+  .rc-pname{font-size:9.5px;padding:0 4px;max-width:68px}
+  .rc-rtag{font-size:8.5px;padding:0 3px}
+  .rc-body{gap:4px}
+  .rc-card{width:16px;height:23px}
+  .rc-cards.crowded .rc-card+.rc-card{margin-left:-4px}
+  .rc-f b{font-size:8px}
+  .rc-f i{font-size:7px}
+  .rc-unit{width:44px;border-width:2px}
+  .rc-uhead{font-size:7px;padding:1px 2px}
+  .rc-uimg{width:26px;height:26px;margin:1px auto}
+  .rc-uname{font-size:8px}
+  .btl-msg{font-size:11px;padding:2px 9px;min-height:22px;margin-top:2px}
+  .btl-arena{padding:0 10px 46px}
+  .btl-ground{height:50px}
+  .btl-castles{bottom:46px;padding:0 6px}
+  .btl-castle svg{width:40px;height:46px}
   .btl-castle span{font-size:9px;padding:1px 4px}
   .btl-sides{padding:0 8px}
   .btl-side{gap:4px}
-  .btl-unit{width:50px;height:72px}
-  .btl-sprite-wrap,.btl-sprite{width:46px;height:46px}
-  .btl-name{font-size:9.5px;padding:1px 4px}
+  .btl-unit{width:48px;height:68px}
+  .btl-sprite-wrap,.btl-sprite{width:44px;height:44px}
+  .btl-name{font-size:9px;padding:1px 4px}
+  .btl-mult-stamp{right:10px;top:auto;bottom:56px;padding:5px 10px}
+  .btl-mult-stamp b{font-size:15px}
+  .btl-mult-stamp small{font-size:10px}
 
   .veil{padding:8px}
   .result,.panel{padding:10px 12px;max-height:calc(100dvh - 16px)}
@@ -3035,6 +3150,7 @@ function battleHTML(R){
   const liveList=isFold?[w]:R.rows.filter(p=>!p.folded);
   const leftP=liveList.includes(me())?me():w;
   const rightList=liveList.filter(p=>p!==leftP);
+  const rollOrder=[leftP,...rightList];
   const leftCastles=[leftP];
   const rightCastles=isFold?R.rows.filter(p=>p!==leftP):rightList;
   const poofBits=Array.from({length:6},(_,i)=>{
@@ -3047,7 +3163,7 @@ function battleHTML(R){
   }).join('');
   const unitCard=(p,side)=>{
     const isW=p===w,t=p.ev?p.ev.type:1,nm=p.ev?tName(t):p.name;
-    const hide=!isFold&&!p.human;
+    const hide=!isFold;
     const initSrc=hide?hoodedDataURL(p.h):avSpriteURL(t);
     const revSrc=avSpriteURL(t);
     return`<div class="btl-unit ${side} ${isW?'is-win':'is-lose'} ${hide?'':'revealed'}" data-pid="${p.id}" data-rev="${revSrc}" data-nm="${nm}">
@@ -3059,6 +3175,29 @@ function battleHTML(R){
       <div class="btl-name ${hide?'secret':''}">${hide?'???':nm}</div>
     </div>`;
   };
+  const rcSlot=p=>{
+    const t=p.ev?p.ev.type:1,nm=p.ev?tName(t):'散兵',b=handBonus(t);
+    const usedSet=new Set(((p.ev&&p.ev.cards)||[]).map(c=>c.id));
+    const cards=[...p.field].sort(byRank);
+    const crowded=cards.length>=5?'crowded':'';
+    const cardsHtml=cards.map((c,i)=>{
+      const s=SUITS[c.s];
+      return`<div class="rc-card ${usedSet.has(c.id)?'used':'junk'}" style="--stagger:${i*22}ms"><div class="rc-inner"><div class="rc-b"></div><div class="rc-f ${s.red?'red':''}"><b>${rl(c.r)}</b><i>${s.g}</i></div></div></div>`;
+    }).join('');
+    const pLabel=p.id===0?'你':p.name;
+    return`<div class="rc-slot" data-pid="${p.id}" data-type="${t}" data-tier="${b.tier}" data-badge="${b.badge}" data-nm="${nm}" data-plabel="${pLabel}" data-rev="${avSpriteURL(t)}" style="--h:${p.h}">
+      <div class="rc-top"><span class="rc-pname">${pLabel}</span><span class="rc-rtag">?</span></div>
+      <div class="rc-body">
+        <div class="rc-cards ${crowded}">${cardsHtml}</div>
+        <div class="rc-unit hood">
+          <div class="rc-uhead"><span class="rc-uh-id">?</span><span class="rc-uh-bg"></span></div>
+          <img class="rc-uimg" src="${hoodedDataURL(p.h)}" alt="">
+          <div class="rc-uname">???</div>
+        </div>
+      </div>
+    </div>`;
+  };
+  const rollcall=isFold?'':`<div class="btl-rollcall" data-n="${rollOrder.length}">${rollOrder.map(rcSlot).join('')}</div>`;
   const stepNames=['牌型','杂牌','点数','花色'];
   const pips=isFold?'':`<div class="btl-pips">${stepNames.map((n,i)=>`<div class="btl-pip" id="bpip-${i+1}"><span class="pn">${i+1}</span><b>${n}</b></div>`).join('')}</div>`;
   return`<div class="veil"><div class="battle-stage ${isFold?'fold-mode':''}" id="battleStage">
@@ -3069,7 +3208,8 @@ function battleHTML(R){
       ${pips}
       <span class="skip-hint">点击跳过</span>
     </div>
-    <div class="btl-msg" id="btlMsg">${isFold?'敌军撤退':'亮牌现身'}</div>
+    ${rollcall}
+    <div class="btl-msg" id="btlMsg">${isFold?'敌军撤退':'依次亮牌'}</div>
     <div class="btl-arena">
       <div class="btl-castles">
         <div class="btl-castle-col">${leftCastles.map(p=>`<div class="btl-castle" style="--h:${p.h}">${castleSilhouetteSVG(p.h)}<span>${p.name}</span></div>`).join('')}</div>
@@ -3108,25 +3248,63 @@ function startBattleSequence(){
     return;
   }
   const names=['牌型','杂牌','点数','花色'];
+  const slots=()=>Array.from(document.querySelectorAll('#battleStage .rc-slot'));
+  const liveN=slots().length||2;
+  const stepMs=liveN>=4?300:liveN===3?340:360;
+  let t=120;
+  for(let i=0;i<liveN;i++){
+    const ti=t,idx=i;
+    UI.settleTimers.push(
+      setTimeout(()=>{
+        const el=stg();if(!el)return;
+        const all=slots(),sl=all[idx];if(!sl)return;
+        all.forEach((s,j)=>{if(j<idx){s.classList.remove('active');s.classList.add('done');}});
+        sl.classList.add('active','flipped');
+        setMsg(`<b>${sl.dataset.plabel}</b> 亮牌中`);
+      },ti),
+      setTimeout(()=>{
+        const el=stg();if(!el)return;
+        const sl=slots()[idx];if(!sl)return;
+        const tp=Number(sl.dataset.type||1),tier=Number(sl.dataset.tier||0),badge=sl.dataset.badge||'',nm=sl.dataset.nm||'';
+        sl.classList.add('bursted');
+        const rt=sl.querySelector('.rc-rtag');if(rt)rt.textContent=badge||('#'+tp);
+        const ru=sl.querySelector('.rc-unit');
+        if(ru){
+          ru.className=`rc-unit tc-${tier}`;
+          const uid=ru.querySelector('.rc-uh-id');if(uid)uid.textContent='#'+tp;
+          const ubg=ru.querySelector('.rc-uh-bg');
+          if(ubg){if(badge){ubg.className='uc-badge';ubg.textContent=badge;}else ubg.outerHTML='';}
+          const img=ru.querySelector('.rc-uimg');if(img&&sl.dataset.rev)img.src=sl.dataset.rev;
+          const unm=ru.querySelector('.rc-uname');if(unm)unm.textContent=nm;
+          const cry=unitCryText(tp);
+          if(cry&&tier>=1&&!reducedMotion()){
+            const cEl=document.createElement('div');cEl.className='rc-cry';cEl.textContent=cry;ru.appendChild(cEl);
+          }
+        }
+        const u=el.querySelector(`.btl-unit[data-pid="${sl.dataset.pid}"]`);
+        if(u&&!u.classList.contains('revealed')){
+          u.classList.add('revealed');
+          const ui=u.querySelector('.btl-sprite');if(ui&&u.dataset.rev)ui.src=u.dataset.rev;
+          const un=u.querySelector('.btl-name');if(un){un.textContent=u.dataset.nm||'';un.classList.remove('secret');}
+        }
+        setMsg(`<b>${sl.dataset.plabel}</b> 出阵 <b>${nm}</b>`);
+        if(tier>=3)triggerShake('md');else if(tier>=1)triggerShake('sm');
+      },ti+120)
+    );
+    t+=stepMs;
+  }
+  const marchT=t+140;
   UI.settleTimers.push(
     setTimeout(()=>{
       const el=stg();if(!el)return;
-      el.classList.add('ph-reveal');
-      el.querySelectorAll('.btl-unit:not(.revealed)').forEach(u=>{
-        u.classList.add('revealed');
-        const img=u.querySelector('.btl-sprite');if(img&&u.dataset.rev)img.src=u.dataset.rev;
-        const nm=u.querySelector('.btl-name');if(nm){nm.textContent=u.dataset.nm||'';nm.classList.remove('secret');}
-      });
-    },160),
-    setTimeout(()=>{
-      const el=stg();if(!el)return;
-      el.classList.remove('ph-reveal');el.classList.add('ph-march');
+      slots().forEach(s=>{s.classList.remove('active');s.classList.add('done');});
+      el.classList.add('ph-march');
       setMsg('双方进军');
-    },620)
+    },marchT)
   );
-  let t=1050;
+  let ct=marchT+400;
   for(let k=1;k<R.step;k++){
-    const tk=t,stepK=k;
+    const tk=ct,stepK=k;
     UI.settleTimers.push(setTimeout(()=>{
       const el=stg();if(!el)return;
       el.classList.remove('ph-tie');void el.offsetWidth;el.classList.add('ph-tie');
@@ -3134,7 +3312,7 @@ function startBattleSequence(){
       setMsg(`${names[stepK-1]}平手`);
       triggerShake('sm');
     },tk));
-    t+=500;
+    ct+=460;
   }
   UI.settleTimers.push(
     setTimeout(()=>{
@@ -3143,16 +3321,16 @@ function startBattleSequence(){
       const pip=document.getElementById('bpip-'+R.step);if(pip)pip.classList.add('win');
       setMsg(judgeLine(R));
       triggerShake('lg');
-    },t),
+    },ct),
     setTimeout(()=>{
       const el=stg();if(!el)return;
       el.classList.remove('ph-strike');el.classList.add('ph-victory');
       const ms=document.getElementById('btlMultStamp');
       if(ms){ms.classList.add('show');triggerShake(R.bonus&&R.bonus.tier>=3?'xl':'lg');}
-    },t+680),
+    },ct+640),
     setTimeout(()=>{
       UI.battleDone=true;renderOverlay();startSettleSequence();
-    },t+(R.bonus&&R.bonus.tier>0?1760:1420))
+    },ct+(R.bonus&&R.bonus.tier>0?1680:1360))
   );
 }
 function applySettleStage(s){
