@@ -2833,7 +2833,7 @@ const SFX=(()=>{
         const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=80;
         const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=8400;lp.Q.value=.6;
         sfxBus=ctx.createGain();sfxBus.gain.value=.88;
-        bgmBus=ctx.createGain();bgmBus.gain.value=.24;
+        bgmBus=ctx.createGain();bgmBus.gain.value=.34;
         sfxBus.connect(hp);hp.connect(lp);lp.connect(shaper);
         bgmBus.connect(comp);
         shaper.connect(comp);comp.connect(master);master.connect(ctx.destination);
@@ -2847,8 +2847,8 @@ const SFX=(()=>{
     if(!ctx||!bgmBus||!UI.soundOn)return;
     const t=ctx.currentTime;
     bgmBus.gain.cancelScheduledValues(t);
-    bgmBus.gain.setTargetAtTime(.24*level,t,.03);
-    bgmBus.gain.setTargetAtTime(.24,t+ms/1000,.12);
+    bgmBus.gain.setTargetAtTime(.34*level,t,.03);
+    bgmBus.gain.setTargetAtTime(.34,t+ms/1000,.12);
   }
   function tone(freq,dur,o={}){
     const c=ensure();if(!c||!UI.soundOn)return;
@@ -2932,120 +2932,349 @@ const SFX=(()=>{
     }catch(e){}
   }
 
-  // Seamless 8-bar D-Dorian British-cafe ragtime-jazz x Celtic medieval loop with phonograph shellac bed
+  // 16-bar (108 BPM, ~35.56s) 8-Track Ensemble: British Parlor Jazz x Medieval Celtic with Room & Phonograph Bed
   function buildBGM(){
     if(bgmBuf||bgmLoading||!OAC||!ctx)return;
     bgmLoading=true;
     try{
       const sr=ctx.sampleRate||44100;
-      const B=0.6; // 100 BPM
-      const loopSec=8*4*B; // 19.2s exact
-      const tailSec=2.0;
+      const B=60/108; // 108 BPM (~0.5556s/beat)
+      const sw=B*0.60,sw2=B*0.40;
+      const loopSec=16*4*B; // 16 bars (~35.56s)
+      const tailSec=2.4;
       const loopSamples=Math.round(loopSec*sr);
       const totalSamples=Math.round((loopSec+tailSec)*sr);
       const off=new OAC(1,totalSamples,sr);
-      // Gramophone horn EQ bus: warm mid-forward parlor phonograph resonance
-      const sum=off.createGain();sum.gain.value=.85;
-      const hp=off.createBiquadFilter();hp.type='highpass';hp.frequency.value=145;
-      const horn=off.createBiquadFilter();horn.type='peaking';horn.frequency.value=940;horn.Q.value=1.25;horn.gain.value=3.2;
-      const lp=off.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3500;lp.Q.value=.7;
-      sum.connect(hp);hp.connect(horn);horn.connect(lp);lp.connect(off.destination);
 
-      const pno=(midi,t,d,v=.08)=>{
-        if(t>=loopSec)return;
-        const f=mtof(midi);
-        [f,f*1.0028].forEach((hz,idx)=>{
-          const o=off.createOscillator(),g=off.createGain(),flt=off.createBiquadFilter();
-          o.type=idx===0?'triangle':'sawtooth';o.frequency.value=hz;
-          flt.type='lowpass';flt.frequency.setValueAtTime(Math.min(3400,hz*4.2),t);
-          flt.frequency.exponentialRampToValueAtTime(Math.max(400,hz*1.5),t+d);
-          g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(idx===0?v:v*.26,t+.009);
-          g.gain.exponentialRampToValueAtTime(.0001,t+d);
-          o.connect(flt);flt.connect(g);g.connect(sum);
-          o.start(t);o.stop(t+d+.04);
-        });
+      // Master Gramophone & Wooden Parlor Room Bus
+      const dry=off.createGain();dry.gain.value=.88;
+      const roomIn=off.createGain();roomIn.gain.value=.26;
+      const roomLP=off.createBiquadFilter();roomLP.type='lowpass';roomLP.frequency.value=2300;
+      const sum=off.createGain();sum.gain.value=.88;
+      dry.connect(sum);
+      roomIn.connect(roomLP);
+      [[.021,.34],[.043,.28],[.079,.22],[.127,.16],[.193,.11],[.277,.07]].forEach(([dt,gv])=>{
+        const dl=off.createDelay(0.5);dl.delayTime.value=dt;
+        const dg=off.createGain();dg.gain.value=gv;
+        roomLP.connect(dl);dl.connect(dg);dg.connect(sum);
+      });
+      const hp=off.createBiquadFilter();hp.type='highpass';hp.frequency.value=92;
+      const bodyEq=off.createBiquadFilter();bodyEq.type='peaking';bodyEq.frequency.value=760;bodyEq.Q.value=1.1;bodyEq.gain.value=2.4;
+      const hornEq=off.createBiquadFilter();hornEq.type='peaking';hornEq.frequency.value=1820;hornEq.Q.value=1.3;hornEq.gain.value=1.8;
+      const lp=off.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4300;lp.Q.value=.65;
+      sum.connect(hp);hp.connect(bodyEq);bodyEq.connect(hornEq);hornEq.connect(lp);lp.connect(off.destination);
+
+      const mkBus=(lpHz,vol,wet=.3,peakHz=0,peakGain=0)=>{
+        const b=off.createGain();b.gain.value=vol;
+        let last=b;
+        if(peakHz){
+          const pk=off.createBiquadFilter();pk.type='peaking';pk.frequency.value=peakHz;pk.Q.value=2.0;pk.gain.value=peakGain;
+          last.connect(pk);last=pk;
+        }
+        const f=off.createBiquadFilter();f.type='lowpass';f.frequency.value=lpHz;
+        last.connect(f);f.connect(dry);
+        if(wet>0){const wg=off.createGain();wg.gain.value=wet;f.connect(wg);wg.connect(roomIn);}
+        return b;
       };
-      const bass=(midi,t,d,v=.16)=>{
-        if(t>=loopSec)return;
-        const o=off.createOscillator(),g=off.createGain(),flt=off.createBiquadFilter();
-        o.type='triangle';o.frequency.value=mtof(midi);
-        flt.type='lowpass';flt.frequency.value=480;
-        g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.014);
-        g.gain.exponentialRampToValueAtTime(.0001,t+d);
-        o.connect(flt);flt.connect(g);g.connect(sum);
-        o.start(t);o.stop(t+d+.04);
-      };
-      const whistle=(midi,t,d,cut=0,v=.095)=>{
-        if(t>=loopSec)return;
-        const f=mtof(midi),o=off.createOscillator(),o2=off.createOscillator(),g=off.createGain(),g2=off.createGain();
-        o.type='sine';o2.type='triangle';
-        if(cut){
-          const cf=mtof(midi+cut);
-          o.frequency.setValueAtTime(cf,t);o.frequency.setValueAtTime(f,t+.024);
-          o2.frequency.setValueAtTime(cf*2,t);o2.frequency.setValueAtTime(f*2,t+.024);
-        }else{o.frequency.value=f;o2.frequency.value=f*2;}
-        const lfo=off.createOscillator(),lg=off.createGain();
-        lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.011,t+d*.45);
-        lfo.connect(lg);lg.connect(o.frequency);
-        g2.gain.value=.18;
-        g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.026);
-        g.gain.setValueAtTime(v*.86,t+d*.72);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-        o.connect(g);o2.connect(g2);g2.connect(g);g.connect(sum);
-        lfo.start(t);o.start(t);o2.start(t);
-        lfo.stop(t+d+.04);o.stop(t+d+.04);o2.stop(t+d+.04);
-      };
-      // Deterministic tiny brush buffer
-      const nb=off.createBuffer(1,Math.round(sr*.25),sr),nd=nb.getChannelData(0);
+      const padBus=mkBus(1050,.48,.45,620,2.0);
+      const pnoBus=mkBus(3100,.68,.32,1250,1.8);
+      const bassBus=mkBus(620,.88,.10,240,3.2);
+      const harpBus=mkBus(2400,.62,.42,1100,1.4);
+      const leadBus=mkBus(3600,.82,.48,1420,2.4);
+      const clarBus=mkBus(2100,.68,.40,980,2.2);
+      const drumBus=mkBus(3800,.76,.18);
+
+      // Shared deterministic noise buffer (1.0s)
+      const nb=off.createBuffer(1,sr,sr),nd=nb.getChannelData(0);
       let s=987654321;
       for(let i=0;i<nd.length;i++){s=(s*1664525+1013904223)>>>0;nd[i]=(s/2147483648)-1;}
-      const brush=(t,d,v=.038,freq=2200)=>{
+
+      // Track 1: Victorian Concertina / Reed Harmonium Pad (continuous harmonic glue)
+      const padNote=(midi,t,d,v=.030)=>{
         if(t>=loopSec)return;
-        const src=off.createBufferSource();src.buffer=nb;src.loop=true;
-        const flt=off.createBiquadFilter();flt.type='bandpass';flt.frequency.value=freq;flt.Q.value=1.4;
-        const g=off.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);
-        g.gain.exponentialRampToValueAtTime(.0001,t+d);
-        src.connect(flt);flt.connect(g);g.connect(sum);
-        src.start(t);src.stop(t+d+.02);
+        const f=mtof(midi);
+        const o1=off.createOscillator(),o2=off.createOscillator(),g=off.createGain();
+        o1.type='sawtooth';o2.type='triangle';
+        o1.frequency.value=f;o2.frequency.value=f*1.0022;
+        const g2=off.createGain();g2.gain.value=.6;
+        g.gain.setValueAtTime(.0001,t);
+        g.gain.linearRampToValueAtTime(v,t+.085);
+        g.gain.setValueAtTime(v*.88,t+Math.max(.09,d-.10));
+        g.gain.exponentialRampToValueAtTime(.0001,t+d+.14);
+        o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(padBus);
+        o1.start(t);o2.start(t);o1.stop(t+d+.16);o2.stop(t+d+.16);
       };
 
-      // 8-bar Edwardian Ragtime Cafe x D-Dorian Celtic progression
-      const bars=[
-        {b:[38,45,41,45],c:[53,57,60,64]}, // Dm7
-        {b:[43,47,50,43],c:[55,59,62,65]}, // G7/9 lift (Dorian bright IV)
-        {b:[38,45,48,43],c:[53,57,60,64]}, // Dm7 -> C6 walk
-        {b:[45,49,52,43],c:[55,58,61,64]}, // A7(b9) parlor turnaround
-        {b:[41,48,45,48],c:[53,57,60,64]}, // Fmaj7
-        {b:[43,50,48,47],c:[55,59,62,64]}, // G13
-        {b:[46,45,43,41],c:[55,58,62,65]}, // Bbmaj7 -> Gm7
-        {b:[45,43,45,40],c:[55,57,61,64]}  // Asus4 -> A7 back to Dm
+      // Track 2: Edwardian Upright Tack-Piano (stride left-hand + ragtime right-hand + bell fills)
+      const pno=(midi,t,d,v=.058)=>{
+        if(t>=loopSec)return;
+        const f=mtof(midi);
+        const o1=off.createOscillator(),o2=off.createOscillator(),g=off.createGain(),g2=off.createGain();
+        o1.type='triangle';o2.type='sawtooth';
+        o1.frequency.value=f;o2.frequency.value=f*1.0024;
+        g2.gain.value=.30;
+        g.gain.setValueAtTime(.0001,t);
+        g.gain.linearRampToValueAtTime(v,t+.007);
+        g.gain.exponentialRampToValueAtTime(v*.36,t+Math.min(.14,d*.45));
+        g.gain.exponentialRampToValueAtTime(.0001,t+d+.08);
+        o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(pnoBus);
+        o1.start(t);o2.start(t);o1.stop(t+d+.10);o2.stop(t+d+.10);
+      };
+
+      // Track 3: Plucked Upright Double Bass (fundamental + woody upper harmonics)
+      const bass=(midi,t,d,v=.16)=>{
+        if(t>=loopSec)return;
+        const f=mtof(midi);
+        const o1=off.createOscillator(),o2=off.createOscillator(),g=off.createGain(),g2=off.createGain();
+        o1.type='sine';o2.type='sawtooth';
+        o1.frequency.setValueAtTime(f*1.018,t);o1.frequency.exponentialRampToValueAtTime(f,t+.025);
+        o2.frequency.value=f*2;g2.gain.value=.34;
+        g.gain.setValueAtTime(.0001,t);
+        g.gain.linearRampToValueAtTime(v,t+.012);
+        g.gain.exponentialRampToValueAtTime(v*.48,t+d*.45);
+        g.gain.exponentialRampToValueAtTime(.0001,t+d+.05);
+        o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(bassBus);
+        o1.start(t);o2.start(t);o1.stop(t+d+.07);o2.stop(t+d+.07);
+      };
+
+      // Track 4: Medieval Celtic Harp / Lute Arpeggiator
+      const harp=(midi,t,d,v=.052)=>{
+        if(t>=loopSec)return;
+        const f=mtof(midi);
+        const o=off.createOscillator(),o2=off.createOscillator(),g=off.createGain(),g2=off.createGain();
+        o.type='triangle';o2.type='sine';
+        o.frequency.value=f;o2.frequency.value=f*2;g2.gain.value=.24;
+        g.gain.setValueAtTime(.0001,t);
+        g.gain.linearRampToValueAtTime(v,t+.006);
+        g.gain.exponentialRampToValueAtTime(.0001,t+d+.12);
+        o.connect(g);o2.connect(g2);g2.connect(g);g.connect(harpBus);
+        o.start(t);o2.start(t);o.stop(t+d+.14);o2.stop(t+d+.14);
+      };
+
+      // Track 5: Celtic Tin-Whistle & Bowed Fiddle Lead (ornaments: +2 grace cut, <0 upward slide)
+      const lead=(midi,t,d,orn=0,mode='w',v=.095)=>{
+        if(t>=loopSec)return;
+        const f=mtof(midi),o1=off.createOscillator(),o2=off.createOscillator(),g=off.createGain(),g2=off.createGain();
+        const isFid=mode==='f';
+        o1.type=isFid?'sawtooth':'sine';
+        o2.type='triangle';
+        g2.gain.value=isFid?.45:.25;
+        const fMult2=isFid?1.0018:2.0;
+        if(orn>0){
+          const cf=mtof(midi+orn);
+          o1.frequency.setValueAtTime(cf,t);o1.frequency.setValueAtTime(f,t+.026);
+          o2.frequency.setValueAtTime(cf*fMult2,t);o2.frequency.setValueAtTime(f*fMult2,t+.026);
+        }else if(orn<0){
+          const sf=mtof(midi+orn);
+          o1.frequency.setValueAtTime(sf,t);o1.frequency.exponentialRampToValueAtTime(f,t+.055);
+          o2.frequency.setValueAtTime(sf*fMult2,t);o2.frequency.exponentialRampToValueAtTime(f*fMult2,t+.055);
+        }else{
+          o1.frequency.value=f;o2.frequency.value=f*fMult2;
+        }
+        if(d>=.28){
+          const lfo=off.createOscillator(),lg=off.createGain();
+          lfo.frequency.value=5.5;
+          lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.0125,t+Math.min(.22,d*.5));
+          lfo.connect(lg);lg.connect(o1.frequency);
+          lfo.start(t);lfo.stop(t+d+.06);
+        }
+        const atk=isFid?.034:.022,lvl=isFid?v*.82:v;
+        g.gain.setValueAtTime(.0001,t);
+        g.gain.linearRampToValueAtTime(lvl,t+atk);
+        g.gain.setValueAtTime(lvl*.88,t+d*.76);
+        g.gain.exponentialRampToValueAtTime(.0001,t+d+.05);
+        o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(leadBus);
+        // Subtle flute breath / bow rosin transient
+        const bs=off.createBufferSource(),bf=off.createBiquadFilter(),bg=off.createGain();
+        bs.buffer=nb;bf.type='bandpass';bf.frequency.value=isFid?2400:1900;bf.Q.value=2.0;
+        bg.gain.setValueAtTime(.0001,t);bg.gain.linearRampToValueAtTime(.018,t+.01);bg.gain.exponentialRampToValueAtTime(.0001,t+.05);
+        bs.connect(bf);bf.connect(bg);bg.connect(leadBus);
+        bs.start(t,(t*1.3)%0.7);bs.stop(t+.06);
+        o1.start(t);o2.start(t);o1.stop(t+d+.06);o2.stop(t+d+.06);
+      };
+
+      // Track 6: Woody Vintage Jazz Clarinet / Muted Cornet Counter-Melody
+      const clar=(midi,t,d,v=.062)=>{
+        if(t>=loopSec)return;
+        const f=mtof(midi),o1=off.createOscillator(),o2=off.createOscillator(),g=off.createGain(),g2=off.createGain();
+        o1.type='square';o2.type='triangle';
+        o1.frequency.value=f;o2.frequency.value=f;g2.gain.value=.55;
+        if(d>=.32){
+          const lfo=off.createOscillator(),lg=off.createGain();
+          lfo.frequency.value=4.8;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.010,t+d*.45);
+          lfo.connect(lg);lg.connect(o1.frequency);lfo.start(t);lfo.stop(t+d+.06);
+        }
+        g.gain.setValueAtTime(.0001,t);
+        g.gain.linearRampToValueAtTime(v*.58,t+.030);
+        g.gain.setValueAtTime(v*.50,t+d*.72);
+        g.gain.exponentialRampToValueAtTime(.0001,t+d+.06);
+        o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(clarBus);
+        o1.start(t);o2.start(t);o1.stop(t+d+.08);o2.stop(t+d+.08);
+      };
+
+      // Track 7: Bodhran Frame Drum + Continuous Cafe Jazz Wire-Brush Kit
+      const bodhran=(t,accent=false)=>{
+        if(t>=loopSec)return;
+        const o=off.createOscillator(),o2=off.createOscillator(),g=off.createGain(),g2=off.createGain();
+        o.type='sine';o2.type='triangle';
+        o.frequency.setValueAtTime(accent?118:102,t);
+        o.frequency.exponentialRampToValueAtTime(accent?56:52,t+.14);
+        o2.frequency.setValueAtTime(accent?210:182,t);
+        o2.frequency.exponentialRampToValueAtTime(96,t+.09);
+        g2.gain.value=.35;
+        const v=accent?.13:.085;
+        g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.005);
+        g.gain.exponentialRampToValueAtTime(.0001,t+.17);
+        o.connect(g);o2.connect(g2);g2.connect(g);g.connect(drumBus);
+        o.start(t);o2.start(t);o.stop(t+.19);o2.stop(t+.19);
+      };
+      const brushHit=(t,d,v=.04,freq=2400,q=1.3)=>{
+        if(t>=loopSec)return;
+        const src=off.createBufferSource();src.buffer=nb;src.loop=true;
+        const flt=off.createBiquadFilter();flt.type='bandpass';flt.frequency.value=freq;flt.Q.value=q;
+        const g=off.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);
+        g.gain.exponentialRampToValueAtTime(.0001,t+d);
+        src.connect(flt);flt.connect(g);g.connect(drumBus);
+        src.start(t,(t*.73)%.8);src.stop(t+d+.02);
+      };
+      // Continuous soft wire-brush snare stir across the entire 16-bar loop
+      {
+        const stir=off.createBufferSource();stir.buffer=nb;stir.loop=true;
+        const sf=off.createBiquadFilter();sf.type='bandpass';sf.frequency.value=2150;sf.Q.value=.9;
+        const sg=off.createGain();sg.gain.setValueAtTime(.014,0);
+        for(let beat=0;beat<64;beat++){
+          const bt=beat*B;
+          sg.gain.setValueAtTime(.011,bt);
+          sg.gain.linearRampToValueAtTime(.022,bt+B*.45);
+          sg.gain.linearRampToValueAtTime(.011,bt+B*.98);
+        }
+        sg.gain.setValueAtTime(.0001,loopSec+.05);
+        stir.connect(sf);sf.connect(sg);sg.connect(drumBus);
+        stir.start(0);stir.stop(loopSec+.08);
+      }
+
+      // 32 Half-Bars (16 Bars, 2 beats each): synchronized harmony across all accompaniment tracks
+      const H=[
+        // Bar 0: Dm9
+        {b:[38,41,43],v:[53,57,60,64],a:[50,57,62,64]},
+        {b:[45,40,41],v:[53,57,60,64],a:[53,57,60,64]},
+        // Bar 1: G13 (Dorian IV lift)
+        {b:[43,47,50],v:[53,57,59,64],a:[55,59,62,64]},
+        {b:[52,50,47],v:[53,59,62,64],a:[55,62,59,55]},
+        // Bar 2: Bbmaj7 -> C6
+        {b:[46,50,53],v:[53,57,62,65],a:[46,53,58,62]},
+        {b:[48,52,50],v:[52,55,57,60],a:[48,55,60,64]},
+        // Bar 3: Asus4 -> A7b9
+        {b:[45,50,52],v:[52,57,62,64],a:[45,52,57,62]},
+        {b:[49,45,40],v:[55,58,61,64],a:[49,55,58,61]},
+        // Bar 4: Dm9
+        {b:[38,45,48],v:[53,57,60,64],a:[50,57,64,62]},
+        {b:[50,45,44],v:[53,57,62,65],a:[50,53,57,60]},
+        // Bar 5: Am7 -> D7b9
+        {b:[45,48,52],v:[55,57,60,64],a:[45,52,57,60]},
+        {b:[38,42,45],v:[54,57,60,63],a:[50,54,60,63]},
+        // Bar 6: Gm9 -> C9
+        {b:[43,46,50],v:[53,58,62,65],a:[43,50,58,62]},
+        {b:[48,43,45],v:[52,58,62,64],a:[48,55,58,62]},
+        // Bar 7: Fmaj7 -> A7
+        {b:[41,45,48],v:[53,57,60,64],a:[41,48,57,60]},
+        {b:[45,49,45],v:[55,58,61,64],a:[45,52,55,61]},
+        // Bar 8: Bbmaj7 (Section B Highland Crest)
+        {b:[46,53,50],v:[53,57,58,62],a:[46,53,58,62]},
+        {b:[46,45,46],v:[53,57,62,65],a:[50,57,62,65]},
+        // Bar 9: C6/9
+        {b:[48,55,52],v:[52,55,57,62],a:[48,55,60,62]},
+        {b:[48,50,52],v:[52,57,60,64],a:[52,55,60,64]},
+        // Bar 10: Dm7 -> Bm7b5
+        {b:[50,45,48],v:[53,57,60,64],a:[50,57,60,64]},
+        {b:[47,50,45],v:[53,57,59,62],a:[47,53,57,62]},
+        // Bar 11: Gm6 -> A7
+        {b:[43,46,50],v:[52,55,58,62],a:[43,50,55,58]},
+        {b:[45,49,52],v:[55,57,61,64],a:[45,52,57,61]},
+        // Bar 12: Dm9 (Grand Cafe Finale)
+        {b:[38,45,50],v:[53,57,60,64],a:[50,57,62,64]},
+        {b:[48,45,41],v:[53,57,60,64],a:[53,57,60,64]},
+        // Bar 13: G13
+        {b:[43,47,50],v:[53,57,59,64],a:[55,59,62,64]},
+        {b:[52,50,45],v:[53,59,62,64],a:[55,62,59,53]},
+        // Bar 14: Gm6 -> Edim7
+        {b:[43,46,50],v:[52,55,58,62],a:[43,50,58,62]},
+        {b:[40,43,46],v:[52,55,58,61],a:[52,55,58,61]},
+        // Bar 15: Dm/A -> A7b9 turnaround into Bar 0
+        {b:[45,50,48],v:[53,57,62,64],a:[45,53,57,62]},
+        {b:[45,43,40],v:[55,58,61,64],a:[49,55,58,61]}
       ];
-      const sw=B*.56; // warm ragtime swing eighth
-      bars.forEach((bar,bi)=>{
-        const t0=bi*4*B;
-        bar.b.forEach((m,beat)=>{
-          const bt=t0+beat*B;
-          bass(m,bt,B*.78,.17);
-          brush(bt,.055,beat%2===1?.05:.024,beat%2===1?2600:1800);
-          if(beat%2===1)brush(bt+sw,.04,.026,2900);
+
+      H.forEach((h,hi)=>{
+        const t0=hi*2*B,secB=hi>=16;
+        // 1) Concertina Harmonium Pad
+        h.v.forEach(m=>padNote(m,t0,2*B,secB?.030:.025));
+        // 2) Walking Upright Bass + swung pickup eighth
+        bass(h.b[0],t0,B*.92,.165);
+        bass(h.b[1],t0+B,sw*.95,.145);
+        if(hi%2===1||secB)bass(h.b[2],t0+B+sw,sw2*.95,.115);
+        // 3) Ragtime Stride Piano: low octave root on beat 1, syncopated parlor chords on &1, 2, &2
+        pno(h.b[0]+12,t0,B*.52,.048);
+        h.v.forEach((m,vi)=>{
+          pno(m,t0+sw+vi*.006,B*.38,.038);
+          pno(m,t0+B+vi*.005,B*.46,.048);
+          if(hi%2===1)pno(m,t0+B+sw+vi*.005,B*.32,.034);
         });
-        // Ragtime stride parlor chords on &1, 2, &3, 4
-        [B*.56,B*1.0,B*2.56,B*3.0].forEach((offst,ci)=>{
-          const dur=ci%2===0?.24:.30,vol=ci%2===0?.045:.06;
-          bar.c.forEach(m=>pno(m,t0+offst,dur,vol));
-        });
+        // 4) Celtic Harp / Lute swung 8th arpeggios
+        const arpT=[0,sw,B,B+sw];
+        h.a.forEach((m,ai)=>harp(m,t0+arpT[ai],B*.62,ai%2===0?.050:.038));
+        // 5) Bodhran + Jazz Brushes
+        bodhran(t0,hi%2===0);
+        if(secB&&hi%2===0)bodhran(t0+sw,.0);
+        if(hi%4===3)bodhran(t0+B+sw,false);
+        brushHit(t0+B,.085,.052,2550,1.4); // crisp backbeat on beat 2 & 4
+        brushHit(t0+B+sw,.048,.032,3200,1.8); // swung spang-a-lang skip
+        if(secB)brushHit(t0+sw,.042,.024,3500,2.2);
       });
-      // Celtic D-Dorian combat jig/ballad lead melody [beatOffset, durBeats, midi, graceCut]
-      const mel=[
-        [0,1,74,2],[1,.56,76,0],[1.56,.44,77,0],[2,1,81,2],[3,1,79,0],
-        [4,1,77,2],[5,.56,76,0],[5.56,.44,74,0],[6,1.5,72,2],[7.5,.5,74,0],
-        [8,1,76,0],[9,.56,74,0],[9.56,.44,72,0],[10,1,69,0],[11,1,72,2],
-        [12,1.5,73,0],[13.5,.5,74,0],[14,1.2,76,0],[15.2,.8,72,0],
-        [16,1,77,2],[17,.56,79,0],[17.56,.44,81,0],[18,1,84,0],[19,1,81,2],
-        [20,1,79,2],[21,.56,77,0],[21.56,.44,76,0],[22,1.5,74,0],[23.5,.5,76,0],
-        [24,.56,77,0],[24.56,.44,79,0],[25,1,81,2],[26,1,79,0],[27,1,77,0],
-        [28,1.2,76,2],[29.2,.8,73,0],[30,1.6,74,2]
-      ];
-      mel.forEach(([b0,db,m,cut])=>whistle(m,b0*B,db*B*.92,cut,.092));
+
+      // Ragtime Piano Right-Hand High Bell Sparkles at phrase endings
+      [
+        [7.0,.32,83],[7.6,.38,86],[15.0,.32,82],[15.6,.38,85],
+        [23.0,.32,84],[23.6,.38,87],[31.0,.32,85],[31.6,.38,88],
+        [38.6,.30,86],[39.0,.36,88],[39.6,.38,91],
+        [54.6,.30,83],[55.0,.36,86],[55.6,.38,88],[63.0,.34,85],[63.6,.38,88]
+      ].forEach(([b0,db,m])=>pno(m,b0*B,db*B,.046));
+
+      // Lead Melody (Celtic Whistle + Bowed Fiddle across 16 bars)
+      [
+        // Phrase A (Bars 0-3)
+        [0,.6,69,0,'w'],[.6,.4,72,0,'w'],[1,1,74,2,'w'],[2,.6,76,0,'w'],[2.6,.4,77,0,'w'],[3,1,81,2,'w'],
+        [4,1,79,2,'w'],[5,.6,76,0,'w'],[5.6,.4,74,0,'w'],[6,1.65,71,2,'w'],
+        [8,.6,74,0,'w'],[8.6,.4,76,0,'w'],[9,1,77,2,'w'],[10,.6,76,0,'w'],[10.6,.4,74,0,'w'],[11,1,72,2,'w'],
+        [12,1,74,0,'w'],[13,1,69,2,'w'],[14,1.6,73,-1,'w'],
+        // Phrase A' (Bars 4-7)
+        [16,.6,74,2,'w'],[16.6,.4,76,0,'w'],[17,.6,77,0,'w'],[17.6,.4,79,0,'w'],[18,1,81,2,'w'],[19,.6,79,0,'w'],[19.6,.4,77,0,'w'],
+        [20,1,76,2,'w'],[21,1,72,0,'w'],[22,1.65,78,-1,'f'],
+        [24,.6,79,2,'f'],[24.6,.4,77,0,'f'],[25,1,74,0,'f'],[26,.6,76,0,'f'],[26.6,.4,77,0,'f'],[27,1,79,2,'f'],
+        [28,1,81,2,'f'],[29,.6,79,0,'f'],[29.6,.4,77,0,'f'],[30,1.65,76,2,'f'],
+        // Phrase B (Bars 8-11: Highland Charge)
+        [32,1,82,-1,'f'],[33,.6,81,0,'f'],[33.6,.4,79,0,'f'],[34,1,77,2,'f'],[35,1,81,0,'f'],
+        [36,1,84,2,'f'],[37,.6,81,0,'f'],[37.6,.4,79,0,'f'],[38,1.65,76,2,'f'],
+        [40,.6,77,0,'f'],[40.6,.4,79,0,'f'],[41,1,81,2,'f'],[42,1,83,-1,'f'],[43,1,79,0,'f'],
+        [44,.6,79,2,'f'],[44.6,.4,77,0,'f'],[45,1,74,0,'f'],[46,1.4,73,-1,'f'],[47.4,.6,76,0,'f'],
+        // Phrase A'' (Bars 12-15: Grand Cafe Finale)
+        [48,1,86,-2,'w'],[49,.6,84,0,'w'],[49.6,.4,81,0,'w'],[50,1,79,2,'w'],[51,1,77,0,'w'],
+        [52,1,79,2,'w'],[53,.6,81,0,'w'],[53.6,.4,79,0,'w'],[54,1.65,76,2,'w'],
+        [56,.6,74,0,'f'],[56.6,.4,77,0,'f'],[57,1,79,2,'f'],[58,.6,77,0,'f'],[58.6,.4,76,0,'f'],[59,1,73,0,'f'],
+        [60,1.4,74,2,'w'],[61.6,.4,76,0,'w'],[62,.6,74,0,'w'],[62.6,.4,73,0,'w'],[63,.6,74,0,'w'],[63.6,.4,67,0,'w']
+      ].forEach(([b0,db,m,orn,md])=>lead(m,b0*B,db*B*.96,orn,md,.092));
+
+      // Clarinet / Muted Cornet Counter-Melody & Harmony
+      [
+        [6.6,.4,62],[7.0,.6,64],[7.6,.4,67],
+        [14.6,.4,64],[15.0,.6,67],[15.6,.4,68],
+        [22.6,.4,66],[23.0,.6,69],[23.6,.4,68],
+        [30.6,.4,64],[31.0,.6,67],[31.6,.4,69],
+        [32,1.9,65],[34,1.9,69],[36,1.9,67],[38,1.0,69],[39,1.0,72],
+        [40,1.9,72],[42,1.9,71],[44,1.9,70],[46,1.4,69],[47.4,.6,67],
+        [48,1.9,69],[50,1.9,65],[52,1.9,67],[54,.6,69],[54.6,.4,71],[55,1.0,67],
+        [56,1.9,67],[58,1.9,64],[60,1.5,65],[62,.6,67],[62.6,.4,65],[63,.6,64],[63.6,.4,61]
+      ].forEach(([b0,db,m])=>clar(m,b0*B,db*B*.95,.060));
 
       const finish=(rendered)=>{
         try{
@@ -3053,35 +3282,39 @@ const SFX=(()=>{
           const outBuf=ctx.createBuffer(1,loopSamples,sr);
           const out=outBuf.getChannelData(0);
           for(let i=0;i<loopSamples;i++)out[i]=raw[i];
-          // Additive wrap of natural reverb/decay tail for 100% seamless stitch
+          // Additive wrap of natural room reflections & sustain tails for 100% seamless loop
           for(let i=loopSamples;i<raw.length;i++)out[i-loopSamples]+=raw[i];
-          // Generate circular periodic vinyl hiss + subtle dust crackles (modulo loopSamples)
+          // Circular periodic phonograph shellac hiss + sparse dust crackles (balanced behind ensemble)
           const hiss=new Float32Array(loopSamples);
           let seed=424242,lp1=0,lp2=0;
           for(let k=0;k<2;k++){
             for(let i=0;i<loopSamples;i++){
-              if(k===0){seed=(seed*1664525+1013904223)>>>0;hiss[i]=((seed/2147483648)-1)*.048;}
-              lp1=lp1*.82+hiss[i]*.18;
-              lp2=lp2*.992+lp1*.008;
-              if(k===1)hiss[i]=(lp1-lp2)*.55;
+              if(k===0){seed=(seed*1664525+1013904223)>>>0;hiss[i]=((seed/2147483648)-1)*.028;}
+              lp1=lp1*.84+hiss[i]*.16;
+              lp2=lp2*.993+lp1*.007;
+              if(k===1)hiss[i]=(lp1-lp2)*.48;
             }
           }
-          // Subtle soft vinyl dust ticks wrapped cyclically
-          const tLen=Math.round(.007*sr);
-          for(let p=0;p<26;p++){
+          const tLen=Math.round(.0065*sr);
+          for(let p=0;p<34;p++){
             seed=(seed*1664525+1013904223)>>>0;
             const pos=seed%loopSamples;
-            const amp=((p%3===0)?.028:.014)*((p%2)?1:-1);
+            const amp=((p%4===0)?.020:.010)*((p%2)?1:-1);
             for(let j=0;j<tLen;j++){
               const idx=(pos+j)%loopSamples;
-              hiss[idx]+=amp*Math.exp(-j/(0.0012*sr))*Math.cos(j*.55);
+              hiss[idx]+=amp*Math.exp(-j/(0.0011*sr))*Math.cos(j*.52);
             }
           }
-          // Combine, center DC, and soft tape-compress
-          let mean=0;
-          for(let i=0;i<loopSamples;i++){out[i]=out[i]+hiss[i];mean+=out[i];}
+          let mean=0,peak=0;
+          for(let i=0;i<loopSamples;i++){
+            const v=out[i]+hiss[i];out[i]=v;mean+=v;
+          }
           mean/=loopSamples;
-          for(let i=0;i<loopSamples;i++)out[i]=Math.tanh((out[i]-mean)*.96)*.86;
+          for(let i=0;i<loopSamples;i++){
+            const v=Math.abs(out[i]-mean);if(v>peak)peak=v;
+          }
+          const norm=peak>0?Math.min(1.35,0.88/peak):1.0;
+          for(let i=0;i<loopSamples;i++)out[i]=Math.tanh((out[i]-mean)*norm*1.12)*.88;
           bgmBuf=outBuf;bgmLoading=false;
           if(bgmWant&&UI.soundOn)startBGM();
         }catch(e){bgmLoading=false;}
