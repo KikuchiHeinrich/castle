@@ -1,0 +1,19 @@
+{
+  "name": "castle-multiplayer",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env local.js",
+    "test": "node --test",
+    "worker:dev": "npx wrangler@4.169.0 dev",
+    "worker:check": "npx wrangler@4.169.0 deploy --dry-run",
+    "deploy": "npx wrangler@4.169.0 deploy"
+  },
+  "dependencies": {
+    "jose": "6.2.12",
+    "ws": "8.23.0"
+  }
+}

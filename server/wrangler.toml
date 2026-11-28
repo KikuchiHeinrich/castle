@@ -1,0 +1,38 @@
+name = "castle-multiplayer"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[vars]
+ALLOWED_ORIGINS = "https://kikuchiheinrich.github.io"
+GOOGLE_CLIENT_ID = ""
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "CastleRoom"
+
+[[durable_objects.bindings]]
+name = "IDENTITIES"
+class_name = "CastleIdentity"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CastleRoom", "CastleIdentity"]
+
+[[ratelimits]]
+name = "REQUEST_LIMIT"
+namespace_id = "271002"
+
+  [ratelimits.simple]
+  limit = 90
+  period = 60
+
+[[ratelimits]]
+name = "ROOM_CREATION_LIMIT"
+namespace_id = "271003"
+
+  [ratelimits.simple]
+  limit = 12
+  period = 60

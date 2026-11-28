@@ -1,0 +1,221 @@
+import assert from 'node:assert/strict';
+import {mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {test} from 'node:test';
+import WebSocket from 'ws';
+import {startLocalServer} from './local.js';
+
+const origin = 'http://localhost:8766';
+const alternateOrigin = 'http://127.0.0.1:8766';
+
+async function post(server, path, body, session, requestOrigin = origin) {
+  const headers = {Origin: requestOrigin, 'Content-Type': 'application/json'};
+  if (session) headers.Authorization = `Bearer ${session.token}`;
+  const response = await fetch(`${server.url}/api${path}`, {method: 'POST', headers, body: JSON.stringify(body)});
+  return {status: response.status, data: await response.json()};
+}
+
+async function guest(server, nickname) {
+  const result = await post(server, '/auth/guest', {nickname});
+  assert.equal(result.status, 200);
+  return result.data;
+}
+
+async function ticket(server, code, session, requestOrigin = origin) {
+  const result = await post(server, `/rooms/${code}/ticket`, {}, session, requestOrigin);
+  assert.equal(result.status, 200);
+  return result.data.ticket;
+}
+
+function connect(server, code, token, socketOrigin = origin) {
+  const socket = new WebSocket(`${server.url.replace(/^http/, 'ws')}/api/rooms/${code}/ws?ticket=${token}`, {origin: socketOrigin});
+  const messages = [];
+  let state;
+  socket.on('error', () => {});
+  socket.on('message', data => {
+    const message = JSON.parse(data);
+    messages.push(message);
+    if (message.type === 'state') state = message;
+  });
+  return {
+    socket,
+    get state() { return state; },
+    get messageCount() { return messages.length; },
+    send(command) { socket.send(JSON.stringify(command)); },
+    receive(predicate, from = 0) {
+      const find = () => messages.slice(from).find(predicate);
+      const received = find();
+      if (received) return Promise.resolve(received);
+      return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+          socket.off('message', check);
+          reject(new Error(`Expected message missing: ${JSON.stringify(messages.map(({type, code}) => ({type, code})))}`));
+        }, 4000);
+        function check() {
+          const next = find();
+          if (!next) return;
+          clearTimeout(timeout);
+          socket.off('message', check);
+          resolve(next);
+        }
+        socket.on('message', check);
+      });
+    }
+  };
+}
+
+function closed(peer, giveCode = null) {
+  return new Promise(resolve => {
+    peer.socket.once('close', resolve);
+    if (giveCode !== null) peer.socket.close(giveCode);
+  });
+}
+
+async function rejectedWebSocket(server, code, token, socketOrigin) {
+  const peer = connect(server, code, token, socketOrigin);
+  return new Promise((resolve, reject) => {
+    peer.socket.once('open', () => {
+      peer.socket.close();
+      reject(new Error('Unexpected upgrade'));
+    });
+    peer.socket.once('unexpected-response', (_request, response) => {
+      response.resume();
+      resolve(response.statusCode);
+    });
+    peer.socket.once('error', reject);
+  });
+}
+
+async function command(peer, id, type, args = {}) {
+  peer.send({id, revision: peer.state.revision, type, ...args});
+  return peer.receive(message => message.id === id && (message.type === 'ack' || message.type === 'error'));
+}
+
+const roomState = (peer, predicate) => peer.receive(message => message.type === 'state' && predicate(message));
+
+test('two guests play with private hands, revision checks, replay-safe commands and recovery after restart', async t => {
+  const dataDirectory = await mkdtemp(join(tmpdir(), 'castle-test-'));
+  let server;
+  t.after(async () => {
+    if (server) await server.close();
+    await rm(dataDirectory, {recursive: true, force: true});
+  });
+  server = await startLocalServer({port: 0, dataDirectory});
+
+  const config = await fetch(`${server.url}/api/config`, {headers: {Origin: origin}});
+  assert.deepEqual(await config.json(), {googleClientId: null});
+  assert.equal(config.headers.get('Access-Control-Allow-Origin'), origin);
+  assert.equal((await post(server, '/auth/guest', {nickname: '甲'}, null, 'https://offline.example')).status, 403);
+  assert.equal((await post(server, '/rooms', {}, null)).status, 401);
+  const host = await guest(server, '王');
+  const visitor = await guest(server, '骑士');
+  const outsider = await guest(server, '来客');
+  const created = await post(server, '/rooms', {config: {capacity: 2, chips: 18}}, host);
+  assert.equal(created.status, 200);
+  const {code} = created.data;
+  const hostTicket = await ticket(server, code, host);
+  assert.equal(await rejectedWebSocket(server, code, hostTicket, 'https://offline.example'), 403);
+  assert.equal(await rejectedWebSocket(server, code, hostTicket, alternateOrigin), 401);
+  const first = connect(server, code, hostTicket);
+  await roomState(first, state => state.room.members.length === 1);
+  assert.equal(await rejectedWebSocket(server, code, hostTicket, origin), 401);
+  const second = connect(server, code, await ticket(server, code, visitor, alternateOrigin), alternateOrigin);
+  await roomState(first, state => state.room.members.length === 2);
+  await roomState(second, state => state.room.members.length === 2);
+  assert.equal((await post(server, `/rooms/${code}/ticket`, {}, outsider)).data.code, 'ROOM_FULL');
+  assert.equal((await command(second, 'v-start', 'start')).code, 'HOST_ONLY');
+  assert.equal((await command(first, 'h-early', 'start')).code, 'NOT_READY');
+  assert.equal((await command(first, 'h-ready', 'ready', {ready: true})).type, 'ack');
+  await roomState(second, state => state.room.members[0].ready);
+  assert.equal((await command(second, 'v-ready', 'ready')).type, 'ack');
+  await roomState(first, state => state.room.members.every(member => member.ready));
+  assert.equal((await command(first, 'h-start', 'start')).type, 'ack');
+  await roomState(second, state => state.game?.phase === 'bet');
+  assert.equal((await post(server, `/rooms/${code}/ticket`, {}, outsider)).data.code, 'ROOM_IN_PROGRESS');
+
+  for (const peer of [first, second]) {
+    const {game, you} = peer.state;
+    assert.equal(game.deck, undefined);
+    assert.ok(game.players.find(player => player.id === you).hand.every(card => !card.hidden));
+    assert.ok(game.players.find(player => player.id !== you).hand.every(card => card.hidden && !('r' in card) && !('s' in card)));
+  }
+  const actor = first.state.game.players[first.state.game.turn].id === first.state.you ? first : second;
+  const other = actor === first ? second : first;
+  const before = actor.state.revision;
+  const own = actor.state.game.players.find(player => player.id === actor.state.you);
+  assert.equal((await command(other, 'wrong-turn', 'fold')).code, 'NOT_YOUR_TURN');
+  assert.equal((await command(actor, 'invalid-card', 'play', {ids: ['invented-card'], extra: 1, allIn: false})).code, 'INVALID_ACTION');
+  const play = {id: 'first-wager', revision: before, type: 'play', ids: own.hand.slice(0, 2).map(card => card.id), extra: 1, allIn: false};
+  actor.send(play);
+  const accepted = await actor.receive(message => message.id === play.id);
+  assert.equal(accepted.type, 'ack');
+  const afterFirstAck = actor.messageCount;
+  actor.send(play);
+  const duplicate = await actor.receive(message => message.id === play.id, afterFirstAck);
+  assert.deepEqual(duplicate, accepted);
+  assert.equal((await command(other, 'stale', 'fold', {revision: before})).code, 'STALE_REVISION');
+  assert.equal(actor.state.revision, before + 1);
+  assert.equal(actor.state.game.pot, 3);
+  const opponentsBoard = other.state.game.players.find(player => player.id === actor.state.you);
+  assert.equal(opponentsBoard.field.filter(card => card.hidden).length, 1);
+  assert.equal(opponentsBoard.field.filter(card => !card.hidden).length, 1);
+  const hostHand = first.state.game.players.find(player => player.id === host.profile.id).hand;
+
+  await server.close();
+  server = await startLocalServer({port: 0, dataDirectory});
+  const restoredHost = connect(server, code, await ticket(server, code, host));
+  await roomState(restoredHost, state => state.room.status === 'playing');
+  assert.equal(restoredHost.state.you, host.profile.id);
+  assert.equal(restoredHost.state.game.pot, 3);
+  assert.deepEqual(restoredHost.state.game.players.find(player => player.id === host.profile.id).hand, hostHand);
+  const replaced = closed(restoredHost);
+  const newestHost = connect(server, code, await ticket(server, code, host));
+  assert.equal(await replaced, 4001);
+  await roomState(newestHost, state => state.room.members.find(member => member.id === host.profile.id).connected);
+  const restoredVisitor = connect(server, code, await ticket(server, code, visitor));
+  await roomState(newestHost, state => state.room.members.every(member => member.connected));
+  await roomState(restoredVisitor, state => state.room.members.every(member => member.connected));
+  assert.equal((await command(newestHost, 'leave-host', 'leave')).type, 'ack');
+  await roomState(restoredVisitor, state => state.room.hostId === visitor.profile.id);
+  assert.equal(restoredVisitor.state.room.status, 'playing');
+});
+
+test('disconnected active seat times out, transfers over-room host, and permits rematch', async t => {
+  const dataDirectory = await mkdtemp(join(tmpdir(), 'castle-timeout-'));
+  const server = await startLocalServer({port: 0, dataDirectory, disconnectMs: 200});
+  t.after(async () => {
+    await server.close();
+    await rm(dataDirectory, {recursive: true, force: true});
+  });
+  const sessions = await Promise.all([guest(server, '甲'), guest(server, '乙')]);
+  const created = await post(server, '/rooms', {config: {
+    capacity: 2, chips: 8, stages: [{from: 1, ante: 8, mult: 1}]
+  }}, sessions[0]);
+  assert.equal(created.status, 200);
+  const {code} = created.data;
+  const peers = await Promise.all(sessions.map(async session => connect(server, code, await ticket(server, code, session))));
+  const [first, second] = peers;
+  await Promise.all(peers.map(peer => roomState(peer, state => state.room.members.length === 2)));
+  assert.equal((await command(first, 'ready-first', 'ready')).type, 'ack');
+  await roomState(second, state => state.room.members[0].ready);
+  assert.equal((await command(second, 'ready-second', 'ready')).type, 'ack');
+  await roomState(first, state => state.room.members.every(member => member.ready));
+  assert.equal((await command(first, 'start', 'start')).type, 'ack');
+  await roomState(second, state => state.game?.phase === 'bet');
+  if (second.state.game.players[second.state.game.turn].id === second.state.you) {
+    const {hand} = second.state.game.players.find(player => player.id === second.state.you);
+    assert.equal((await command(second, 'open', 'play', {ids: [hand[0].id], extra: 0, allIn: true})).type, 'ack');
+  }
+  await closed(first, 1000);
+  await roomState(second, state => state.game?.phase === 'result');
+  assert.equal(second.state.game.result.winner, second.state.you);
+  assert.equal((await command(second, 'complete', 'ready')).type, 'ack');
+  await roomState(second, state => state.room.status === 'over');
+  assert.equal(second.state.room.hostId, second.state.you);
+  assert.equal(second.state.room.championId, second.state.you);
+  assert.equal((await command(second, 'reopen', 'rematch')).type, 'ack');
+  assert.equal(second.state.room.status, 'lobby');
+  assert.equal((await command(second, 'close-lobby', 'leave')).type, 'ack');
+  assert.equal((await post(server, `/rooms/${code}/ticket`, {}, sessions[0])).data.code, 'ROOM_NOT_FOUND');
+});
