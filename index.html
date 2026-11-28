@@ -187,6 +187,12 @@ b{font-weight:800}
 .cm-blue .gp{flex-wrap:nowrap;gap:2px}
 .cm-name{font-size:14px;font-weight:900;line-height:1.1;display:flex;align-items:center;gap:4px;white-space:nowrap}
 .cm-name small{font-size:10px;padding:1px 4px;border-radius:3px;background:rgba(0,0,0,.35)}
+.bonus-mini{
+  font-family:var(--mono);font-size:10px;font-weight:900;padding:1px 5px;border-radius:4px;
+  border:1.5px solid var(--border);color:#fff;background:#d92638;white-space:nowrap;
+}
+.bonus-mini.t1{background:#207ae6}.bonus-mini.t2{background:#e88514}.bonus-mini.t3{background:#9333ea}
+.bonus-mini.t4,.bonus-mini.t5{background:linear-gradient(135deg,#d92638,#f59e0b);color:#fff}
 .cm-red{
   min-width:46px;background:var(--red);border:2.5px solid var(--border);border-radius:6px;
   padding:4px 5px;color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;
@@ -825,6 +831,21 @@ b{font-weight:800}
 .btl-slash{width:130px;height:130px;opacity:0}
 .btl-clash{width:76px;height:76px;opacity:0;position:absolute}
 .btl-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:13}
+.btl-mult-stamp{
+  position:absolute;right:22px;top:64px;z-index:14;pointer-events:none;
+  padding:8px 16px;border-radius:8px;border:3.5px solid var(--border);
+  background:linear-gradient(135deg,#b91c1c,#f59e0b);color:#fff;
+  box-shadow:5px 5px 0 var(--border);text-align:center;
+  opacity:0;transform:scale(2.3) rotate(-14deg);
+}
+.btl-mult-stamp.t1{background:linear-gradient(135deg,#1d4ed8,#38bdf8)}
+.btl-mult-stamp.t2{background:linear-gradient(135deg,#c2410c,#facc15);color:#121317}
+.btl-mult-stamp.t3{background:linear-gradient(135deg,#7e22ce,#ec4899)}
+.btl-mult-stamp.t4,.btl-mult-stamp.t5{background:linear-gradient(135deg,#991b1b,#fbbf24);border-color:var(--gold2)}
+.btl-mult-stamp b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:.08em;text-shadow:2px 2px 0 rgba(0,0,0,.45)}
+.btl-mult-stamp small{display:block;font-family:var(--mono);font-size:12px;font-weight:900;margin-top:2px}
+.btl-mult-stamp.show{opacity:1;transform:rotate(-8deg);animation:multStampSlam .38s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes multStampSlam{0%{opacity:0;transform:scale(2.6) rotate(-18deg)}65%{opacity:1;transform:scale(.92) rotate(-6deg)}100%{opacity:1;transform:rotate(-8deg)}}
 .battle-stage.ph-tie .btl-clash{animation:clashPop .38s steps(3,end) both}
 .battle-stage.ph-strike .btl-slash{animation:slashHit .42s .1s steps(4,end) both}
 .battle-stage.ph-strike .btl-flash{animation:hitFlash .28s .12s ease-out both}
@@ -1129,8 +1150,24 @@ b{font-weight:800}
 .respot{
   margin-left:auto;text-align:right;padding:5px 11px;background:#14171d;
   border:3px solid var(--border);border-radius:7px;font-size:11px;font-weight:800;color:var(--ink2);
+  display:flex;align-items:center;gap:10px;
 }
 .respot b{display:block;font-family:var(--mono);font-size:22px;color:var(--gold2);line-height:1.1}
+.respot.pot-surge{border-color:var(--gold2);animation:potPop .5s cubic-bezier(.2,.9,.3,1)}
+.res-mult-stamp{
+  padding:4px 9px;border-radius:5px;border:2.5px solid var(--border);
+  background:linear-gradient(135deg,#dc2626,#f59e0b);color:#fff;
+  font-family:var(--mono);font-size:12px;font-weight:900;white-space:nowrap;
+  box-shadow:3px 3px 0 var(--border);opacity:0;transform:scale(2) rotate(-8deg);
+  transition:opacity .18s,transform .32s cubic-bezier(.34,1.56,.64,1);
+}
+.result.s3b .res-mult-stamp{opacity:1;transform:rotate(-4deg);animation:multStampSlam .36s cubic-bezier(.34,1.56,.64,1) both}
+.extra-tag{
+  display:inline-block;margin-top:2px;font-family:var(--mono);font-size:10.5px;font-weight:900;
+  padding:1px 5px;border-radius:4px;background:rgba(224,60,60,.2);color:#ff7b7b;
+  border:1.5px solid rgba(224,60,60,.6);white-space:nowrap;
+}
+.extra-tag.ok{background:rgba(43,182,86,.2);color:#52e37d;border-color:rgba(43,182,86,.6)}
 .res-top-grid{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:8px;align-items:stretch}
 .win-hero{
   display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:8px;
@@ -1218,19 +1255,64 @@ b{font-weight:800}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .ttile{
   position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;
-  padding:8px 6px 7px;border-radius:7px;background:var(--panel);
-  border:2.5px solid var(--border);box-shadow:3px 3px 0 #0c0d10;text-align:center;
+  padding:18px 6px 8px;border-radius:8px;background:var(--panel);
+  border:3px solid var(--border);box-shadow:3px 3px 0 #0c0d10;text-align:center;
+  overflow:hidden;
+}
+.ttile::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:14px;background:#1a1e28;
+  border-bottom:2px solid var(--border);
 }
 .ttile .tn{
-  position:absolute;left:5px;top:4px;font-family:var(--mono);font-size:10.5px;
-  font-weight:900;color:var(--muted);
+  position:absolute;left:6px;top:1px;z-index:2;font-family:var(--mono);font-size:10px;
+  font-weight:900;color:var(--muted);line-height:12px;
 }
+.ttile .tbadge{
+  position:absolute;right:4px;top:1px;z-index:2;font-family:var(--mono);font-size:9.5px;
+  font-weight:900;padding:0 4px;border-radius:3px;border:1.5px solid var(--border);
+  color:#fff;background:var(--blue);line-height:11px;
+}
+.ttile.tc-0{border-color:#2d3444;background:linear-gradient(180deg,#252a35,#1b1f27)}
+.ttile.tc-1{
+  border-color:#388bff;background:linear-gradient(180deg,#1f2d47,#171e2d);
+  box-shadow:inset 0 0 0 2px rgba(96,165,250,.28),3px 3px 0 #0c0d10;
+}
+.ttile.tc-1::before{background:#1d4ed8}
+.ttile.tc-1 .tn{color:#dbeafe}
+.ttile.tc-1 .tbadge{background:#0ea5e9;color:#082f49}
+.ttile.tc-2{
+  border-color:#34d399;background:linear-gradient(160deg,#16382b 0%,#263420 100%);
+  box-shadow:inset 0 0 0 2px rgba(250,204,21,.35),3px 3px 0 #0c0d10;
+}
+.ttile.tc-2::before{background:linear-gradient(90deg,#047857,#d97706)}
+.ttile.tc-2 .tn{color:#fef08a}
+.ttile.tc-2 .tbadge{background:#f59e0b;color:#18181b}
+.ttile.tc-3{
+  border-color:#c084fc;background:linear-gradient(155deg,#2e1747 0%,#1f1433 65%,#3b173c 100%);
+  box-shadow:inset 0 0 0 2px rgba(244,114,182,.45),0 0 10px rgba(192,132,252,.22),3px 3px 0 #0c0d10;
+}
+.ttile.tc-3::before{background:linear-gradient(90deg,#7e22ce,#db2777)}
+.ttile.tc-3 .tn{color:#f5d0fe}
+.ttile.tc-3 .tbadge{background:#ec4899;color:#fff}
+.ttile.tc-4{
+  border-color:#fbbf24;background:linear-gradient(150deg,#451a1a 0%,#2b1320 55%,#4a2c12 100%);
+  box-shadow:inset 0 0 0 2px #fbbf24,inset 0 0 0 4px rgba(220,38,38,.45),0 0 12px rgba(251,191,36,.3),3px 3px 0 #0c0d10;
+}
+.ttile.tc-4::before{background:linear-gradient(90deg,#b91c1c,#f59e0b,#b91c1c)}
+.ttile.tc-4 .tn{color:#fef3c7}
+.ttile.tc-4 .tbadge{background:#dc2626;color:#fef08a}
+.ttile.tc-5{
+  border-color:#ffe875;background:linear-gradient(145deg,#1d1035 0%,#3c133b 48%,#47310e 100%);
+  box-shadow:inset 0 0 0 2px #ffe875,inset 0 0 12px rgba(192,132,252,.65),0 0 14px rgba(255,224,102,.42),3px 3px 0 #0c0d10;
+}
+.ttile.tc-5::before{background:linear-gradient(90deg,#7c3aed,#f59e0b,#ec4899,#f59e0b)}
+.ttile.tc-5 .tn{color:#fff7cc}
+.ttile.tc-5 .tbadge{background:linear-gradient(135deg,#ffd23f,#ef4444);color:#121317}
 .ttile b{font-size:13px;font-weight:900;color:var(--ink)}
 .ttile .gp{justify-content:center;margin-top:2px}
 .rhand-meta .gp{margin-top:2px}
-.ttile.cur{background:var(--blue);border-color:var(--gold2)}
-.ttile.cur .tn{color:var(--gold2)}
-.ttile.cur b{color:#fff}
+.ttile.cur{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 16px rgba(255,224,102,.65),3px 3px 0 #0c0d10}
+.ttile.cur b{color:#ffe066}
 .note2{
   margin-top:10px;font-size:12px;font-weight:700;color:var(--ink2);line-height:1.6;
   padding:9px 10px;border-radius:6px;background:#14171d;border:2px solid var(--border);
@@ -2353,6 +2435,14 @@ const maxBet=()=>Math.max(0,...live().map(p=>p.bet));
 const later=(fn,ms)=>{clearTimeout(UI.timer);UI.timer=setTimeout(fn,ms);};
 const reducedMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function unitTier(t){return t<=4?1:t<=9?2:t<=14?3:t<=18?4:5;}
+function handBonus(t){
+  if(t<=5)return{mult:1,levy:0,tier:0,badge:''};
+  if(t<=10)return{mult:2,levy:0,tier:1,badge:'×2'};
+  if(t<=14)return{mult:4,levy:0,tier:2,badge:'×4'};
+  if(t<=18)return{mult:8,levy:0,tier:3,badge:'×8'};
+  if(t<=20)return{mult:8,levy:6,tier:4,badge:'×8+6'};
+  return{mult:8,levy:10,tier:5,badge:'×8+10'};
+}
 function stageOf(round,stages){
   const list=stages||DEFAULT_STAGES();
   const rom=['I','II','III'];
@@ -2546,14 +2636,67 @@ function finishFold(w){
 }
 function settle(winner,mode,rows,step,second){
   clearSettle();
-  const pot=G.pot,red=reducedMotion();
-  G.players.forEach(p=>{if(p.out)return;p.delta=(p===winner?pot:0)-p.paid-p.bet;if(p===winner)p.chips+=pot;p.ready=!p.human;});
-  G.phase='result';G.result={mode,winner,pot,rows,step,second};
+  const basePot=G.pot,red=reducedMotion();
+  const bonus=(mode==='show'&&winner.ev)?handBonus(winner.ev.type):{mult:1,levy:0,tier:0,badge:''};
+  const wBet=winner.bet;
+  let mainPot=0;
+  const rem={};
+  G.players.forEach(p=>{
+    if(p.out)return;
+    p.extraPaid=0;p.refund=0;p.sideWin=0;
+    if(p.folded){
+      mainPot+=p.paid+(p.prepCost||0)+p.bet;
+    }else{
+      mainPot+=p.paid+(p.prepCost||0)+Math.min(p.bet,wBet);
+      rem[p.id]=Math.max(0,p.bet-wBet);
+    }
+  });
+  const sidePlayers=rows.filter(p=>!p.folded&&p!==winner);
+  for(const r of sidePlayers){
+    const capR=rem[r.id]||0;
+    if(capR<=0)continue;
+    let got=0,others=0;
+    for(const q of G.players){
+      if(q.out||q.folded||(rem[q.id]||0)<=0)continue;
+      const take=Math.min(rem[q.id],capR);
+      rem[q.id]-=take;got+=take;
+      if(q!==r&&take>0)others+=take;
+    }
+    if(others===0)r.refund+=got;
+    else r.sideWin+=got;
+  }
+  winner.chips+=mainPot;
+  G.players.forEach(p=>{
+    if(p.out)return;
+    p.chips+=p.sideWin+p.refund;
+  });
+  let multPot=0;
+  if(mode==='show'&&(bonus.mult>1||bonus.levy>0)){
+    for(const q of sidePlayers){
+      const matchedBase=q.paid+Math.min(q.bet,wBet);
+      const needExtra=matchedBase*(bonus.mult-1)+bonus.levy;
+      const actualExtra=Math.min(q.chips,needExtra);
+      q.chips-=actualExtra;q.extraPaid=actualExtra;winner.chips+=actualExtra;multPot+=actualExtra;
+    }
+  }
+  const pot=basePot+multPot;
+  G.pot=pot;
+  G.players.forEach(p=>{
+    if(p.out)return;
+    p.delta=p.chips-p.start;
+    p.ready=!p.human;
+  });
+  if(G.stats){
+    if(winner===me())G.stats.wins++;
+    G.stats.maxPot=Math.max(G.stats.maxPot,mainPot+multPot);
+    if(me().ev)G.stats.bestType=Math.max(G.stats.bestType,me().ev.type);
+  }
+  G.phase='result';G.result={mode,winner,pot,basePot,multPot,bonus,rows,step,second};
   UI.resultAnim=!red;UI.sel.clear();UI.confirmFold=false;
   UI.battleDone=red;
   UI.settleStage=red?5:1;UI.settleDone=red;
-  triggerShake(winner===me()?'lg':'md');
-  log('',`${winner.name==='你'?'你':winner.name} 拿走奖池 ${pot}`);
+  triggerShake(bonus.tier>=3?'xl':(winner===me()?'lg':'md'));
+  log('',`${winner.name==='你'?'你':winner.name} 拿走奖池 ${pot}`+(multPot?`（${bonus.badge}）`:''));
   render();
   if(red)coachEvent('result');
   else startBattleSequence();
@@ -2624,6 +2767,7 @@ function battleHTML(R){
         <svg class="btl-slash" viewBox="0 0 64 64"><path fill="#fff9e8" stroke="#121317" stroke-width="2.5" d="M8 54L52 6l4 10L18 58z"/><path fill="#ffd23f" d="M14 50L50 12l2 5L19 52z"/></svg>
       </div>
       <div class="btl-flash"></div>
+      ${R.bonus&&R.bonus.tier>0?`<div class="btl-mult-stamp t${R.bonus.tier}" id="btlMultStamp"><b>参战 ×${R.bonus.mult}</b>${R.bonus.levy?`<small>王权 +${R.bonus.levy}</small>`:''}</div>`:''}
       <div class="btl-ground"></div>
     </div>
   </div></div>`;
@@ -2686,10 +2830,12 @@ function startBattleSequence(){
     setTimeout(()=>{
       const el=stg();if(!el)return;
       el.classList.remove('ph-strike');el.classList.add('ph-victory');
+      const ms=document.getElementById('btlMultStamp');
+      if(ms){ms.classList.add('show');triggerShake(R.bonus&&R.bonus.tier>=3?'xl':'lg');}
     },t+680),
     setTimeout(()=>{
       UI.battleDone=true;renderOverlay();startSettleSequence();
-    },t+1420)
+    },t+(R.bonus&&R.bonus.tier>0?1760:1420))
   );
 }
 function applySettleStage(s){
@@ -2697,6 +2843,13 @@ function applySettleStage(s){
   const rp=$('#resultPanel');
   if(!rp)return;
   for(let i=2;i<=5;i++)rp.classList.toggle('s'+i,s>=i);
+  rp.classList.toggle('s3b',s>=3.5);
+  if(s===3.5&&G.result&&G.result.multPot>0){
+    const potEl=$('#resPot'),potVal=$('#resPotVal');
+    if(potVal)potVal.textContent=G.result.pot;
+    if(potEl){potEl.classList.remove('pot-surge');void potEl.offsetWidth;potEl.classList.add('pot-surge');}
+    triggerShake(G.result.bonus&&G.result.bonus.tier>=3?'lg':'md');
+  }
   if(s>=5){
     const sh=$('#skipHint');if(sh)sh.style.display='none';
   }
@@ -2755,10 +2908,14 @@ function animateSettleNumbers(){
 function startSettleSequence(){
   clearSettle();
   const R=G.result;if(!R)return;
-  const t2=220,t3=500,t4=780,t5=1280;
+  const hasMult=R.multPot>0;
+  const t2=220,t3=500,t3b=760,t4=hasMult?1120:780,t5=hasMult?1620:1280;
   UI.settleTimers.push(
     setTimeout(()=>applySettleStage(2),t2),
-    setTimeout(()=>applySettleStage(3),t3),
+    setTimeout(()=>applySettleStage(3),t3)
+  );
+  if(hasMult)UI.settleTimers.push(setTimeout(()=>applySettleStage(3.5),t3b));
+  UI.settleTimers.push(
     setTimeout(()=>{applySettleStage(4);launchFlyChips();animateSettleNumbers();},t4),
     setTimeout(()=>{applySettleStage(5);UI.settleDone=true;coachEvent('result');requestAnimationFrame(positionCoach);},t5)
   );
@@ -2969,7 +3126,8 @@ function renderCenter(){
   if(!activeEv){
     handBox=`<div class="cm-blue empty">未出牌</div><div class="cm-red"><span>杂牌</span><b>0</b></div>`;
   }else{
-    handBox=`<div class="cm-blue ${isPv?'pv':''}">${avHTML(activeEv.type,'sm')}<div class="cm-meta"><div class="cm-name">${tName(activeEv.type)}</div>${glyphHTML(activeEv.type,activeEv.junk)}</div></div>
+    const b=handBonus(activeEv.type);
+    handBox=`<div class="cm-blue ${isPv?'pv':''}">${avHTML(activeEv.type,'sm')}<div class="cm-meta"><div class="cm-name">${tName(activeEv.type)}${b.badge?`<span class="bonus-mini t${b.tier}">${b.badge}</span>`:''}</div>${glyphHTML(activeEv.type,activeEv.junk)}</div></div>
       <div class="cm-red ${activeEv.junk===0?'clean':''}"><span>杂牌</span><b>${activeEv.junk}</b></div>`;
   }
   const turnTxt=G.phase==='bet'
@@ -3012,8 +3170,9 @@ function renderMe(){
   const pv=pl.sel.length?best(p.field.concat(pl.sel.map(id=>p.hand.find(c=>c.id===id)))):null;
   let evalHTML='';
   if(ev||pv){
-    evalHTML=ev?`<span class="eval-av-chip">${avHTML(ev.type,'sm')}<span>${tName(ev.type)}</span>${glyphHTML(ev.type,ev.junk)}</span>`:'';
-    if(pv&&(!ev||pv.type!==ev.type||pv.junk!==ev.junk||pv.top!==ev.top))evalHTML+=`<span class="arrow">${ev?'→':'›'}</span><span class="eval-av-chip pv">${avHTML(pv.type,'sm')}<span>${tName(pv.type)}</span>${glyphHTML(pv.type,pv.junk)}</span>`;
+    const eb=ev?handBonus(ev.type):null,pb=pv?handBonus(pv.type):null;
+    evalHTML=ev?`<span class="eval-av-chip">${avHTML(ev.type,'sm')}<span>${tName(ev.type)}</span>${eb.badge?`<span class="bonus-mini t${eb.tier}">${eb.badge}</span>`:''}${glyphHTML(ev.type,ev.junk)}</span>`:'';
+    if(pv&&(!ev||pv.type!==ev.type||pv.junk!==ev.junk||pv.top!==ev.top))evalHTML+=`<span class="arrow">${ev?'→':'›'}</span><span class="eval-av-chip pv">${avHTML(pv.type,'sm')}<span>${tName(pv.type)}</span>${pb.badge?`<span class="bonus-mini t${pb.tier}">${pb.badge}</span>`:''}${glyphHTML(pv.type,pv.junk)}</span>`;
   }
   const fieldCards=p.field.map((c,i)=>cardHTML(c,{cls:UI.fresh.has(c.id)?'enter':'',attrs:`style="--i:${i}"`})).join('');
   const ghosts=pl.sel.map(id=>{const c=p.hand.find(x=>x.id===id);return`<div class="ghost">${rl(c.r)}${SUITS[c.s].g}</div>`;}).join('');
@@ -3116,7 +3275,7 @@ function renderOverlay(){
   const R=G.result,p0=me(),w=R.winner,youWin=w===p0;
   if(!UI.battleDone){ov.innerHTML=battleHTML(R);return;}
   const anim=UI.resultAnim,showNums=UI.settleStage>=4;
-  const stCls=[2,3,4,5].filter(n=>n<=UI.settleStage).map(n=>'s'+n).join(' ');
+  const stCls=[2,3,3.5,4,5].filter(n=>n<=UI.settleStage).map(n=>n===3.5?'s3b':'s'+n).join(' ');
   let judge='';
   if(R.mode==='show'){
     const a=R.winner.ev,b=R.second.ev,s=R.step;
@@ -3144,19 +3303,22 @@ function renderOverlay(){
     }else cards=`<span class="note">${fold?'已弃牌':''}</span>`;
     const hand=R.mode==='show'&&!fold?`${avHTML(p.ev.type,'md')}<div class="rhand-meta"><b>${tName(p.ev.type)}</b>${glyphHTML(p.ev.type,p.ev.junk)}</div>`:'<b style="color:var(--muted)">—</b>';
     const d=showNums?p.delta:0,curChips=showNums?p.chips:p.start;
+    const extraTxt=p.extraPaid>0?`<span class="extra-tag">翻倍 −${p.extraPaid}</span>`:(p.refund>0?`<span class="extra-tag ok">退回 +${p.refund}</span>`:(p.sideWin>0?`<span class="extra-tag ok">边池 +${p.sideWin}</span>`:''));
     return`<div class="row ${isW?'win':''} ${fold?'fold':''}">
       <div class="who">${avatar(p)}<span>${p.name}</span>${isW?'<span class="tag">胜</span>':fold?'<span class="tag g">弃</span>':''}${p.chips<=0?'<span class="tag r">出局</span>':''}</div>
       <div class="rcards">${cards}</div><div class="rhand">${hand}</div>
-      <div class="rchips"><span class="delta ${d>=0?'pos':'neg'}" id="rdelta-${p.id}">${d>=0?'+':'−'}${Math.abs(d)}</span><small id="rchips-${p.id}">${p.start} → ${curChips}</small></div></div>`;
+      <div class="rchips"><span class="delta ${d>=0?'pos':'neg'}" id="rdelta-${p.id}">${d>=0?'+':'−'}${Math.abs(d)}</span><small id="rchips-${p.id}">${p.start} → ${curChips}</small>${extraTxt}</div></div>`;
   }).join('');
-  const inv=p0.paid+p0.bet,nd=showNums?p0.delta:0,nc=showNums?p0.chips:p0.start;
-  const net=`<span>投入 <b>${inv}</b></span><span>净变化 <b id="netDelta" class="${nd>=0?'pos':'neg'}">${nd>=0?'+':'−'}${Math.abs(nd)}</b></span><span>剩余 <b id="netChips">${nc}</b></span>`;
+  const inv=p0.paid+(p0.prepCost||0)+p0.bet,nd=showNums?p0.delta:0,nc=showNums?p0.chips:p0.start;
+  const net=`<span>投入 <b>${inv}</b></span>${p0.extraPaid?`<span>翻倍 <b class="neg">−${p0.extraPaid}</b></span>`:''}${p0.refund?`<span>退回 <b class="pos">+${p0.refund}</b></span>`:''}<span>净变化 <b id="netDelta" class="${nd>=0?'pos':'neg'}">${nd>=0?'+':'−'}${Math.abs(nd)}</b></span><span>剩余 <b id="netChips">${nc}</b></span>`;
   const readys=G.players.filter(p=>!p.out).map(p=>`<span class="${p.ready?'ok':''}">${p.ready?'✓':'○'} ${p.name}</span>`).join('');
   const lastLabel=p0.chips<=0?'查看结局':(alive().filter(p=>p.chips>0).length===1?'查看结局':'准备下一回合');
+  const shownPot=(R.multPot>0&&UI.settleStage<3.5)?R.basePot:R.pot;
+  const multBadge=R.multPot>0?`<span class="res-mult-stamp" id="resMultStamp">参战 ×${R.bonus.mult}${R.bonus.levy?` · 王权 +${R.bonus.levy}`:''}</span>`:'';
   ov.innerHTML=`<div class="veil"><div class="result ${stCls}" id="resultPanel">
     <div class="reshead"><div><small>第 ${G.round} 回合</small><h2>${youWin?'你赢了':'胜者：'+w.name}</h2></div>
       ${UI.settleDone?'':'<span class="skip-hint" id="skipHint">点击跳过</span>'}
-      <div class="respot" id="resPot">奖池<b>${R.pot}</b></div></div>
+      <div class="respot" id="resPot">${multBadge}<div>奖池<b id="resPotVal">${shownPot}</b></div></div></div>
     ${topBlock}<div class="rows">${rows}</div><div class="net">${net}</div>
     <div class="resfoot"><div class="readys">${readys}</div><button class="btn agree" id="readyBtn" data-act="ready">${lastLabel}</button></div></div></div>`;
 }
@@ -3165,7 +3327,10 @@ function renderDrawer(){
   $('#drawer').className='drawer'+(UI.drawer?' open':'');
   $('#drawer').innerHTML=`<h3>牌型表<button class="x" data-act="types">×</button></h3>
   <div class="sub">弱 → 强</div>
-  <div class="tgrid">${TYPES.slice(1).map((t,i)=>`<div class="ttile ${cur===i+1?'cur':''}"><span class="tn">${i+1}</span>${avHTML(i+1,'lg')}<b>${t[1]}</b>${glyphHTML(i+1)}</div>`).join('')}</div>
+  <div class="tgrid">${TYPES.slice(1).map((t,i)=>{
+    const idx=i+1,b=handBonus(idx);
+    return`<div class="ttile tc-${b.tier} ${cur===idx?'cur':''}"><span class="tn">${idx}</span>${b.badge?`<span class="tbadge">${b.badge}</span>`:''}${avHTML(idx,'lg')}<b>${t[1]}</b>${glyphHTML(idx)}</div>`;
+  }).join('')}</div>
   <div class="note2">A23 ✓ · QKA ✓ · KA2 ✕</div>`;
 }
 const LEARN=[
