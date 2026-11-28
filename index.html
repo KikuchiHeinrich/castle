@@ -115,8 +115,35 @@ b{font-weight:800}
   background:repeating-linear-gradient(90deg,var(--gold) 0 10px,#8a5a05 10px 14px);
 }
 .pot-head{
-  display:flex;align-items:center;justify-content:space-between;
-  font-size:11.5px;font-weight:800;color:var(--gold2);letter-spacing:.08em;margin-bottom:6px;margin-top:2px;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font-size:11.5px;font-weight:800;color:var(--gold2);letter-spacing:.06em;margin-bottom:6px;margin-top:2px;
+}
+.stage-badge{
+  display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;
+  border:2px solid var(--border);font-family:var(--mono);font-size:11px;font-weight:900;color:#fff;
+  box-shadow:1px 1px 0 var(--border);white-space:nowrap;
+}
+.stage-badge.s1{background:var(--blue)}
+.stage-badge.s2{background:var(--orange)}
+.stage-badge.s3{background:var(--red);color:#fff4cc}
+#stageFx{
+  position:fixed;inset:0;z-index:46;display:grid;place-items:center;
+  background:rgba(8,10,14,.42);cursor:pointer;animation:fade .15s;
+}
+.sfx-banner{
+  padding:14px 28px;border:4px solid var(--border);border-radius:10px;text-align:center;
+  background:linear-gradient(135deg,#2a1912 0%,#4b2217 50%,#2a1912 100%);
+  box-shadow:8px 8px 0 var(--border),0 0 28px rgba(242,116,31,.45);
+  animation:bannerSlide .36s cubic-bezier(.2,.95,.3,1) both;
+}
+.sfx-banner b{
+  display:block;font-family:var(--disp);font-size:26px;font-weight:900;
+  color:var(--gold2);letter-spacing:.14em;text-shadow:3px 3px 0 var(--border);
+}
+.sfx-banner span{
+  display:inline-block;margin-top:4px;font-family:var(--mono);font-size:13.5px;
+  font-weight:900;color:#fff;padding:2px 10px;border-radius:4px;
+  background:rgba(0,0,0,.38);border:2px solid var(--border);
 }
 .pot-main{
   display:flex;align-items:center;gap:10px;
@@ -985,14 +1012,21 @@ b{font-weight:800}
 .dsub{color:var(--gold2);margin-left:auto}
 .track{
   display:flex;gap:3px;padding:4px;background:#121419;
-  border:3px solid var(--border);border-radius:7px;
+  border:3px solid var(--border);border-radius:7px;user-select:none;
 }
+.decision.mine .track{touch-action:none;cursor:ew-resize}
+.track.dragging{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(255,224,102,.35)}
+.track.seg-12{gap:2px}
+.track.seg-12 .seg{font-size:9.5px}
+.track.seg-18{gap:1.5px;padding:3px}
+.track.seg-18.has-tick{padding-bottom:18px}
+.track.seg-18 .seg{font-size:8.5px;border-width:1.5px}
 .track.has-tick{padding-bottom:20px}
 .seg{
   flex:1;min-width:0;height:24px;border-radius:3px;position:relative;
   background:#282d38;border:2px solid var(--border);
   font-family:var(--mono);font-size:11px;font-weight:900;color:var(--muted);
-  display:grid;place-items:center;
+  display:grid;place-items:center;pointer-events:none;
 }
 .seg.fill{background:var(--gold);color:var(--border)}
 .seg.pend{
@@ -1029,6 +1063,12 @@ b{font-weight:800}
   min-width:34px;text-align:center;font-family:var(--mono);font-size:24px;font-weight:900;
   color:var(--gold2);font-variant-numeric:tabular-nums;
 }
+.sbtn.max-btn{
+  width:auto;padding:0 9px;font-family:var(--sans);font-size:12px;letter-spacing:.04em;
+  background:var(--orange);box-shadow:0 3px 0 var(--orangeD);
+}
+.sbtn.max-btn:hover:not(:disabled){background:#ff8533}
+.sbtn.max-btn:active:not(:disabled){box-shadow:0 1px 0 var(--orangeD)}
 
 .btns{display:grid;grid-template-columns:2fr 1.25fr 1fr;gap:8px}
 .btn{
@@ -1257,10 +1297,32 @@ b{font-weight:800}
 .opt label{display:block;font-size:11.5px;font-weight:900;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
 .seg2{
   display:inline-flex;gap:4px;padding:4px;border-radius:7px;
-  background:#14171d;border:3px solid var(--border);
+  background:#14171d;border:3px solid var(--border);align-items:center;
 }
 .seg2 button{padding:7px 14px;border-radius:4px;font-size:13.5px;font-weight:800;color:var(--ink2)}
 .seg2 button.on{background:var(--gold2);color:var(--border);border:2px solid var(--border)}
+.stage-pill-info{padding:6px 10px;font-size:13px;font-weight:900;color:var(--gold2);font-family:var(--mono)}
+.custom-room{
+  margin:-8px auto 18px;padding:10px 12px;border-radius:8px;background:var(--panel);
+  border:3px solid var(--border);box-shadow:4px 4px 0 #0c0d10;text-align:left;
+  display:flex;flex-direction:column;gap:7px;max-width:620px;
+}
+.cr-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:5px 8px;border-radius:6px;background:#14171d;border:2px solid var(--border);
+  font-size:12px;font-weight:800;color:var(--ink2);
+}
+.cr-row b.cr-ttl{color:var(--gold2);min-width:64px}
+.cr-ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cr-grp{display:inline-flex;align-items:center;gap:4px}
+.cr-grp span{font-size:11px;color:var(--muted)}
+.cr-grp strong{min-width:22px;text-align:center;font-family:var(--mono);color:#fff;font-size:13px}
+.cr-btn{
+  width:24px;height:24px;border-radius:4px;border:2px solid var(--border);
+  background:var(--panel3);color:#fff;font-family:var(--mono);font-size:14px;font-weight:900;line-height:1;
+}
+.cr-btn:hover:not(:disabled){background:var(--blue)}
+.cr-btn:disabled{opacity:.3;cursor:not-allowed}
 .land .go{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .land .btn{white-space:nowrap;flex:none;min-width:116px}
 .land .btn.primary{padding:13px 38px;font-size:17px;letter-spacing:.15em}
@@ -1374,9 +1436,10 @@ b{font-weight:800}
   .tbtn{font-size:11px;padding:0 6px;min-height:36px;display:grid;place-items:center;border-width:2px;box-shadow:0 2px 0 #0e0f13;white-space:nowrap}
   .center{display:grid;grid-template-columns:1.1fr 1fr;gap:5px}
   .sidebar .hand-box{display:none}
-  .pot-box{padding:5px 6px;border-width:2.5px;box-shadow:0 2px 0 #0c0d10;display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+  .pot-box{padding:5px 6px;border-width:2.5px;box-shadow:0 2px 0 #0c0d10;display:flex;align-items:center;gap:4px 5px;flex-wrap:wrap}
   .pot-box::before{height:3px}
-  .pot-head{display:none}
+  .pot-head{display:flex;width:100%;margin:0;font-size:10px;gap:4px}
+  .stage-badge{font-size:9.5px;padding:1px 5px}
   .pot-main{padding:3px 6px;gap:5px;border-width:2px;flex:1;min-width:0}
   .war-chest{width:24px;height:22px}
   .pot-val{font-size:21px}
@@ -1438,12 +1501,15 @@ b{font-weight:800}
 
   .decision{padding-top:6px;gap:6px;border-top-width:2.5px}
   .meter-row{grid-template-columns:1fr auto;gap:6px;align-items:end}
+  .meter-row.wide{grid-template-columns:1fr;gap:5px}
+  .meter-row.wide .stepper{justify-content:center}
   .track-meta{font-size:11px;gap:6px}
   .seg{height:28px;font-size:10.5px}
   .stepper{padding:3px 5px;gap:4px;border-width:2.5px}
   .stepper .lbl{font-size:11px}
-  .sbtn{width:40px;height:40px;font-size:19px}
-  .sval{min-width:26px;font-size:20px}
+  .sbtn{width:38px;height:38px;font-size:18px}
+  .sbtn.max-btn{padding:0 7px;font-size:11px}
+  .sval{min-width:24px;font-size:19px}
   .btns{grid-template-columns:1.55fr 1fr .85fr;gap:6px}
   .btn{min-height:46px;padding:5px 4px;border-width:2.5px;box-shadow:0 4px 0 var(--border)}
   .btn .b-main{font-size:14px;letter-spacing:.04em}
@@ -2271,8 +2337,10 @@ function best(cards){
 const byRank=(a,b)=>b.r-a.r||SUITS[b.s].w-SUITS[a.s].w;
 
 // ============================== STATE ==============================
+const DEFAULT_STAGES=()=>[{from:1,ante:1,mult:1},{from:7,ante:2,mult:2},{from:13,ante:3,mult:3}];
 let G=null;
-const UI={cfg:{opp:1,mult:1,chips:100},sel:new Set(),extra:null,sort:'rank',confirmFold:false,coachOn:true,coachStep:0,coachDone:false,
+const UI={cfg:{opp:1,chips:30,stages:DEFAULT_STAGES()},customOpen:false,stageBanner:null,draggingTrack:false,dragRect:null,
+  sel:new Set(),extra:null,sort:'rank',confirmFold:false,coachOn:true,coachStep:0,coachDone:false,
   learnTab:0,drawer:false,learn:false,fresh:new Set(),dealAll:false,lastPot:0,resultAnim:false,timer:null,landing:true,end:null,
   prevState:{},prevBet:{},justRaisedId:null,lastPrimaryMode:null,lastPrimaryBg:null,lastPreviewType:null,
   deploy:null,deployHoldMs:0,deployTimers:[],battleDone:false,settleStage:0,settleDone:false,settleTimers:[],settleRaf:null};
@@ -2285,10 +2353,30 @@ const maxBet=()=>Math.max(0,...live().map(p=>p.bet));
 const later=(fn,ms)=>{clearTimeout(UI.timer);UI.timer=setTimeout(fn,ms);};
 const reducedMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function unitTier(t){return t<=4?1:t<=9?2:t<=14?3:t<=18?4:5;}
+function stageOf(round,stages){
+  const list=stages||DEFAULT_STAGES();
+  const rom=['I','II','III'];
+  let idx=0;
+  for(let i=list.length-1;i>=0;i--)if(round>=list[i].from){idx=i;break;}
+  const s=list[idx];
+  return{idx:idx+1,roman:rom[idx]||'I',ante:s.ante,mult:s.mult};
+}
 function clearDeploy(){
   UI.deployTimers.forEach(id=>clearTimeout(id));
   UI.deployTimers=[];
   const fx=$('#deployFx');if(fx)fx.remove();
+  const sf=$('#stageFx');if(sf)sf.remove();
+}
+function launchStageFx(st){
+  if(!st||reducedMotion()||!document.body||!document.body.appendChild)return;
+  const old=$('#stageFx');if(old)old.remove();
+  const el=document.createElement('div');
+  el.id='stageFx';
+  el.innerHTML=`<div class="sfx-banner"><b>战火升级 · 阶段 ${st.roman}</b><span>底注 ${st.ante} · 上限 ×${st.mult}</span></div>`;
+  el.addEventListener('click',()=>el.remove());
+  document.body.appendChild(el);
+  triggerShake('sm');
+  UI.deployTimers.push(setTimeout(()=>el.remove(),1150));
 }
 function skipDeploy(){
   const fx=$('#deployFx');if(!fx)return;
@@ -2338,27 +2426,34 @@ function newGame(){
   clearTimeout(UI.timer);clearSettle();clearDeploy();
   const players=[{id:0,name:'你',ch:'你',h:42,human:true}];
   for(let i=0;i<UI.cfg.opp;i++)players.push({id:i+1,...AIS[i],human:false});
-  players.forEach(p=>{Object.assign(p,{chips:UI.cfg.chips,hand:[],field:[],batches:[],bet:0,paid:0,folded:false,agreed:false,ready:false,out:false,raises:0,aggr:.5+Math.random()*.4,delta:0,start:UI.cfg.chips});});
-  G={players,mult:UI.cfg.mult,ante:1,round:0,pot:0,turn:0,phase:'bet',log:[],result:null};
-  UI.end=null;UI.landing=false;UI.lastPot=0;UI.prevState={};UI.prevBet={};UI.justRaisedId=null;UI.lastPrimaryMode=null;UI.lastPreviewType=null;UI.deploy=null;UI.deployHoldMs=0;
+  players.forEach(p=>{Object.assign(p,{chips:UI.cfg.chips,hand:[],field:[],batches:[],bet:0,paid:0,prepCost:0,prepped:false,extraPaid:0,allIn:false,refund:0,sideWin:0,folded:false,agreed:false,ready:false,out:false,raises:0,aggr:.5+Math.random()*.4,delta:0,start:UI.cfg.chips});});
+  const stages=(UI.cfg.stages||DEFAULT_STAGES()).map(s=>({...s}));
+  G={players,stages,stage:0,stageRoman:'I',mult:stages[0].mult,ante:stages[0].ante,round:0,pot:0,turn:0,phase:'bet',deck:[],log:[],result:null,stats:{wins:0,bestType:0,maxPot:0,knockouts:0}};
+  UI.end=null;UI.landing=false;UI.lastPot=0;UI.prevState={};UI.prevBet={};UI.justRaisedId=null;UI.lastPrimaryMode=null;UI.lastPreviewType=null;UI.deploy=null;UI.deployHoldMs=0;UI.stageBanner=null;
   startRound();
 }
 function log(who,text){G.log.unshift({who,text});if(G.log.length>30)G.log.pop();}
 function startRound(){
   clearSettle();clearDeploy();
   G.round++;G.pot=0;G.result=null;G.phase='bet';
+  const prevStage=G.stage||1;
+  const st=stageOf(G.round,G.stages);
+  G.stage=st.idx;G.stageRoman=st.roman;G.ante=st.ante;G.mult=st.mult;
+  if(G.round>1&&st.idx>prevStage)UI.stageBanner={roman:st.roman,ante:st.ante,mult:st.mult};
   const al=alive();
   const used=new Set(al.flatMap(p=>p.hand.map(c=>c.id)));
   const deck=shuffle(ALL.filter(c=>!used.has(c.id)));
+  G.deck=deck;
   al.forEach(p=>{
     while(p.hand.length<6)p.hand.push(deck.pop());
-    p.field=[];p.batches=[];p.bet=0;p.folded=false;p.agreed=false;p.ready=false;p.raises=0;p.start=p.chips;
+    p.field=[];p.batches=[];p.bet=0;p.prepCost=0;p.prepped=false;p.extraPaid=0;p.allIn=false;p.refund=0;p.sideWin=0;
+    p.folded=false;p.agreed=false;p.ready=false;p.raises=0;p.start=p.chips;
     const a=Math.min(G.ante,p.chips);p.chips-=a;p.paid=a;G.pot+=a;
   });
   UI.sel.clear();UI.extra=null;UI.confirmFold=false;UI.dealAll=true;
   UI.prevState={};UI.prevBet={};UI.justRaisedId=null;UI.lastPrimaryMode=null;UI.lastPrimaryBg=null;UI.lastPreviewType=null;UI.deploy=null;UI.deployHoldMs=0;
   G.turn=G.players.indexOf(al[(G.round-1)%al.length]);
-  log('',`第 ${G.round} 回合开始，每人交 ${G.ante} 底注`);
+  log('',`第 ${G.round} 回合（阶段 ${G.stageRoman}），底注 ${G.ante}`);
   scheduleTurn();
   coachEvent('round');
 }
@@ -2777,6 +2872,7 @@ function render(){
   renderLanding();
   if(!G){return;}
   renderTop();renderOpps();renderCenter();renderMe();renderOverlay();renderDrawer();renderLearn();
+  if(UI.stageBanner){launchStageFx(UI.stageBanner);UI.stageBanner=null;}
   const d=UI.deploy;
   if(d&&d.kind==='tier'&&d.tier>=4&&!reducedMotion()){
     UI.deployHoldMs=d.tier>=5?2050:1550;
@@ -2885,7 +2981,7 @@ function renderCenter(){
   const tokCls=gap>0?'behind':(liveMe&&p.bet>0&&p.bet===mb?'ok':'');
   $('#center').innerHTML=`
   <div class="pot-box" id="pot">
-    <div class="pot-head"><span>战利宝箱 · 奖池</span><span>×${G.mult} 倍</span></div>
+    <div class="pot-head"><span class="stage-badge s${G.stage}">阶段 ${G.stageRoman} · ×${G.mult}</span><span>底注 <b>${G.ante}</b></span></div>
     <div class="pot-main">
       ${warChestSVG()}
       <strong class="pot-val ${potChanged?'bump':''}">${G.pot}</strong>
@@ -2978,14 +3074,15 @@ function decisionHTML(p,pl,modeChanged=false){
     if(i<=p.bet)c+=' fill';else if(i<=p.bet+pl.extra&&pl.feas&&pl.turn)c+=' pend';
     if(i>pl.cap)c+=' lock';
     if(i===mb&&mb>0)c+=' tick';
-    segs+=`<div class="${c}">${i}</div>`;
+    segs+=`<div class="${c}" data-seg="${i}">${i}</div>`;
   }
+  const trkCls=`track ${T>12?'seg-18':T>6?'seg-12':''} ${mb>0?'has-tick':''} ${UI.draggingTrack?'dragging':''}`;
   const primary=`<button class="btn primary ${pl.mode} ${modeChanged?'mode-pop':''}" data-act="primary" id="primaryBtn" ${pl.canPrimary?'':'disabled'}>${pl.label}</button>`;
   return`<div class="decision ${pl.turn?'mine':''}" id="decision">
-    <div class="meter-row">
+    <div class="meter-row ${T>6?'wide':''}">
       <div class="track-wrap">
         <div class="track-meta"><span>已押 <b>${p.bet}</b></span><span>上限 <b>${pl.cap}</b></span><span class="dsub">${pl.hint}</span></div>
-        <div class="track ${mb>0?'has-tick':''}">${segs}</div>
+        <div class="${trkCls}" data-track="1">${segs}</div>
       </div>
       <div class="ctl">
         <div class="stepper">
@@ -2993,6 +3090,7 @@ function decisionHTML(p,pl,modeChanged=false){
           <button class="sbtn" data-act="step" data-d="-1" ${pl.feas&&pl.extra>pl.minE?'':'disabled'}>−</button>
           <div class="sval">${pl.feas?pl.extra:'–'}</div>
           <button class="sbtn" data-act="step" data-d="1" ${pl.feas&&pl.extra<pl.maxE?'':'disabled'}>+</button>
+          <button class="sbtn max-btn" data-act="maxBet" ${pl.feas&&pl.extra<pl.maxE?'':'disabled'}>压满</button>
         </div>
       </div>
     </div>
@@ -3104,7 +3202,20 @@ function renderLearn(){
 function renderLanding(){
   const el=$('#landing');
   if(!UI.landing){el.innerHTML='';return;}
-  const c=UI.cfg;
+  const c=UI.cfg,st=c.stages||DEFAULT_STAGES();
+  const rom=['I','II','III'];
+  const customHTML=UI.customOpen?`<div class="custom-room">
+    <div class="cr-row"><b class="cr-ttl">起始金库</b><div class="cr-ctrls"><div class="cr-grp">
+      <button class="cr-btn" data-act="cfgCustomChips" data-d="-2" ${c.chips<=8?'disabled':''}>−</button>
+      <strong>${c.chips}</strong>
+      <button class="cr-btn" data-act="cfgCustomChips" data-d="2" ${c.chips>=200?'disabled':''}>+</button>
+    </div></div></div>
+    ${st.map((s,i)=>`<div class="cr-row"><b class="cr-ttl">阶段 ${rom[i]}</b><div class="cr-ctrls">
+      ${i>0?`<div class="cr-grp"><span>起始回合</span><button class="cr-btn" data-act="cfgStage" data-idx="${i}" data-k="from" data-d="-1">−</button><strong>${s.from}</strong><button class="cr-btn" data-act="cfgStage" data-idx="${i}" data-k="from" data-d="1">+</button></div>`:`<div class="cr-grp"><span>起始回合</span><strong>1</strong></div>`}
+      <div class="cr-grp"><span>底注</span><button class="cr-btn" data-act="cfgStage" data-idx="${i}" data-k="ante" data-d="-1">−</button><strong>${s.ante}</strong><button class="cr-btn" data-act="cfgStage" data-idx="${i}" data-k="ante" data-d="1">+</button></div>
+      <div class="cr-grp"><span>倍数</span><button class="cr-btn" data-act="cfgStage" data-idx="${i}" data-k="mult" data-d="-1">−</button><strong>×${s.mult}</strong><button class="cr-btn" data-act="cfgStage" data-idx="${i}" data-k="mult" data-d="1">+</button></div>
+    </div></div>`).join('')}
+  </div>`:'';
   el.innerHTML=`<div class="landing"><div class="land">
     <svg class="crest" viewBox="0 0 24 24"><path fill="currentColor" d="M2 21V7h3.2v2.6h2V7h3.2v2.6h1.2V7h3.2v2.6h2V7H22v14h-7v-5.4a3 3 0 0 0-6 0V21z"/></svg>
     <h1>城堡</h1>
@@ -3117,9 +3228,10 @@ function renderLanding(){
     </div>
     <div class="setup">
       <div class="opt"><label>对手</label><div class="seg2">${[1,2,3].map(n=>`<button class="${c.opp===n?'on':''}" data-act="cfgOpp" data-v="${n}">${n} 位</button>`).join('')}</div></div>
-      <div class="opt"><label>起始筹码</label><div class="seg2">${[[100,'100'],[30,'30'],[12,'12']].map(([n,l])=>`<button class="${c.chips===n?'on':''}" data-act="cfgChips" data-v="${n}">${l}</button>`).join('')}</div></div>
-      <div class="opt"><label>倍数</label><div class="seg2">${[1,2].map(n=>`<button class="${c.mult===n?'on':''}" data-act="cfgMult" data-v="${n}">×${n}</button>`).join('')}</div></div>
+      <div class="opt"><label>起始筹码</label><div class="seg2">${[[30,'标准 30'],[18,'速决 18'],[50,'耐久 50']].map(([n,l])=>`<button class="${c.chips===n?'on':''}" data-act="cfgChips" data-v="${n}">${l}</button>`).join('')}</div></div>
+      <div class="opt"><label>战火升级</label><div class="seg2"><span class="stage-pill-info">随回合升级</span><button class="${UI.customOpen?'on':''}" data-act="toggleCustom">自定义</button></div></div>
     </div>
+    ${customHTML}
     <div class="go"><button class="btn primary" data-act="start">入座</button><button class="btn ghost" data-act="learnOpen">规则</button></div>
     <div class="foot"><span class="chk ${UI.coachOn?'on':''}" data-act="coachToggleLand"><i>${UI.coachOn?'✓':''}</i>引导</span></div>
   </div></div>`;
@@ -3200,7 +3312,21 @@ document.addEventListener('click',e=>{
   switch(a){
     case'cfgOpp':UI.cfg.opp=+t.dataset.v;renderLanding();break;
     case'cfgChips':UI.cfg.chips=+t.dataset.v;renderLanding();break;
-    case'cfgMult':UI.cfg.mult=+t.dataset.v;renderLanding();break;
+    case'toggleCustom':UI.customOpen=!UI.customOpen;renderLanding();break;
+    case'cfgCustomChips':UI.cfg.chips=Math.max(8,Math.min(200,UI.cfg.chips+(+t.dataset.d)));renderLanding();break;
+    case'cfgStage':{
+      const idx=+t.dataset.idx,k=t.dataset.k,d=+t.dataset.d,st=UI.cfg.stages;
+      if(k==='from'){
+        if(idx===1){st[1].from=Math.max(2,Math.min(st[2].from-1,st[1].from+d));}
+        if(idx===2){st[2].from=Math.max(st[1].from+1,Math.min(50,st[2].from+d));}
+      }else if(k==='ante'){
+        st[idx].ante=Math.max(1,Math.min(10,st[idx].ante+d));
+      }else if(k==='mult'){
+        st[idx].mult=Math.max(1,Math.min(3,st[idx].mult+d));
+      }
+      renderLanding();break;
+    }
+    case'maxBet':{const pl=myPlan();if(pl.turn&&pl.feas){UI.extra=pl.maxE;render();}break;}
     case'coachToggleLand':UI.coachOn=!UI.coachOn;if(UI.coachOn)UI.coachStep=0;renderLanding();break;
     case'start':if(UI.coachOn)UI.coachStep=0;newGame();break;
     case'home':clearTimeout(UI.timer);clearSettle();clearDeploy();G=null;UI.landing=true;UI.end=null;UI.drawer=false;UI.learn=false;
@@ -3222,6 +3348,26 @@ document.addEventListener('click',e=>{
     case'coachSkip':coachFinish();break;
   }
 });
+function applyTrackDrag(clientX){
+  if(!UI.draggingTrack||!UI.dragRect||!G||G.phase!=='bet')return;
+  const pl=myPlan();if(!pl.turn||!pl.feas)return;
+  const p=me(),T=6*G.mult,r=UI.dragRect;
+  const frac=Math.max(0,Math.min(1,(clientX-r.left)/Math.max(1,r.width)));
+  const targetTotal=Math.round(frac*T);
+  const nextExtra=Math.max(pl.minE,Math.min(pl.maxE,targetTotal-p.bet));
+  if(nextExtra!==pl.extra){UI.extra=nextExtra;render();}
+}
+document.addEventListener('pointerdown',e=>{
+  const tr=e.target.closest&&e.target.closest('[data-track]');
+  if(!tr||!G||G.phase!=='bet')return;
+  const pl=myPlan();if(!pl.turn||!pl.feas)return;
+  UI.draggingTrack=true;
+  UI.dragRect=tr.getBoundingClientRect();
+  applyTrackDrag(e.clientX);
+});
+window.addEventListener('pointermove',e=>{if(UI.draggingTrack)applyTrackDrag(e.clientX);});
+window.addEventListener('pointerup',()=>{if(UI.draggingTrack){UI.draggingTrack=false;UI.dragRect=null;render();}});
+window.addEventListener('pointercancel',()=>{if(UI.draggingTrack){UI.draggingTrack=false;UI.dragRect=null;render();}});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){UI.learn=false;UI.drawer=false;if(G){renderDrawer();}$('#learn').innerHTML='';return;}
   if(!G||G.phase!=='bet'||UI.learn)return;
