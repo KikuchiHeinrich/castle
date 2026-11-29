@@ -45,6 +45,14 @@ function localLedger(directory) {
       }
       if (operation === 'get') return record?.value ?? null;
       if (operation === 'initialize' && record) return record.value;
+      if (operation === 'merge') {
+        const current = typeof record?.value === 'string'
+          ? {nickname: record.value, avatarUrl: null}
+          : (record?.value && typeof record.value === 'object' ? record.value : {});
+        const merged = {...current, ...value};
+        await saveStored(file, {value: merged});
+        return merged;
+      }
       await saveStored(file, {value});
       return value;
     });

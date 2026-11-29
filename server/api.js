@@ -58,16 +58,16 @@ export function createApi({origins, googleClientId, secret, ledger, googleKeys, 
       }
       let result;
       if (path === '/api/auth/guest') {
-        const {nickname} = await readJson(request);
-        result = await auth.guest(nickname);
+        const {nickname, avatarId} = await readJson(request);
+        result = await auth.guest(nickname, avatarId);
       } else if (path === '/api/auth/google/challenge') {
         result = await auth.challenge(origin);
       } else if (path === '/api/auth/google') {
         result = await auth.google(await readJson(request), origin);
       } else if (path === '/api/profile') {
         const profile = await auth.authenticated(request);
-        const {nickname} = await readJson(request);
-        result = await auth.update(profile, nickname);
+        const {nickname, avatarId} = await readJson(request);
+        result = await auth.update(profile, nickname, avatarId);
       } else if (path === '/api/rooms') {
         const profile = await auth.authenticated(request);
         const {config} = await readJson(request);

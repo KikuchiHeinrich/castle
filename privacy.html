@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1916">
+<title>隐私说明 · 城堡</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1916;--felt:#1b5a42;--panel:#252932;--ink:#f7f3e8;--muted:#cfd6de;--gold:#f7b924;--line:#121317;--sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b5a42 0,#0f1916 58%);color:var(--ink);font:16px/1.75 var(--sans);min-height:100vh;padding:32px 16px}
+main{max-width:760px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{font-weight:900;letter-spacing:.12em;color:#ffe066;text-shadow:2px 2px #121317}.back{color:#ffe066;text-decoration:none;border:2px solid #121317;background:#252932;padding:7px 12px;border-radius:5px;box-shadow:2px 2px #121317}.back:hover{background:#2f3542}
+article{background:rgba(37,41,50,.97);border:3px solid var(--line);border-radius:10px;padding:clamp(22px,5vw,42px);box-shadow:0 8px 0 rgba(0,0,0,.24)}h1{margin:0 0 8px;font-size:clamp(28px,6vw,38px);line-height:1.25;color:#ffe066} .updated{color:var(--muted);font-size:14px;margin-bottom:25px}h2{font-size:20px;color:var(--gold);margin:25px 0 7px}p{margin:8px 0;color:var(--ink)}ul{padding-left:1.3em;color:var(--ink)}li{padding:3px 0}a{color:#ffe066}footer{padding:20px 2px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <nav class="top" aria-label="页面导航"><a class="brand" href="./">城堡</a><a class="back" href="./">返回游戏</a></nav>
+  <article>
+    <h1>隐私说明</h1>
+    <div class="updated">更新日期：2026 年 11 月 29 日</div>
+    <p>本说明介绍《城堡》多人联机功能如何处理信息。单机游戏无需登录。</p>
+
+    <h2>Google 登录</h2>
+    <p>你可以选择使用 Google 账号登录，也可以使用游客身份。选择 Google 登录时，浏览器会向 Google Identity Services 请求登录凭据，并将 Google 签发的 ID token 发送到《城堡》联机服务。该令牌可能包含 Google 账号标识及基本资料，例如姓名、电子邮件地址和头像地址。</p>
+    <p>服务端验证令牌签名、签发方、客户端受众、有效期和一次性登录随机值，并根据经验证的账号标识生成游戏身份。服务端只在游戏资料中保存昵称和头像地址；不会保存或使用电子邮件地址。登录会话令牌保存在你的浏览器中，有效期为 30 天。</p>
+
+    <h2>游戏中可见的信息</h2>
+    <p>房间内的其他成员可以看到你的游戏昵称和头像。浏览器会直接从 Google 图片服务加载 Google 头像；头像地址由服务端从已验证的 Google 身份资料中读取并限制为 Google 图片域名。</p>
+
+    <h2>联机服务</h2>
+    <p>联机房间状态和必要的玩家资料由 Cloudflare Workers 与 Durable Objects 处理和保存，以提供房间、重连和对局功能。服务也会使用 Cloudflare 的请求限制功能控制每个 IP 地址的请求频率。服务不会出售个人信息，也不会用于广告定向。</p>
+    <p>《城堡》不会请求 Gmail 或 Google Drive 的访问权限，也不会读取这些服务中的内容。</p>
+
+    <h2>管理账号授权与联系</h2>
+    <p>你可以在 <a href="https://myaccount.google.com/connections">Google 账号的第三方应用与服务页面</a>查看或撤销《城堡》的 Google 登录授权。撤销授权不会自动清除已保存在浏览器中的会话。</p>
+    <p>如需咨询隐私问题、申请访问或删除与你账号关联的游戏资料，请联系 <a href="mailto:kikuchiheinrich@gmail.com">kikuchiheinrich@gmail.com</a>。我们会核实请求并在适用范围内处理；资料可能因安全、服务运行或法律要求而保留。</p>
+  </article>
+  <footer>《城堡》多人联机</footer>
+</main>
+</body>
+</html>

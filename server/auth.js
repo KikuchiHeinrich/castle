@@ -6,6 +6,31 @@ const googleJwks = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2
 const issuer = 'castle-multiplayer';
 const sessionInvalid = () => new RequestError(401, 'SESSION_INVALID', '登录已失效，请重新登录');
 const googleInvalid = () => new RequestError(401, 'GOOGLE_INVALID', 'Google 登录验证失败，请重试');
+export const AVATAR_IDS = Object.freeze(['knight', 'archer', 'mage', 'healer']);
+const normalizeAvatarId = value => AVATAR_IDS.includes(value) ? value : null;
+
+// Only carry picture URLs issued by Google's identity provider. The client may
+// render this URL, so never accept one from guest input or an arbitrary host.
+function googleAvatarUrl(value) {
+  if (typeof value !== 'string' || value.length > 2048) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password
+      && (url.hostname === 'googleusercontent.com' || url.hostname.endsWith('.googleusercontent.com'))
+      ? url.href : null;
+  } catch { return null; }
+}
+
+function profileRecord(value, fallbackNickname, fallbackAvatarUrl = null) {
+  if (typeof value === 'string') return {nickname: value, avatarUrl: fallbackAvatarUrl};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return {nickname: fallbackNickname, avatarUrl: fallbackAvatarUrl};
+  }
+  return {
+    nickname: typeof value.nickname === 'string' ? value.nickname : fallbackNickname,
+    avatarUrl: googleAvatarUrl(value.avatarUrl) || fallbackAvatarUrl,
+  };
+}
 
 export function createAuth({secret, googleClientId, ledger, googleKeys = googleJwks}) {
   const key = typeof secret === 'string' && encoder.encode(secret).length >= 32 ? encoder.encode(secret) : null;
@@ -47,12 +72,18 @@ export function createAuth({secret, googleClientId, ledger, googleKeys = googleJ
       if (!profile || !/^(?:u_[a-f0-9]{32}|g_[a-f0-9]{64})$/.test(profile.id)
         || !['guest', 'google'].includes(profile.provider)) throw new Error('invalid profile');
       normalizeNickname(profile.nickname);
+      profile.avatarId = profile.provider === 'guest' ? normalizeAvatarId(profile.avatarId) || 'knight' : null;
+      profile.avatarUrl = profile.provider === 'google' ? googleAvatarUrl(profile.avatarUrl) : null;
     } catch {
       throw sessionInvalid();
     }
     if (profile.provider === 'google') {
       const current = await ledger('profile', profile.id, 'get');
-      if (current) profile.nickname = current;
+      if (current) {
+        const record = profileRecord(current, profile.nickname, profile.avatarUrl);
+        profile.nickname = record.nickname;
+        profile.avatarUrl = record.avatarUrl;
+      }
     }
     return profile;
   }
@@ -64,8 +95,11 @@ export function createAuth({secret, googleClientId, ledger, googleKeys = googleJ
 
   return {
     authenticated,
-    guest(nickname) {
-      return session({id: `u_${crypto.randomUUID().replaceAll('-', '')}`, nickname: normalizeNickname(nickname), provider: 'guest'});
+    guest(nickname, avatarId) {
+      const normalizedNickname = normalizeNickname(nickname);
+      const selectedAvatar = avatarId == null ? 'knight' : normalizeAvatarId(avatarId);
+      if (!selectedAvatar) throw new RequestError(400, 'INVALID_AVATAR', '请选择有效的像素头像');
+      return session({id: `u_${crypto.randomUUID().replaceAll('-', '')}`, nickname: normalizedNickname, provider: 'guest', avatarId: selectedAvatar, avatarUrl: null});
     },
     async challenge(origin) {
       requireGoogle();
@@ -96,13 +130,26 @@ export function createAuth({secret, googleClientId, ledger, googleKeys = googleJ
       }
       if (!await ledger('challenge', await digest(expected.nonce), 'claim', expected.exp * 1000)) throw googleInvalid();
       const id = `g_${await digest(`google:${identity.sub}`)}`;
-      const displayName = await ledger('profile', id, 'initialize', customName || `玩家-${id.slice(2, 10)}`);
-      return session({id, nickname: displayName, provider: 'google'});
+      const displayName = customName || `玩家-${id.slice(2, 10)}`;
+      const picture = googleAvatarUrl(identity.picture);
+      await ledger('profile', id, 'initialize', {nickname: displayName, avatarUrl: picture});
+      // Merge under the ledger's lock/transaction so a concurrent nickname
+      // change cannot be overwritten by a sign-in using a stale profile read.
+      const record = await ledger('profile', id, 'merge', picture ? {avatarUrl: picture} : {});
+      const saved = profileRecord(record, displayName, picture);
+      return session({id, nickname: saved.nickname, provider: 'google', avatarId: null, avatarUrl: saved.avatarUrl});
     },
-    async update(profile, nickname) {
+    async update(profile, nickname, avatarId) {
       const next = normalizeNickname(nickname);
-      if (profile.provider === 'google') await ledger('profile', profile.id, 'put', next);
-      return session({...profile, nickname: next});
+      if (profile.provider === 'google') {
+        await ledger('profile', profile.id, 'merge', {nickname: next});
+        return session({...profile, nickname: next});
+      }
+      const selectedAvatar = normalizeAvatarId(avatarId) || normalizeAvatarId(profile.avatarId) || 'knight';
+      if (avatarId != null && !normalizeAvatarId(avatarId)) {
+        throw new RequestError(400, 'INVALID_AVATAR', '请选择有效的像素头像');
+      }
+      return session({...profile, nickname: next, avatarId: selectedAvatar, avatarUrl: null});
     }
   };
 }

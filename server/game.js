@@ -78,9 +78,13 @@ export function createMatch(members, config = {}) {
       throw new GameRuleError('INVALID_MEMBERS', '玩家身份或昵称无效');
     }
     const { id, nickname: name } = member;
+    const avatarId = ['knight', 'archer', 'mage', 'healer'].includes(member.avatarId) ? member.avatarId : null;
+    const avatarUrl = typeof member.avatarUrl === 'string' && member.avatarUrl.length <= 2048
+      && /^https:\/\/(?:[a-z0-9-]+\.)*googleusercontent\.com\//i.test(member.avatarUrl) ? member.avatarUrl : null;
     ids.add(id);
     return {
-      id, name, ch: String.fromCodePoint(name.codePointAt(0)), h: SEAT_HUES[seat],
+      id, name, avatarId: avatarId || (member.provider === 'google' ? null : 'knight'), avatarUrl,
+      ch: String.fromCodePoint(name.codePointAt(0)), h: SEAT_HUES[seat],
       chips, hand: [], out: false, ev: null, delta: 0,
       stats: { wins: 0, bestType: 0, maxPot: 0, knockouts: 0 },
     };
@@ -255,7 +259,9 @@ function visiblePlayer(state, player, seat, playerId) {
   }));
   const hand = own ? player.hand : player.hand.map((_, index) => hiddenCard(state.round, seat, 'hand', index));
   return {
-    id: player.id, name: player.name, ch: player.ch, h: player.h, human: own,
+    id: player.id, name: player.name,
+    avatarId: Object.hasOwn(player, 'avatarId') ? player.avatarId : 'knight', avatarUrl: player.avatarUrl ?? null,
+    ch: player.ch, h: player.h, human: own,
     chips: player.chips, hand, field: revealField ? player.field : batches.flatMap(batch => batch.cards), batches,
     bet: player.bet, paid: player.paid, prepCost: player.prepCost, prepped: player.prepped,
     extraPaid: player.extraPaid, allIn: player.allIn, refund: player.refund, sideWin: player.sideWin,

@@ -7,7 +7,7 @@ preview_urls = false
 
 [vars]
 ALLOWED_ORIGINS = "https://kikuchiheinrich.github.io"
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "81729467986-l4ohk6r6dmghamit6uk0qk4jhns0ip1b.apps.googleusercontent.com"
 
 [[durable_objects.bindings]]
 name = "ROOMS"

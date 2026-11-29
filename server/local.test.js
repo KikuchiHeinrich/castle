@@ -16,11 +16,51 @@ async function post(server, path, body, session, requestOrigin = origin) {
   return {status: response.status, data: await response.json()};
 }
 
-async function guest(server, nickname) {
-  const result = await post(server, '/auth/guest', {nickname});
+async function guest(server, nickname, avatarId) {
+  const result = await post(server, '/auth/guest', {nickname, ...(avatarId ? {avatarId} : {})});
   assert.equal(result.status, 200);
   return result.data;
 }
+
+test('guest avatar survives profile update and is presented consistently in the room and game', async t => {
+  const dataDirectory = await mkdtemp(join(tmpdir(), 'castle-avatar-'));
+  const server = await startLocalServer({port: 0, dataDirectory});
+  t.after(async () => {
+    await server.close();
+    await rm(dataDirectory, {recursive: true, force: true});
+  });
+
+  const host = await guest(server, '头像城主', 'archer');
+  assert.equal(host.profile.avatarId, 'archer');
+  const saved = await post(server, '/profile', {nickname: '头像城主', avatarId: 'mage'}, host);
+  assert.equal(saved.status, 200);
+  assert.equal(saved.data.profile.avatarId, 'mage');
+  const restored = await post(server, '/profile', {nickname: '城主已改名'}, saved.data);
+  assert.equal(restored.status, 200);
+  assert.equal(restored.data.profile.avatarId, 'mage');
+
+  const visitor = await guest(server, '头像旅人', 'healer');
+  const created = await post(server, '/rooms', {config: {capacity: 2, chips: 18}}, restored.data);
+  assert.equal(created.status, 200);
+  const {code} = created.data;
+  const first = connect(server, code, await ticket(server, code, restored.data));
+  await roomState(first, state => state.room.members.length === 1);
+  const second = connect(server, code, await ticket(server, code, visitor));
+  const lobby = await roomState(first, state => state.room.members.length === 2);
+  assert.deepEqual(lobby.room.members.map(member => member.avatarId), ['mage', 'healer']);
+  await roomState(second, state => state.room.members.length === 2);
+
+  assert.equal((await command(first, 'avatar-host-ready', 'ready', {ready: true})).type, 'ack');
+  await roomState(second, state => state.room.members.find(member => member.id === restored.data.profile.id)?.ready);
+  assert.equal((await command(second, 'avatar-visitor-ready', 'ready', {ready: true})).type, 'ack');
+  await roomState(first, state => state.room.members.every(member => member.ready));
+  assert.equal((await command(first, 'avatar-start', 'start')).type, 'ack');
+  const game = await roomState(first, state => state.game?.phase === 'bet');
+  assert.deepEqual(game.game.players.map(player => player.avatarId), ['mage', 'healer']);
+  assert.deepEqual(game.room.members.map(member => member.avatarId), ['mage', 'healer']);
+  first.socket.close();
+  second.socket.close();
+});
 
 async function ticket(server, code, session, requestOrigin = origin) {
   const result = await post(server, `/rooms/${code}/ticket`, {}, session, requestOrigin);

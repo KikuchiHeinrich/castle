@@ -91,6 +91,14 @@ export class CastleIdentity extends DurableObject {
       if (kind === 'profile') {
         if (operation === 'get') return current || null;
         if (operation === 'initialize' && current) return current;
+        if (operation === 'merge') {
+          const prior = typeof current === 'string'
+            ? {nickname: current, avatarUrl: null}
+            : (current && typeof current === 'object' ? current : {});
+          const merged = {...prior, ...value};
+          await ctx.storage.put('value', merged);
+          return merged;
+        }
         if (operation === 'initialize' || operation === 'put') {
           await ctx.storage.put('value', value);
           return value;

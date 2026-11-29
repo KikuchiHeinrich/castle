@@ -87,15 +87,22 @@ function finishGameMutation(room) {
 }
 
 function wireState(room, playerId) {
+  const portraits = new Map(room.members.map(member => [member.id, {
+    avatarId: member.provider === 'google' ? null : member.avatarId || 'knight',
+    avatarUrl: member.provider === 'google' ? member.avatarUrl || null : null,
+  }]));
+  const game = room.game ? playerView(room.game, playerId) : null;
+  if (game) for (const player of game.players) Object.assign(player, portraits.get(player.id) || {});
   return {
     type: 'state', revision: room.revision,
     room: {
       code: room.code, hostId: room.hostId, status: room.status, config: room.config,
       championId: room.game?.champion || null,
-      members: room.members.map(({id, nickname, provider, connectionId, ready}) =>
-        ({id, nickname, provider, connected: !!connectionId, ready}))
+      members: room.members.map(({id, nickname, provider, avatarId, avatarUrl, connectionId, ready}) =>
+        ({id, nickname, provider, avatarId: avatarId || (provider === 'google' ? null : 'knight'),
+          avatarUrl: provider === 'google' ? avatarUrl || null : null, connected: !!connectionId, ready}))
     },
-    game: room.game ? playerView(room.game, playerId) : null,
+    game,
     you: playerId
   };
 }
@@ -225,6 +232,8 @@ export class Room {
         moveHost(next);
       }
       if (next.status === 'lobby') member.nickname = profile.nickname;
+      member.avatarId = profile.provider === 'guest' ? profile.avatarId || member.avatarId || 'knight' : null;
+      member.avatarUrl = profile.provider === 'google' ? profile.avatarUrl || member.avatarUrl || null : null;
 
       const oldId = member.connectionId;
       const replaced = this.sockets().find(channel => channel.meta.connectionId === oldId);
