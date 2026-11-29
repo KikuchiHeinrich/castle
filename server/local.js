@@ -4,9 +4,10 @@ import {join, resolve} from 'node:path';
 import {Readable} from 'node:stream';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {WebSocketServer} from 'ws';
-import {createApi, socketRoute} from './api.js';
+import {createApi, lobbySocketRoute, socketRoute} from './api.js';
+import {Lobby} from './lobby.js';
 import {errorResponse, exactOrigins, MAX_MESSAGE_BYTES, randomToken, RequestError, ROOM_CODE} from './protocol.js';
-import {Room} from './room.js';
+import {Room, roomListing} from './room.js';
 
 const localOrigins = 'http://localhost:8766,http://127.0.0.1:8766,http://localhost:8787,http://127.0.0.1:8787';
 const defaultDataDirectory = fileURLToPath(new URL('./.local/', import.meta.url));
@@ -102,12 +103,37 @@ export async function startLocalServer({
     }
   }
   const records = new Map();
+  const lobbySockets = new Map();
   const timers = new Set();
   const wss = new WebSocketServer({
     noServer: true, clientTracking: false, maxPayload: MAX_MESSAGE_BYTES, perMessageDeflate: false
   });
   const limit = localLimiter();
   let closing = false;
+  let lobbyTimer = null;
+  let lobbyState = null;
+  const lobby = new Lobby({
+    store: {
+      load: async () => lobbyState,
+      save: async (entries, alarmAt) => {
+        lobbyState = entries;
+        if (lobbyTimer) {
+          clearTimeout(lobbyTimer);
+          timers.delete(lobbyTimer);
+          lobbyTimer = null;
+        }
+        if (!alarmAt || closing) return;
+        lobbyTimer = setTimeout(() => {
+          timers.delete(lobbyTimer);
+          lobbyTimer = null;
+          lobby.alarm().catch(error => console.error('Local lobby alarm failed', error.message));
+        }, Math.max(0, alarmAt - Date.now()));
+        lobbyTimer.unref();
+        timers.add(lobbyTimer);
+      }
+    },
+    sockets: () => [...lobbySockets.values()].filter(channel => channel.socket.readyState === 1)
+  });
   function recordFor(code) {
     if (records.has(code)) return records.get(code);
     const sockets = new Map();
@@ -143,7 +169,8 @@ export async function startLocalServer({
         }
       },
       sockets: () => [...sockets.values()].filter(channel => channel.socket.readyState === 1),
-      disconnectMs
+      disconnectMs,
+      onListing: (roomCode, listing) => lobby.update(roomCode, listing)
     });
     const record = {room, sockets};
     records.set(code, record);
@@ -152,12 +179,18 @@ export async function startLocalServer({
   const savedRooms = await readdir(join(dataDirectory, 'rooms'));
   for (const file of savedRooms) {
     const code = file.slice(0, -5);
-    if (file.endsWith('.json') && ROOM_CODE.test(code)) await recordFor(code).room.alarm();
+    if (file.endsWith('.json') && ROOM_CODE.test(code)) {
+      const record = recordFor(code);
+      await record.room.alarm();
+      const loaded = await record.room.refresh();
+      await lobby.update(code, roomListing(loaded));
+    }
   }
   const api = createApi({
     origins, secret, googleClientId, googleKeys, limit,
     ledger: localLedger(dataDirectory),
-    rooms: (code, operation, args) => recordFor(code).room[operation](args)
+    rooms: (code, operation, args) => recordFor(code).room[operation](args),
+    lobby: () => lobby.list()
   });
   const server = createServer(async (incoming, outgoing) => {
     let response;
@@ -176,6 +209,31 @@ export async function startLocalServer({
     let upgraded = false;
     try {
       const request = requestOf(incoming, port, false);
+      const pathname = new URL(request.url).pathname;
+      if (pathname === '/api/lobby/ws') {
+        lobbySocketRoute(request, origins);
+        if (!await limit(socket.remoteAddress, 'socket')) throw new RequestError(429, 'RATE_LIMITED', '连接过于频繁，请稍后重试');
+        await lobby.connect(meta => new Promise((accept, reject) => {
+          const aborted = () => reject(new Error('Upgrade connection closed'));
+          socket.once('close', aborted);
+          if (socket.destroyed) return aborted();
+          wss.handleUpgrade(incoming, socket, head, ws => {
+            upgraded = true;
+            socket.off('close', aborted);
+            socket.off('error', ignoreError);
+            const channel = {meta, socket: ws, send: data => ws.send(data), close: (code, reason) => ws.close(code, reason)};
+            lobbySockets.set(meta.connectionId, channel);
+            ws.on('message', (data, binary) => void lobby.message(channel, binary ? data : data.toString()));
+            ws.on('error', () => ws.terminate());
+            ws.on('close', () => {
+              lobbySockets.delete(meta.connectionId);
+              lobby.disconnect(meta.connectionId);
+            });
+            accept(channel);
+          });
+        }));
+        return;
+      }
       const {code, ticket} = socketRoute(request, origins);
       if (!await limit(socket.remoteAddress, 'socket')) throw new RequestError(429, 'RATE_LIMITED', '连接过于频繁，请稍后重试');
       const {room, sockets} = recordFor(code);
@@ -224,11 +282,15 @@ export async function startLocalServer({
           socket.terminate();
         }
       }
+      for (const {socket} of lobbySockets.values()) {
+        closingConnections.push(new Promise(resolve => socket.once('close', resolve)));
+        socket.terminate();
+      }
       await Promise.all([
         ...closingConnections,
         new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
       ]);
-      await Promise.all([...records.values()].map(({room}) => room.pending));
+      await Promise.all([lobby.pending, ...[...records.values()].map(({room}) => room.pending)]);
       wss.close();
     }
   };

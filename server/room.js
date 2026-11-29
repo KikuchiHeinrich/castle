@@ -115,12 +115,28 @@ function close(channel, code, reason) {
   try { channel.close(code, reason); } catch {}
 }
 
+export function roomListing(room, now = Date.now()) {
+  if (!room || room.config?.public !== true || room.status !== 'lobby') return null;
+  if (!(now < room.expiresAt) || room.members.length >= room.config.capacity) return null;
+  if (!room.members.some(member => member.connectionId)) return null;
+  return {
+    code: room.code,
+    players: room.members.length,
+    capacity: room.config.capacity,
+    chips: room.config.chips,
+    expiresAt: room.expiresAt,
+    updatedAt: now
+  };
+}
+
 export class Room {
-  constructor({store, sockets, now = Date.now, disconnectMs = DISCONNECT_MS}) {
+  constructor({store, sockets, now = Date.now, disconnectMs = DISCONNECT_MS, onListing = null}) {
     this.store = store;
     this.sockets = sockets;
     this.now = now;
     this.disconnectMs = disconnectMs;
+    this.onListing = onListing;
+    this.lastListingKey = undefined;
     this.pending = Promise.resolve();
     this.current = undefined;
     this.rates = new Map();
@@ -133,8 +149,17 @@ export class Room {
   }
 
   async commit(next) {
+    const code = next?.code || this.current?.code;
     await this.store.save(next, next ? nextAlarm(next) : null);
     this.current = next;
+    if (this.onListing && code) {
+      const listing = roomListing(next, this.now());
+      const key = listing ? JSON.stringify([listing.code, listing.players, listing.capacity, listing.chips, listing.expiresAt]) : '';
+      if (key !== this.lastListingKey) {
+        this.lastListingKey = key;
+        Promise.resolve(this.onListing(code, listing)).catch(() => {});
+      }
+    }
   }
 
   async refresh() {

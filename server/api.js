@@ -7,15 +7,26 @@ function roomConfig(value = {}) {
     throw new RequestError(400, 'INVALID_CONFIG', '房间牌局设置有误');
   }
   const {capacity = 4, chips = 30, stages = DEFAULT_STAGES()} = value;
+  const isPublic = value.public === undefined ? true : value.public;
   const ranges = Number.isInteger(capacity) && capacity >= 2 && capacity <= 4
-    && Number.isInteger(chips) && chips >= 8 && chips <= 200;
+    && Number.isInteger(chips) && chips >= 8 && chips <= 200
+    && typeof isPublic === 'boolean';
   const validStages = Array.isArray(stages) && stages.length >= 1 && stages.length <= 3
     && stages.every((stage, index) => stage && Number.isInteger(stage.from) && stage.from >= 1 && stage.from <= 50
       && (index === 0 ? stage.from === 1 : stage.from > stages[index - 1].from)
       && Number.isInteger(stage.ante) && stage.ante >= 1 && stage.ante <= 10
       && Number.isInteger(stage.mult) && stage.mult >= 1 && stage.mult <= 3);
   if (!ranges || !validStages) throw new RequestError(400, 'INVALID_CONFIG', '房间牌局设置有误');
-  return {capacity, chips, stages: stages.map(({from, ante, mult}) => ({from, ante, mult}))};
+  return {capacity, chips, public: isPublic, stages: stages.map(({from, ante, mult}) => ({from, ante, mult}))};
+}
+
+export function lobbySocketRoute(request, origins) {
+  checkOrigin(request, origins);
+  const url = new URL(request.url);
+  if (url.pathname !== '/api/lobby/ws') throw new RequestError(404, 'NOT_FOUND', '此地址不存在');
+  if (request.method !== 'GET' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
+    throw new RequestError(426, 'UPGRADE_REQUIRED', '此地址需要 WebSocket 连接');
+  }
 }
 
 export function socketRoute(request, origins) {
@@ -37,7 +48,7 @@ function withCors(response, origin) {
   return response;
 }
 
-export function createApi({origins, googleClientId, secret, ledger, googleKeys, limit, rooms}) {
+export function createApi({origins, googleClientId, secret, ledger, googleKeys, limit, rooms, lobby}) {
   const auth = createAuth({secret, googleClientId, ledger, googleKeys});
   return async function handle(request, address) {
     let origin;
@@ -52,6 +63,10 @@ export function createApi({origins, googleClientId, secret, ledger, googleKeys, 
       }
       const path = new URL(request.url).pathname;
       if (request.method === 'GET' && path === '/api/config') return withCors(json({googleClientId: googleClientId || null}), origin);
+      if (request.method === 'GET' && path === '/api/lobby') {
+        if (!await limit(address, 'lobby')) throw new RequestError(429, 'RATE_LIMITED', '请求过于频繁，请稍后重试');
+        return withCors(json(lobby ? await lobby() : {rooms: []}), origin);
+      }
       if (request.method !== 'POST') throw new RequestError(404, 'NOT_FOUND', '此地址不存在');
       if (!await limit(address, path === '/api/rooms' ? 'create' : 'post')) {
         throw new RequestError(429, 'RATE_LIMITED', '请求过于频繁，请稍后重试');

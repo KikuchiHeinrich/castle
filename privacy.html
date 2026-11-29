@@ -26,6 +26,7 @@ article{background:rgba(37,41,50,.97);border:3px solid var(--line);border-radius
 
     <h2>游戏中可见的信息</h2>
     <p>房间内的其他成员可以看到你的游戏昵称和头像。浏览器会直接从 Google 图片服务加载 Google 头像；头像地址由服务端从已验证的 Google 身份资料中读取并限制为 Google 图片域名。</p>
+    <p>创建房间时可以选择在匹配大厅公开房间。大厅显示公开房间的房间码、已占座位数、容量和起始筹码。昵称、头像和牌局信息仅在房间内按游戏规则展示。</p>
 
     <h2>联机服务</h2>
     <p>联机房间状态和必要的玩家资料由 Cloudflare Workers 与 Durable Objects 处理和保存，以提供房间、重连和对局功能。服务也会使用 Cloudflare 的请求限制功能控制每个 IP 地址的请求频率。服务不会出售个人信息，也不会用于广告定向。</p>

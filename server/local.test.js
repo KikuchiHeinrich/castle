@@ -259,3 +259,109 @@ test('disconnected active seat times out, transfers over-room host, and permits 
   assert.equal((await command(second, 'close-lobby', 'leave')).type, 'ack');
   assert.equal((await post(server, `/rooms/${code}/ticket`, {}, sessions[0])).data.code, 'ROOM_NOT_FOUND');
 });
+
+function connectLobby(server, socketOrigin = origin) {
+  const socket = new WebSocket(`${server.url.replace(/^http/, 'ws')}/api/lobby/ws`, {origin: socketOrigin});
+  const messages = [];
+  let latest;
+  socket.on('error', () => {});
+  socket.on('message', data => {
+    const message = JSON.parse(data);
+    messages.push(message);
+    if (message.type === 'lobby') latest = message.rooms;
+  });
+  return {
+    socket,
+    get rooms() { return latest; },
+    receiveRooms(predicate) {
+      if (latest && predicate(latest)) return Promise.resolve(latest);
+      return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+          socket.off('message', check);
+          reject(new Error(`Expected lobby state missing; latest=${JSON.stringify(latest)}`));
+        }, 4000);
+        function check() {
+          if (!latest || !predicate(latest)) return;
+          clearTimeout(timeout);
+          socket.off('message', check);
+          resolve(latest);
+        }
+        socket.on('message', check);
+      });
+    }
+  };
+}
+
+test('real-time public lobby streams open rooms accurately without leaking private rooms or PII', async t => {
+  const dataDirectory = await mkdtemp(join(tmpdir(), 'castle-lobby-'));
+  const server = await startLocalServer({port: 0, dataDirectory});
+  t.after(async () => {
+    await server.close();
+    await rm(dataDirectory, {recursive: true, force: true});
+  });
+
+  // Origin enforcement on HTTP GET /api/lobby and WS /api/lobby/ws
+  assert.equal((await fetch(`${server.url}/api/lobby`, {headers: {Origin: 'https://evil.example'}})).status, 403);
+  await new Promise((resolve, reject) => {
+    const bad = new WebSocket(`${server.url.replace(/^http/, 'ws')}/api/lobby/ws`, {origin: 'https://evil.example'});
+    bad.once('open', () => { bad.close(); reject(new Error('Unexpected lobby WS upgrade')); });
+    bad.once('unexpected-response', (_req, res) => { res.resume(); assert.equal(res.statusCode, 403); resolve(); });
+    bad.once('error', reject);
+  });
+
+  const watcher = connectLobby(server);
+  const initial = await watcher.receiveRooms(rooms => Array.isArray(rooms) && rooms.length === 0);
+  assert.deepEqual(initial, []);
+
+  const [p1, p2, p3] = await Promise.all([guest(server, '大厅甲'), guest(server, '大厅乙'), guest(server, '大厅丙')]);
+  const privRes = await post(server, '/rooms', {config: {capacity: 2, chips: 18, public: false}}, p3);
+  assert.equal(privRes.status, 200);
+  const privSock = connect(server, privRes.data.code, await ticket(server, privRes.data.code, p3));
+  await roomState(privSock, state => state.room.members.length === 1);
+
+  const pubRes = await post(server, '/rooms', {config: {capacity: 3, chips: 50, public: true}}, p1);
+  assert.equal(pubRes.status, 200);
+  const pubCode = pubRes.data.code;
+  // Before host connects, room is not listed
+  const httpBefore = await (await fetch(`${server.url}/api/lobby`, {headers: {Origin: origin}})).json();
+  assert.deepEqual(httpBefore.rooms, []);
+
+  const s1 = connect(server, pubCode, await ticket(server, pubCode, p1));
+  await roomState(s1, state => state.room.members.length === 1);
+  const onePlayer = await watcher.receiveRooms(rooms => rooms.some(r => r.code === pubCode && r.players === 1));
+  assert.equal(onePlayer.length, 1);
+  assert.deepEqual(Object.keys(onePlayer[0]).sort(), ['capacity', 'chips', 'code', 'players']);
+  assert.deepEqual(onePlayer[0], {code: pubCode, players: 1, capacity: 3, chips: 50});
+
+  const s2 = connect(server, pubCode, await ticket(server, pubCode, p2));
+  await roomState(s2, state => state.room.members.length === 2);
+  const twoPlayers = await watcher.receiveRooms(rooms => rooms.some(r => r.code === pubCode && r.players === 2));
+  assert.equal(twoPlayers[0].players, 2);
+
+  // Full room (3/3) disappears immediately from public lobby
+  const p4 = await guest(server, '大厅丁');
+  const s4 = connect(server, pubCode, await ticket(server, pubCode, p4));
+  await roomState(s4, state => state.room.members.length === 3);
+  await watcher.receiveRooms(rooms => rooms.length === 0);
+
+  // Leaving frees a seat -> room returns with 2/3
+  assert.equal((await command(s4, 'leave-p4', 'leave')).type, 'ack');
+  const reopened = await watcher.receiveRooms(rooms => rooms.some(r => r.code === pubCode && r.players === 2));
+  assert.equal(reopened[0].players, 2);
+
+  // Starting the match removes room from public lobby
+  assert.equal((await command(s1, 'r1', 'ready', {ready: true})).type, 'ack');
+  await roomState(s2, state => state.room.members.find(m => m.id === p1.profile.id)?.ready);
+  assert.equal((await command(s2, 'r2', 'ready', {ready: true})).type, 'ack');
+  await roomState(s1, state => state.room.members.every(m => m.ready));
+  assert.equal((await command(s1, 'go', 'start')).type, 'ack');
+  await watcher.receiveRooms(rooms => rooms.length === 0);
+
+  const httpAfter = await (await fetch(`${server.url}/api/lobby`, {headers: {Origin: origin}})).json();
+  assert.deepEqual(httpAfter.rooms, []);
+
+  watcher.socket.close();
+  privSock.socket.close();
+  s1.socket.close();
+  s2.socket.close();
+});

@@ -1729,7 +1729,32 @@ b{font-weight:800}
 .lobby-board{list-style:none;gap:5px}
 .lobby-board li{display:flex;align-items:center;gap:8px;min-height:30px}
 .lobby-board .lobby-player{font-weight:900;overflow-wrap:anywhere;flex:1}
-.lobby-count{color:var(--gold2);font-size:13px;font-weight:900;margin-bottom:6px}
+.lobby-count{color:var(--gold2);font-size:13px;font-weight:900;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.lobby-vis-badge{padding:1px 7px;border-radius:4px;border:1.5px solid var(--border);background:#1b2838;color:#7dd3fc;font-size:11px;font-weight:900}
+.lobby-vis-badge.priv{background:#2d2136;color:#f0abfc}
+.public-lobby{max-width:520px;margin:0 auto 14px;padding:10px 12px;background:var(--panel);border:3px solid var(--border);border-radius:8px;box-shadow:0 3px 0 #0c0d10;text-align:left}
+.public-lobby-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.public-lobby-head h2{margin:0;font-family:var(--disp);font-size:16px;font-weight:900;color:var(--gold2);letter-spacing:.08em}
+.pl-live{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:99px;border:1.5px solid var(--border);background:#151821;color:var(--muted);font-size:11px;font-weight:900}
+.pl-live i{width:7px;height:7px;border-radius:50%;background:#6b7280;display:block}
+.pl-live.on{color:#86efac;border-color:#22c55e}
+.pl-live.on i{background:#22c55e;box-shadow:0 0 6px #22c55e}
+.pl-live.err{color:#fca5a5;border-color:#ef4444}
+.pl-live.err i{background:#ef4444}
+.public-lobby-head .btn.online-small{margin-left:auto;min-width:64px;min-height:32px;padding:4px 10px;font-size:12px}
+.public-lobby-list{display:grid;gap:7px;list-style:none;margin:0;padding:0;max-height:208px;overflow-y:auto}
+.public-lobby-room{display:flex;align-items:center;gap:8px;padding:7px 9px;background:#161b25;border:2px solid var(--border);border-radius:6px;transition:border-color .14s}
+.public-lobby-room:hover{border-color:var(--gold2)}
+.public-lobby-room strong{font-family:var(--mono);font-size:15px;letter-spacing:.12em;color:var(--gold2)}
+.public-lobby-meta{flex:1;min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pl-pill{padding:2px 6px;border-radius:4px;border:1.5px solid var(--border);background:var(--panel3);color:var(--ink2);font-family:var(--mono);font-size:11px;font-weight:900;white-space:nowrap}
+.pl-pill.seats{color:#7dd3fc}
+.public-lobby-room .btn.online-small,.online-entry .btn.primary.online-small{min-width:68px;min-height:36px;padding:5px 14px;font-size:13px;letter-spacing:.06em;box-shadow:0 3px 0 var(--goldD)}
+.public-lobby-empty{margin:6px 0 2px;color:var(--muted);font-size:12.5px;font-weight:800;text-align:center}
+.public-lobby-visibility{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 12px;max-width:520px;padding:7px 12px;background:var(--panel);border:2.5px solid var(--border);border-radius:7px;color:var(--ink2);font-size:13px;font-weight:800;cursor:pointer}
+.public-lobby-visibility input{width:18px;height:18px;accent-color:var(--gold2);cursor:pointer}
+.pl-vis-tag{margin-left:auto;padding:1px 7px;border-radius:4px;border:1.5px solid var(--border);background:#1b2838;color:#86efac;font-size:11px;font-weight:900}
+.pl-vis-tag.priv{background:#2d2136;color:var(--muted)}
 .online-chip{font-size:11px;color:var(--gold2)}
 .online-game-notice{
   position:fixed;z-index:49;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
@@ -4495,6 +4520,7 @@ const ONLINE={
   mode:validRoomCode(invitedRoom)?'online':'solo',
   server:onlineServerURL(onlineStore('server'))||DEFAULT_ONLINE_SERVER,
   settings:false,serverDraft:'',nickname:onlineStore('nickname')||'',joinCode:validRoomCode(invitedRoom)?invitedRoom:'',
+  publicListed:onlineStore('publicListed')!=='false',lobbyRooms:[],lobbyState:'',lobbyServer:'',lobbySocket:null,lobbyTimer:null,lobbyRetry:0,lobbyGeneration:0,
   avatarId:validGuestAvatar(onlineStore('avatarId')),
   session:null,code:'',room:null,you:null,revision:-1,conn:'idle',socket:null,
   retryTimer:null,connectTimer:null,retryCount:0,generation:0,pending:null,busy:false,
@@ -4604,22 +4630,133 @@ async function ensureOnlineProfile(){
     setOnlineSession(await onlineRequest('/api/profile',{body,auth:true}));
   }
 }
-function makeOnlineRoom(kind){
-  const code=normalizeRoomCode(ONLINE.joinCode);
+function makeOnlineRoom(kind,explicitCode=''){
+  const code=normalizeRoomCode(explicitCode||ONLINE.joinCode);
   const saved=onlineStore(onlineKey('room'));
   if(kind==='join'&&!validRoomCode(code)){
     onlineMessage('房间码为 6 位字母或数字。',true);renderLanding();return;
   }
-  const config={chips:UI.cfg.chips,stages:UI.cfg.stages.map(s=>({...s})),capacity:UI.cfg.opp+1};
+  const config={chips:UI.cfg.chips,stages:UI.cfg.stages.map(s=>({...s})),capacity:UI.cfg.opp+1,public:ONLINE.publicListed};
   onlineTask(async()=>{
-    await ensureOnlineProfile();
-    const target=kind==='create'?(await onlineRequest('/api/rooms',{body:{config},auth:true})).code:
-      kind==='resume'?saved:code;
-    if(!validRoomCode(target))throw onlineError('服务器没有返回有效房间码。','ROOM_CODE');
-    clearGoogle();
-    ONLINE.code=target;ONLINE.room=null;ONLINE.you=null;ONLINE.revision=-1;ONLINE.retryCount=0;
-    await connectOnlineRoom();
+    try{
+      await ensureOnlineProfile();
+      const target=kind==='create'?(await onlineRequest('/api/rooms',{body:{config},auth:true})).code:
+        kind==='resume'?saved:code;
+      if(!validRoomCode(target))throw onlineError('服务器没有返回有效房间码。','ROOM_CODE');
+      clearGoogle();
+      stopLobbyFeed();
+      ONLINE.code=target;ONLINE.room=null;ONLINE.you=null;ONLINE.revision=-1;ONLINE.retryCount=0;
+      await connectOnlineRoom();
+    }catch(error){
+      if(kind==='join'&&['ROOM_FULL','ROOM_IN_PROGRESS','ROOM_NOT_FOUND'].includes(error.code)){
+        fetchLobbyHTTP(ONLINE.lobbyGeneration);
+      }
+      throw error;
+    }
   });
+}
+function lobbyFeedActive(){
+  return Boolean(UI.landing&&ONLINE.mode==='online'&&!ONLINE.code&&ONLINE.server&&
+    !(invitedServer&&ONLINE.settings&&ONLINE.serverDraft===invitedServer&&ONLINE.server!==invitedServer));
+}
+function renderPublicLobbySection(){
+  const sec=$('#publicLobbySection');
+  if(sec)sec.innerHTML=publicLobbyInnerHTML(ONLINE.busy?'disabled':'');
+}
+function stopLobbyFeed(){
+  ONLINE.lobbyGeneration++;
+  clearTimeout(ONLINE.lobbyTimer);
+  ONLINE.lobbyTimer=null;
+  const socket=ONLINE.lobbySocket;
+  ONLINE.lobbySocket=null;
+  if(socket&&socket.readyState<2)socket.close();
+  ONLINE.lobbyRetry=0;ONLINE.lobbyState='';ONLINE.lobbyServer='';
+}
+function applyLobbyRooms(rooms){
+  const clean=[];
+  if(Array.isArray(rooms)){
+    for(const r of rooms){
+      const c=normalizeRoomCode(r?.code);
+      if(validRoomCode(c)&&Number.isInteger(r.players)&&Number.isInteger(r.capacity)&&Number.isInteger(r.chips)){
+        clean.push({code:c,players:r.players,capacity:r.capacity,chips:r.chips});
+      }
+    }
+  }
+  ONLINE.lobbyRooms=clean;
+  renderPublicLobbySection();
+}
+async function fetchLobbyHTTP(gen=ONLINE.lobbyGeneration){
+  if(!lobbyFeedActive()||gen!==ONLINE.lobbyGeneration)return;
+  try{
+    const data=await onlineRequest('/api/lobby');
+    if(gen!==ONLINE.lobbyGeneration||!lobbyFeedActive())return;
+    if(!ONLINE.lobbySocket||ONLINE.lobbySocket.readyState!==1)ONLINE.lobbyState='http';
+    applyLobbyRooms(data.rooms);
+  }catch(e){
+    if(gen!==ONLINE.lobbyGeneration||!lobbyFeedActive())return;
+    if(!ONLINE.lobbySocket||ONLINE.lobbySocket.readyState!==1){
+      ONLINE.lobbyState='error';
+      renderPublicLobbySection();
+    }
+  }
+}
+function scheduleLobbyRetry(gen){
+  if(!lobbyFeedActive()||gen!==ONLINE.lobbyGeneration)return;
+  clearTimeout(ONLINE.lobbyTimer);
+  const delay=Math.min(8000,1500*2**ONLINE.lobbyRetry++);
+  ONLINE.lobbyTimer=setTimeout(()=>{
+    ONLINE.lobbyTimer=null;
+    if(lobbyFeedActive()&&gen===ONLINE.lobbyGeneration)connectLobbySocket();
+  },delay);
+}
+function connectLobbySocket(){
+  if(!lobbyFeedActive())return;
+  stopLobbyFeed();
+  const gen=ONLINE.lobbyGeneration,server=ONLINE.server;
+  ONLINE.lobbyServer=server;ONLINE.lobbyState='loading';
+  renderPublicLobbySection();
+  let socket;
+  try{
+    const url=new URL('/api/lobby/ws',server);
+    url.protocol=url.protocol==='https:'?'wss:':'ws:';
+    socket=new WebSocket(url);
+  }catch(e){
+    fetchLobbyHTTP(gen);
+    scheduleLobbyRetry(gen);
+    return;
+  }
+  ONLINE.lobbySocket=socket;
+  const fallback=setTimeout(()=>{
+    if(gen===ONLINE.lobbyGeneration&&socket.readyState!==1)fetchLobbyHTTP(gen);
+  },450);
+  socket.addEventListener('open',()=>{
+    clearTimeout(fallback);
+    if(gen!==ONLINE.lobbyGeneration){if(socket.readyState<2)socket.close();return;}
+    ONLINE.lobbyRetry=0;ONLINE.lobbyState='live';
+    renderPublicLobbySection();
+  });
+  socket.addEventListener('message',event=>{
+    if(gen!==ONLINE.lobbyGeneration)return;
+    try{
+      const msg=JSON.parse(event.data);
+      if(msg.type==='lobby'){ONLINE.lobbyState='live';applyLobbyRooms(msg.rooms);}
+    }catch(e){}
+  });
+  const onDrop=()=>{
+    clearTimeout(fallback);
+    if(ONLINE.lobbySocket===socket)ONLINE.lobbySocket=null;
+    if(gen!==ONLINE.lobbyGeneration||!lobbyFeedActive())return;
+    fetchLobbyHTTP(gen);
+    scheduleLobbyRetry(gen);
+  };
+  socket.addEventListener('close',onDrop);
+  socket.addEventListener('error',onDrop);
+}
+function syncLobbyFeed(){
+  if(!lobbyFeedActive()){stopLobbyFeed();return;}
+  const live=ONLINE.lobbySocket&&ONLINE.lobbySocket.readyState<=1;
+  if(ONLINE.lobbyServer===ONLINE.server&&(live||ONLINE.lobbyTimer))return;
+  connectLobbySocket();
 }
 function clearOnlinePending(){
   if(ONLINE.pending)clearTimeout(ONLINE.pending.timer);
@@ -4936,6 +5073,7 @@ function onlineServerSave(){
   onlineStore('server',server||null);
   ONLINE.session=readOnlineSession();
   if(ONLINE.session)ONLINE.nickname=ONLINE.session.profile.nickname;
+  stopLobbyFeed();ONLINE.lobbyRooms=[];
   ONLINE.settings=false;onlineMessage(ONLINE.server?'服务器地址已保存。':'请填写服务器地址。');
   renderLanding();
 }
@@ -5382,8 +5520,8 @@ function renderLearn(){
 }
 function renderLanding(){
   const el=$('#landing');
-  if(!UI.landing){el.innerHTML='';return;}
-  if(ONLINE.code){el.innerHTML=lobbyHTML();return;}
+  if(!UI.landing){stopLobbyFeed();el.innerHTML='';return;}
+  if(ONLINE.code){stopLobbyFeed();el.innerHTML=lobbyHTML();return;}
   const online=ONLINE.mode==='online',disabled=ONLINE.busy?'disabled':'';
   const c=UI.cfg,st=c.stages||DEFAULT_STAGES();
   const rom=['I','II','III'];
@@ -5426,6 +5564,7 @@ function renderLanding(){
       <span class="chk ${UI.soundOn?'on':''}" data-act="soundToggleLand"><i>${UI.soundOn?'✓':''}</i>音效音乐</span>
     </div>
   </div></div>`;
+  syncLobbyFeed();
   if(online)mountGoogleButton();
 }
 function landingCrest(){
@@ -5433,6 +5572,26 @@ function landingCrest(){
 }
 function onlineNote(text){
   return `<p class="online-note ${ONLINE.noticeError?'err':''}" role="status">${escapeHTML(text)}</p>`;
+}
+function publicLobbyInnerHTML(disabled){
+  const st=ONLINE.lobbyState;
+  const stCls=st==='live'?'on':st==='error'?'err':'';
+  const stTxt=!ONLINE.server?'未设服务':st==='live'?'实时同步':st==='http'?'定时同步':st==='error'?'连接失败':'连接中';
+  const list=ONLINE.lobbyRooms.length
+    ?`<ul class="public-lobby-list">${ONLINE.lobbyRooms.map(r=>`<li class="public-lobby-room">
+        <strong>${escapeHTML(r.code)}</strong>
+        <div class="public-lobby-meta">
+          <span class="pl-pill seats">${r.players} / ${r.capacity} 人</span>
+          <span class="pl-pill">金库 ${r.chips}</span>
+        </div>
+        <button class="btn primary online-small" data-act="onlineLobbyJoin" data-code="${escapeHTML(r.code)}" ${disabled}>加入</button>
+      </li>`).join('')}</ul>`
+    :`<p class="public-lobby-empty">${!ONLINE.server?'配置服务器后即可查看公开房间。':st==='error'?'无法拉取大厅列表，点击刷新重试。':'暂无公开空房，下方可直接创建一桌。'}</p>`;
+  return `<div class="public-lobby-head">
+      <h2>匹配大厅</h2>
+      <span class="pl-live ${stCls}"><i></i>${stTxt}</span>
+      <button class="btn ghost online-small" data-act="onlineLobbyRefresh" ${disabled||!ONLINE.server?'disabled':''}>刷新</button>
+    </div>${list}`;
 }
 function onlineEntryHTML(setup,disabled){
   const profile=ONLINE.session?.profile,saved=onlineStore(onlineKey('room'));
@@ -5455,7 +5614,13 @@ function onlineEntryHTML(setup,disabled){
     </label><button class="btn ghost online-small" data-act="onlineJoin" ${disabled}>加入房间</button></div>
     ${validRoomCode(saved)&&profile?`<button class="online-link" data-act="onlineResume" ${disabled}>重返房间 ${saved}</button>`:''}
   </div>
+  <section class="public-lobby" id="publicLobbySection" aria-label="匹配大厅">${publicLobbyInnerHTML(disabled)}</section>
   ${setup}
+  <label class="public-lobby-visibility">
+    <input type="checkbox" id="onlinePublicListed" ${ONLINE.publicListed?'checked':''} ${disabled}>
+    <span>在匹配大厅公开此房间</span>
+    <span class="pl-vis-tag ${ONLINE.publicListed?'':'priv'}">${ONLINE.publicListed?'大厅可见':'仅房间码'}</span>
+  </label>
   <div class="go">
     <button class="btn primary" data-act="onlineCreate" ${disabled}>创建房间</button>
     <button class="btn ghost" data-act="learnOpen">规则</button>
@@ -5476,6 +5641,7 @@ function lobbyHTML(){
   const canSend=conn==='connected'&&!pending&&member;
   const canStart=canSend&&host&&room.members.length>=2&&room.members.every(m=>m.ready&&m.connected);
   const config=room?.config;
+  const visBadge=config?`<span class="lobby-vis-badge ${config.public===false?'priv':''}">${config.public===false?'私密房间':'公开房间'}</span>`:'';
   const members=room?.members.map((m,i)=>{
     const labels=[m.id===you?'你':'',m.id===room.hostId?'房主':''].filter(Boolean);
     const ready=m.connected?(m.ready?'已准备':'未准备'):'离线';
@@ -5490,7 +5656,7 @@ function lobbyHTML(){
     ${ONLINE.inviteDraft?`<div class="online-fields"><label>邀请链接
       <input id="onlineInvite" type="url" value="${escapeHTML(ONLINE.inviteDraft)}" readonly>
     </label></div>`:''}
-    ${config?`<div class="lobby-count">${room.members.length} / ${config.capacity} 位玩家　起始金库 ${config.chips}</div>
+    ${config?`<div class="lobby-count">${visBadge}<span>${room.members.length} / ${config.capacity} 位玩家</span><span>起始金库 ${config.chips}</span></div>
       <div class="lobby-stages">${config.stages.map((s,i)=>`<span>阶段 ${['I','II','III'][i]}　回合 ${s.from}　底注 ${s.ante}　×${s.mult}</span>`).join('')}</div>
       <ul class="lobby-board">${members}</ul>`:''}
     ${onlineNote(ONLINE.notice||(pending?'正在确认操作':conn!=='connected'?onlineConnectionLabel():room.members.length<2?
@@ -5591,6 +5757,8 @@ document.addEventListener('click',e=>{
       SFX.btn();renderLanding();$('#overlay [data-act="guestAvatar"][data-avatar="'+ONLINE.avatarId+'"]')?.focus({preventScroll:true});break;
     case'onlineCreate':SFX.btn();makeOnlineRoom('create');break;
     case'onlineJoin':SFX.btn();makeOnlineRoom('join');break;
+    case'onlineLobbyJoin':SFX.btn();makeOnlineRoom('join',t.dataset.code);break;
+    case'onlineLobbyRefresh':SFX.btn();if(!ONLINE.lobbySocket||ONLINE.lobbySocket.readyState!==1)connectLobbySocket();else fetchLobbyHTTP(ONLINE.lobbyGeneration);break;
     case'onlineResume':SFX.btn();makeOnlineRoom('resume');break;
     case'onlineNicknameSave':onlineTask(async()=>{await ensureOnlineProfile();onlineMessage('昵称已保存。');});break;
     case'onlineGoogle':beginGoogleSignIn();break;
@@ -5659,6 +5827,14 @@ document.addEventListener('click',e=>{
     case'coachToggle':SFX.btn();UI.coachOn=!UI.coachOn;if(UI.coachOn){UI.coachStep=G.phase==='result'?5:(me().field.length?4:0);}render();break;
     case'coachNext':SFX.btn();UI.coachStep++;if(UI.coachStep>=COACH.length)coachFinish();else render();break;
     case'coachSkip':SFX.btn();coachFinish();break;
+  }
+});
+document.addEventListener('change',e=>{
+  const field=e.target;
+  if(field.id==='onlinePublicListed'){
+    ONLINE.publicListed=Boolean(field.checked);
+    onlineStore('publicListed',ONLINE.publicListed?'true':'false');
+    SFX.btn();renderLanding();
   }
 });
 document.addEventListener('input',e=>{

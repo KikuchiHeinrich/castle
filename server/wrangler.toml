@@ -17,9 +17,17 @@ class_name = "CastleRoom"
 name = "IDENTITIES"
 class_name = "CastleIdentity"
 
+[[durable_objects.bindings]]
+name = "LOBBY"
+class_name = "CastleLobby"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["CastleRoom", "CastleIdentity"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["CastleLobby"]
 
 [[ratelimits]]
 name = "REQUEST_LIMIT"
