@@ -4376,7 +4376,7 @@ function render(){
 const $=s=>document.querySelector(s);
 
 // Set the public HTTPS game server origin here for a deployed copy.
-const CASTLE_MULTIPLAYER_URL='';
+const CASTLE_MULTIPLAYER_URL='https://castle-multiplayer.kikuchiheinr.workers.dev';
 const WEB_LOCATION=typeof location==='undefined'?null:location;
 const LOOPBACK=new Set(['localhost','127.0.0.1','[::1]']);
 const normalizeRoomCode=value=>String(value||'').trim().toUpperCase();
