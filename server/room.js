@@ -9,7 +9,7 @@ const DISCONNECT_MS = 60_000;
 const COMMAND_HISTORY = 64;
 const MAX_TICKETS = 48;
 const MAX_SOCKET_MESSAGES = 30;
-const playTypes = new Set(['play', 'prep', 'agree', 'fold', 'ready']);
+const playTypes = new Set(['play', 'prep', 'defend', 'draft', 'agree', 'fold', 'ready']);
 
 const memberFor = (room, playerId) => room.members.find(member => member.id === playerId);
 const roomMissing = () => new RequestError(404, 'ROOM_NOT_FOUND', '房间不存在或已过期');
@@ -424,7 +424,7 @@ function applyRoomCommand(room, member, command, now) {
     return;
   }
   if (room.status !== 'playing' || !playTypes.has(command.type)) throw roomError('INVALID_PHASE', '当前无法执行此操作');
-  const {type, ids, extra, allIn} = command;
-  applyGameAction(room.game, member.id, {type, ids, extra, allIn});
+  const {type, ids, boardIds, pickReveal, extra, allIn} = command;
+  applyGameAction(room.game, member.id, {type, ids, boardIds, pickReveal, extra, allIn});
   finishGameMutation(room);
 }

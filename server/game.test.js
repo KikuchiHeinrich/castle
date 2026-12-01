@@ -13,7 +13,9 @@ const members = [
 ];
 const cardsById = new Map(ALL.map(card => [card.id, card]));
 const current = state => state.players[state.turn];
-const play = (ids, extra, allIn = false) => ({ type: 'play', ids, extra, allIn });
+const play = (ids, extra, allIn = false, boardIds = [], pickReveal = null) => ({
+  type: 'play', ids, boardIds, pickReveal, extra, allIn,
+});
 const action = type => ({ type });
 
 function rigHands(state, hands) {
@@ -22,6 +24,9 @@ function rigHands(state, hands) {
   state.players.forEach((p, i) => {
     p.hand = hands[i].map(id => ({ ...cardsById.get(id) }));
   });
+  state.board = [];
+  state.riverCards = [];
+  state.riverRevealed = true;
   state.deck = ALL.filter(card => !used.has(card.id)).map(card => ({ ...card }));
 }
 
@@ -49,19 +54,19 @@ test('server rules are regenerated from the browser without depending on its UI'
   assert.notEqual(generateGameSource(html.replace('if(k===1)type=1;', 'if(k===1)type=2;')), generated);
 });
 
-test('retains every original card class and ace-low straights', () => {
+test('retains every updated card class and ace-low straights', () => {
   const examples = [
-    's2', 's2 c2', 's2 s5 s7', 's2 c3 h4', 's2 c2 s5 c5', 's2 s5 s7 s10',
-    's2 c3 h4 d5', 's2 c2 h2', 's2 s3 s4', 's2 c3 h4 d5 s6', 's2 s5 s7 s10 s14',
-    's2 c2 h2 s5 c5', 's2 c2 s5 c5 s9 c9', 's2 s3 s4 s5', 's2 c3 h4 d5 s6 c7',
-    's2 s5 s7 s10 s12 s14', 's2 c2 h2 d2', 's2 c2 s3 c3 s4 c4',
-    's2 s3 s4 s5 s6', 's2 c2 h2 s5 c5 h5', 's2 c2 h2 d2 s5 c5', 's2 s3 s4 s5 s6 s7',
+    's2', 's2 s5 s7', 's2 c2', 's2 c3 h4', 's2 c2 s5 c5',
+    's2 s5 s7 s10', 's2 c3 h4 d5', 's2 c2 h2', 's2 s3 s4', 's2 c2 s5 c5 s9 c9',
+    's2 c3 h4 d5 s6', 's2 s5 s7 s10 s14', 's2 c2 h2 s5 c5', 's2 c3 h4 d5 s6 c7',
+    's2 s3 s4 s5', 's2 s5 s7 s10 s12 s14', 's2 c2 s3 c3 s4 c4', 's2 c2 h2 d2',
+    's2 c2 h2 s5 c5 h5', 's2 c2 h2 d2 s5 c5', 's2 s3 s4 s5 s6', 's2 s3 s4 s5 s6 s7',
   ];
   for (const [index, sample] of examples.entries()) {
     assert.equal(best(sample.split(' ').map(id => cardsById.get(id))).type, index + 1, sample);
   }
   const wheel = best(['s14', 'c2', 'h3', 'd4', 'c5'].map(id => cardsById.get(id)));
-  assert.equal(wheel.type, 10);
+  assert.equal(wheel.type, 11);
   assert.equal(wheel.top, 5);
 });
 
@@ -74,7 +79,12 @@ test('shuffles a complete deck without using Math.random and persists determinis
   } finally {
     Math.random = originalRandom;
   }
-  const orders = states.map(state => [...state.deck, ...state.players.flatMap(p => p.hand)].map(card => card.id));
+  const orders = states.map(state => [
+    ...state.deck,
+    ...state.board.map(s => s.card),
+    ...state.riverCards.map(r => r.card),
+    ...state.players.flatMap(p => p.hand),
+  ].map(card => card.id));
   assert(orders.every(order => order.length === 52 && new Set(order).size === 52));
   assert(new Set(orders.map(order => order.join(','))).size > 1);
 
@@ -247,7 +257,7 @@ test('settles an undercall all-in with multiple side pots and an unmatched refun
   assert.deepEqual(state.players.map(p => p.allIn), [true, true, true, false]);
 });
 
-test('applies the original showdown multiplier and royal levy only to participating opponents', () => {
+test('applies smooth showdown multiplier and royal levy only to participating warriors', () => {
   const state = createMatch(members.slice(0, 3), { chips: 100, stages: [{ from: 1, ante: 2, mult: 3 }] });
   rigHands(state, [
     ['s9', 's10', 's11', 's12', 's13', 's14'],
@@ -261,9 +271,9 @@ test('applies the original showdown multiplier and royal levy only to participat
   applyGameAction(state, a.id, action('agree'));
   applyGameAction(state, b.id, action('agree'));
   assert.equal(a.ev.type, 22);
-  assert.deepEqual(state.result.bonus, { mult: 8, levy: 10, tier: 5, badge: '×8+10' });
-  assert.equal(state.result.multPot, 52);
-  assert.deepEqual(state.players.map(p => p.chips), [160, 42, 98]);
+  assert.deepEqual(state.result.bonus, { mult: 5, levy: 5, tier: 5, badge: '×5+5' });
+  assert.equal(state.result.multPot, 29);
+  assert.deepEqual(state.players.map(p => p.chips), [137, 65, 98]);
   assertConserved(state, 300);
 });
 
@@ -325,7 +335,12 @@ for (const seats of [2, 3, 4]) {
         if (state.phase !== 'over') {
           assert.equal(state.round, round + 1);
           assert(state.players.every(p => p.out || p.hand.length === 6));
-          const remainingCards = [...state.deck, ...state.players.flatMap(p => p.hand)];
+          const remainingCards = [
+            ...state.deck,
+            ...state.board.map(s => s.card),
+            ...state.riverCards.map(r => r.card),
+            ...state.players.flatMap(p => p.hand),
+          ];
           assert.equal(new Set(remainingCards.map(card => card.id)).size, 52);
         }
       }
@@ -337,3 +352,177 @@ for (const seats of [2, 3, 4]) {
     assert.equal(last.stats.knockouts, seats - 1);
   });
 }
+
+test('copies shared vanguard cards across players, enforces 6-card manual limit, and requires >= 1 private card', () => {
+  const state = createMatch(members.slice(0, 2), { chips: 30, vanguard: 1, river: 0, stages: [{ from: 1, ante: 1, mult: 2 }] });
+  const [a, b] = state.players;
+  const boardId = state.board[0].id;
+  rejectUnchanged(state, a.id, play([], 0, false, [boardId]));
+  rejectUnchanged(state, a.id, play(a.hand.map(c => c.id), 12, false, [boardId]));
+  applyGameAction(state, a.id, play(a.hand.slice(0, 5).map(c => c.id), 12, false, [boardId]));
+  assert.equal(a.field.length, 6);
+  assert.equal(a.bet, 12);
+  assert.deepEqual(state.board[0].users, [a.id]);
+  applyGameAction(state, b.id, play(b.hand.slice(0, 5).map(c => c.id), 12, false, [boardId]));
+  assert.deepEqual(state.board[0].users, [a.id, b.id]);
+  assert.equal(b.field.length, 6);
+  assert.notEqual(a.field.at(-1), b.field.at(-1));
+  rejectUnchanged(state, a.id, play([], 0, false, [boardId]));
+  assertConserved(state, 60);
+});
+
+test('auto-attaches revealed river cards to all non-folded fields beyond 6 without raising cap', () => {
+  const state = createMatch(members.slice(0, 2), { chips: 30, vanguard: 0, river: 2, stages: [{ from: 1, ante: 1, mult: 1 }] });
+  const [a, b] = state.players;
+  const viewBefore = playerView(state, a.id);
+  assert(!Object.hasOwn(viewBefore, 'riverCards'));
+  assert.equal(viewBefore.riverRevealed, false);
+  assert.equal(viewBefore.riverCount, 2);
+  assert.equal(viewBefore.board.length, 0);
+
+  applyGameAction(state, a.id, play(a.hand.map(c => c.id), 6));
+  applyGameAction(state, b.id, play(b.hand.map(c => c.id), 6));
+  applyGameAction(state, a.id, action('agree'));
+  applyGameAction(state, b.id, action('agree'));
+
+  assert.equal(state.phase, 'bet');
+  assert.equal(state.riverRevealed, true);
+  assert.equal(state.board.length, 2);
+  assert.equal(a.field.length, 8);
+  assert.equal(b.field.length, 8);
+  assert(state.board.every(sl => sl.source === 'river' && sl.users.length === 2));
+  assert.equal(a.agreed, false);
+  assert.equal(b.agreed, false);
+  rejectUnchanged(state, a.id, play([], 1));
+  rejectUnchanged(state, a.id, play([], 0, false, [state.board[0].id]));
+  applyGameAction(state, a.id, action('agree'));
+  applyGameAction(state, b.id, action('agree'));
+  assert.equal(state.phase, 'result');
+  assert.equal(a.ev.junk, 8 - a.ev.cards.length);
+  assert.equal(b.ev.junk, 8 - b.ev.cards.length);
+  assertConserved(state, 60);
+});
+
+test('graduated reveals allow picking middle card on 6-card play and show keptCount', () => {
+  const state = createMatch(members.slice(0, 3), { chips: 30, vanguard: 0, river: 0, stages: [{ from: 1, ante: 1, mult: 1 }] });
+  rigHands(state, [
+    ['s2', 's5', 's7', 's9', 's11', 's14'],
+    ['c2', 'c4', 'c6', 'c8', 'c10', 'c12'],
+    ['d2', 'd4', 'd6', 'd8', 'd10', 'd12'],
+  ]);
+  const [a, b, c] = state.players;
+  applyGameAction(state, a.id, play(['s2', 's5', 's7', 's9', 's11', 's14'], 1, false, [], 's7'));
+  const viewB = playerView(state, b.id);
+  const visA = viewB.players.find(p => p.id === a.id);
+  assert.deepEqual(visA.batches[0].reveals, ['s14', 's7', 's2']);
+  const revealedIds = visA.field.filter(card => !card.hidden).map(card => card.id).sort();
+  assert.deepEqual(revealedIds, ['s14', 's2', 's7'].sort());
+  applyGameAction(state, b.id, action('fold'));
+  applyGameAction(state, c.id, action('fold'));
+  applyGameAction(state, a.id, action('ready'));
+  applyGameAction(state, b.id, action('ready'));
+  applyGameAction(state, c.id, action('ready'));
+  assert.equal(state.round, 2);
+  const r2View = playerView(state, a.id);
+  assert.equal(r2View.players.find(p => p.id === b.id).keptCount, 6);
+  assert.equal(r2View.players.find(p => p.id === a.id).keptCount, 0);
+  assertConserved(state, 90);
+});
+
+test('defense is disabled in 2P, settles dual-pool & multiplier immunity in 3P, and supports All-Defend Option B', () => {
+  const s2 = createMatch(members.slice(0, 2), { chips: 30, vanguard: 0, river: 0 });
+  rejectUnchanged(s2, s2.players[0].id, { type: 'defend', ids: [s2.players[0].hand[0].id] });
+
+  const s3 = createMatch(members.slice(0, 3), { chips: 30, vanguard: 0, river: 0, stages: [{ from: 1, ante: 1, mult: 1 }] });
+  rigHands(s3, [
+    ['s9', 's10', 's11', 's12', 's13', 's14'],
+    ['c9', 'c10', 'c11', 'c12', 'c13', 'c14'],
+    ['d2', 'h4', 's7', 'c3', 'd6', 'h8'],
+  ]);
+  const [a, b, c] = s3.players;
+  applyGameAction(s3, a.id, { type: 'defend', ids: a.hand.map(x => x.id) });
+  assert.equal(a.defending, true);
+  assert.equal(a.defFee, 6);
+  applyGameAction(s3, b.id, play(b.hand.map(x => x.id), 5));
+  applyGameAction(s3, c.id, play(c.hand.map(x => x.id), 5));
+  applyGameAction(s3, b.id, action('agree'));
+  applyGameAction(s3, c.id, action('agree'));
+  assert.equal(s3.phase, 'result');
+  assert.equal(s3.result.taxWinner, a.id);
+  assert.equal(s3.result.betWinner, b.id);
+  assert.equal(a.extraPaid, 0);
+  assert.equal(a.chips, 32);
+  assert.equal(b.chips, 58);
+  assert.equal(c.chips, 0);
+  assertConserved(s3, 90);
+
+  const sAll = createMatch(members.slice(0, 3), { chips: 30, vanguard: 0, river: 0, stages: [{ from: 1, ante: 1, mult: 1 }] });
+  rigHands(sAll, [
+    ['s14', 's13', 'c2', 'c4', 'c6', 'c8'],
+    ['d3', 'd5', 'd7', 'd9', 'd11', 'd13'],
+    ['h2', 'h4', 'h6', 'h8', 'h10', 'h12'],
+  ]);
+  const [da, db, dc] = sAll.players;
+  applyGameAction(sAll, da.id, { type: 'defend', ids: ['s14'] });
+  applyGameAction(sAll, db.id, { type: 'defend', ids: db.hand.slice(0, 5).map(x => x.id) });
+  applyGameAction(sAll, dc.id, { type: 'defend', ids: ['h2', 'h4'] });
+  assert.equal(sAll.phase, 'result');
+  assert.equal(sAll.result.allDefend, true);
+  assert.equal(sAll.result.winner, db.id);
+  assert.equal(da.chips, 28);
+  assert.equal(dc.chips, 27);
+  assert.equal(db.chips, 35);
+  assertConserved(sAll, 90);
+});
+
+test('blood draft adds face-up temp cards to hand (purged if unplayed), plays within 6-card cap, and triggers fold bounty', () => {
+  const state = createMatch(members.slice(0, 3), { chips: 30, vanguard: 0, river: 0, stages: [{ from: 1, ante: 1, mult: 2 }] });
+  rigHands(state, [
+    ['s14', 'c14', 'h14', 's9', 'c9', 'h2'],
+    ['d2', 'c3', 'h4', 'd5', 'c7', 'h8'],
+    ['d3', 's4', 'd6', 's7', 'd8', 'c10'],
+  ]);
+  const [a, b, c] = state.players;
+  const pickLast = id => {
+    const idx = state.deck.findIndex(x => x.id === id);
+    const [card] = state.deck.splice(idx, 1);
+    state.deck.push(card);
+  };
+  pickLast('d10');
+  pickLast('h5');
+  applyGameAction(state, a.id, play(['s14', 'c14', 'h14', 's9', 'c9'], 2));
+  applyGameAction(state, b.id, play(['d2'], 2));
+  applyGameAction(state, c.id, action('fold'));
+  applyGameAction(state, a.id, action('draft'));
+  assert.equal(state.turn, 0);
+  assert.equal(a.drafts, 1);
+  assert.equal(a.draftCost, 4);
+  assert.equal(a.field.length, 5);
+  assert.equal(a.hand.filter(card => card.temp).length, 1);
+  const visHand1 = playerView(state, b.id).players.find(p => p.id === a.id).hand;
+  assert.equal(visHand1.filter(card => card.revealedHand && !card.hidden).length, 1);
+  assert.equal(visHand1.filter(card => card.hidden).length, 1);
+  applyGameAction(state, a.id, action('draft'));
+  assert.equal(state.turn, 0);
+  assert.equal(a.drafts, 2);
+  rejectUnchanged(state, a.id, action('draft'));
+  applyGameAction(state, a.id, play(['d10'], 10));
+  assert.equal(a.field.length, 6);
+  assert.equal(a.bet, 12);
+  assert.equal(a.field.at(-1).temp, undefined);
+  applyGameAction(state, b.id, action('fold'));
+  assert.equal(state.phase, 'result');
+  assert.equal(state.result.mode, 'fold');
+  assert.equal(state.result.flexShow, true);
+  assert.equal(state.result.fleeBounty, 1);
+  assert.equal(state.result.flexPot, 2);
+  assert.equal(playerView(state, b.id).players.find(p => p.id === a.id).ev.type, 13);
+  assertConserved(state, 90);
+  applyGameAction(state, a.id, action('ready'));
+  applyGameAction(state, b.id, action('ready'));
+  applyGameAction(state, c.id, action('ready'));
+  assert.equal(state.round, 2);
+  assert.equal(a.keptCount, 1);
+  assert(a.hand.every(card => !card.temp));
+  assertConserved(state, 90);
+});

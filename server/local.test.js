@@ -365,3 +365,66 @@ test('real-time public lobby streams open rooms accurately without leaking priva
   s1.socket.close();
   s2.socket.close();
 });
+
+test('multiplayer websocket flow supports vanguard claiming, river flip, and blood draft', async t => {
+  const dataDirectory = await mkdtemp(join(tmpdir(), 'castle-v9-ws-'));
+  const server = await startLocalServer({port: 0, dataDirectory});
+  t.after(async () => {
+    await server.close();
+    await rm(dataDirectory, {recursive: true, force: true});
+  });
+
+  const [p1, p2] = await Promise.all([guest(server, '甲'), guest(server, '乙')]);
+  const created = await post(server, '/rooms', {config: {
+    capacity: 2, chips: 30, vanguard: 1, river: 1, stages: [{from: 1, ante: 1, mult: 1}],
+  }}, p1);
+  assert.equal(created.status, 200);
+  const {code} = created.data;
+  const s1 = connect(server, code, await ticket(server, code, p1));
+  await roomState(s1, state => state.room.members.length === 1);
+  const s2 = connect(server, code, await ticket(server, code, p2));
+  await roomState(s1, state => state.room.members.length === 2);
+
+  assert.equal((await command(s1, 'r1', 'ready', {ready: true})).type, 'ack');
+  await roomState(s2, state => state.room.members[0].ready);
+  assert.equal((await command(s2, 'r2', 'ready', {ready: true})).type, 'ack');
+  await roomState(s1, state => state.room.members.every(m => m.ready));
+  assert.equal((await command(s1, 'go', 'start')).type, 'ack');
+
+  const st1 = await roomState(s1, state => state.game?.phase === 'bet');
+  await roomState(s2, state => state.game?.phase === 'bet');
+  assert.equal(st1.game.board.length, 1);
+  assert.equal(st1.game.riverRevealed, false);
+
+  const vgId = st1.game.board[0].id;
+  const h1 = st1.game.players.find(p => p.id === st1.you).hand;
+  assert.equal((await command(s1, 'p1-play', 'play', {
+    ids: [h1[0].id], boardIds: [vgId], extra: 1, allIn: false,
+  })).type, 'ack');
+  const st2 = await roomState(s2, state => state.game?.board?.[0]?.users?.includes(p1.profile.id) && state.game?.players[state.game.turn]?.id === state.you);
+  assert.deepEqual(st2.game.board[0].users, [p1.profile.id]);
+
+  const h2 = st2.game.players.find(p => p.id === st2.you).hand;
+  assert.equal((await command(s2, 'p2-play', 'play', {
+    ids: [h2[0].id], boardIds: [vgId], extra: 1, allIn: false,
+  })).type, 'ack');
+  const s1Turn2 = s1.messageCount;
+  await roomState(s1, state => state.game?.board?.[0]?.users?.includes(p2.profile.id) && state.game?.players[state.game.turn]?.id === state.you);
+  assert.equal((await command(s1, 'p1-agree', 'agree')).type, 'ack');
+  await roomState(s2, state => state.game?.players.find(p => p.id === p1.profile.id)?.agreed && state.game?.players[state.game.turn]?.id === state.you);
+  assert.equal((await command(s2, 'p2-agree', 'agree')).type, 'ack');
+
+  const flipped = await roomState(s1, state => state.game?.riverRevealed === true);
+  assert.equal(flipped.game.board.length, 2);
+  assert.equal(flipped.game.players.find(p => p.id === p1.profile.id).field.length, 3);
+  assert.equal(flipped.game.players[flipped.game.turn].id, flipped.you);
+  assert(s1Turn2 >= 0);
+  assert.equal((await command(s1, 'p1-draft', 'draft')).type, 'ack');
+  const afterDraft = await roomState(s2, state => state.game?.players.find(p => p.id === p1.profile.id)?.drafts === 1);
+  const p1SeenByP2 = afterDraft.game.players.find(p => p.id === p1.profile.id);
+  assert.equal(p1SeenByP2.draftCost, 2);
+  assert(p1SeenByP2.hand.some(c => c.revealedHand && !c.hidden));
+
+  s1.socket.close();
+  s2.socket.close();
+});

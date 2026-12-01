@@ -6,10 +6,12 @@ function roomConfig(value = {}) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new RequestError(400, 'INVALID_CONFIG', '房间牌局设置有误');
   }
-  const {capacity = 4, chips = 30, stages = DEFAULT_STAGES()} = value;
+  const {capacity = 4, chips = 30, stages = DEFAULT_STAGES(), vanguard = 1, river = 1} = value;
   const isPublic = value.public === undefined ? true : value.public;
   const ranges = Number.isInteger(capacity) && capacity >= 2 && capacity <= 4
     && Number.isInteger(chips) && chips >= 8 && chips <= 200
+    && Number.isInteger(vanguard) && vanguard >= 0 && vanguard <= 2
+    && Number.isInteger(river) && river >= 0 && river <= 2
     && typeof isPublic === 'boolean';
   const validStages = Array.isArray(stages) && stages.length >= 1 && stages.length <= 3
     && stages.every((stage, index) => stage && Number.isInteger(stage.from) && stage.from >= 1 && stage.from <= 50
@@ -17,7 +19,10 @@ function roomConfig(value = {}) {
       && Number.isInteger(stage.ante) && stage.ante >= 1 && stage.ante <= 10
       && Number.isInteger(stage.mult) && stage.mult >= 1 && stage.mult <= 3);
   if (!ranges || !validStages) throw new RequestError(400, 'INVALID_CONFIG', '房间牌局设置有误');
-  return {capacity, chips, public: isPublic, stages: stages.map(({from, ante, mult}) => ({from, ante, mult}))};
+  return {
+    capacity, chips, public: isPublic, vanguard, river,
+    stages: stages.map(({from, ante, mult}) => ({from, ante, mult})),
+  };
 }
 
 export function lobbySocketRoute(request, origins) {

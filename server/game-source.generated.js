@@ -2,7 +2,7 @@
 const SUITS={s:{g:'♠',w:4,red:false,n:'黑桃'},c:{g:'♣',w:3,red:false,n:'梅花'},h:{g:'♥',w:2,red:true,n:'红桃'},d:{g:'♦',w:1,red:true,n:'方片'}};
 const RL={11:'J',12:'Q',13:'K',14:'A'};
 const rl=r=>RL[r]||String(r);
-const STRAIGHTISH=new Set([4,7,9,10,14,15,18,19,22]);
+const STRAIGHTISH=new Set([4,7,9,11,14,15,17,21,22]);
 const ALL=[];for(const s of ['s','c','h','d'])for(let r=2;r<=14;r++)ALL.push({id:s+r,r,s});
 function straightTop(rs){
   const n=rs.length,a=[...rs].sort((x,y)=>x-y);
@@ -18,18 +18,18 @@ function classify(cs){
   const st=(distinct.length===k&&k>=3)?straightTop(distinct):0;
   let type=0,top=Math.max(...distinct);
   if(k===1)type=1;
-  else if(k===2){if(counts==='2')type=2;}
-  else if(k===3){if(flush&&st)type=9;else if(counts==='3')type=8;else if(st)type=4;else if(flush)type=3;}
-  else if(k===4){if(flush&&st)type=14;else if(counts==='4')type=17;else if(st)type=7;else if(flush)type=6;else if(counts==='22')type=5;}
-  else if(k===5){if(flush&&st)type=19;else if(counts==='32')type=12;else if(flush)type=11;else if(st)type=10;}
+  else if(k===2){if(counts==='2')type=3;}
+  else if(k===3){if(flush&&st)type=9;else if(counts==='3')type=8;else if(st)type=4;else if(flush)type=2;}
+  else if(k===4){if(flush&&st)type=15;else if(counts==='4')type=18;else if(st)type=7;else if(flush)type=6;else if(counts==='22')type=5;}
+  else if(k===5){if(flush&&st)type=21;else if(counts==='32')type=13;else if(flush)type=12;else if(st)type=11;}
   else if(k===6){
-    if(flush&&st)type=22;else if(counts==='42')type=21;else if(counts==='33')type=20;
-    else if(counts==='222'){const t=straightTop(distinct);if(t){type=18;top=t;}else type=13;}
-    else if(flush)type=16;else if(st)type=15;
+    if(flush&&st)type=22;else if(counts==='42')type=20;else if(counts==='33')type=19;
+    else if(counts==='222'){const t=straightTop(distinct);if(t){type=17;top=t;}else type=10;}
+    else if(flush)type=16;else if(st)type=14;
   }
-  if(type&&STRAIGHTISH.has(type)&&type!==18)top=st;
+  if(type&&STRAIGHTISH.has(type)&&type!==17)top=st;
   const topSuit=type?Math.max(...cs.filter(c=>c.r===top).map(c=>SUITS[c.s].w)):0;
-  return{type,top,topSuit,k,cards:cs};
+  return{type,top,topSuit,k,cards:[...cs]};
 }
 function cmpEv(a,b){
   if(a.type!==b.type)return a.type-b.type;
@@ -40,22 +40,27 @@ function cmpEv(a,b){
 function decider(a,b){if(a.type!==b.type)return 1;if(a.junk!==b.junk)return 2;if(a.top!==b.top)return 3;return 4;}
 function best(cards){
   const n=cards.length;if(!n)return null;let bst=null;
-  for(let m=1;m<(1<<n);m++){
-    const sub=[];for(let i=0;i<n;i++)if(m>>i&1)sub.push(cards[i]);
-    const c=classify(sub);if(!c.type)continue;c.junk=n-sub.length;
-    if(!bst||cmpEv(c,bst)>0)bst=c;
+  const maxK=Math.min(6,n),sub=[];
+  function walk(idx){
+    if(sub.length){
+      const c=classify(sub);
+      if(c.type){c.junk=n-sub.length;if(!bst||cmpEv(c,bst)>0)bst=c;}
+    }
+    if(sub.length===maxK)return;
+    for(let i=idx;i<n;i++){sub.push(cards[i]);walk(i+1);sub.pop();}
   }
+  walk(0);
   return bst;
 }
 const byRank=(a,b)=>b.r-a.r||SUITS[b.s].w-SUITS[a.s].w;
 const DEFAULT_STAGES=()=>[{from:1,ante:1,mult:1},{from:7,ante:2,mult:2},{from:13,ante:3,mult:3}];
 function handBonus(t){
   if(t<=5)return{mult:1,levy:0,tier:0,badge:''};
-  if(t<=10)return{mult:2,levy:0,tier:1,badge:'×2'};
-  if(t<=14)return{mult:4,levy:0,tier:2,badge:'×4'};
-  if(t<=18)return{mult:8,levy:0,tier:3,badge:'×8'};
-  if(t<=20)return{mult:8,levy:6,tier:4,badge:'×8+6'};
-  return{mult:8,levy:10,tier:5,badge:'×8+10'};
+  if(t<=10)return{mult:1.5,levy:0,tier:1,badge:'×1.5'};
+  if(t<=14)return{mult:2,levy:0,tier:2,badge:'×2'};
+  if(t<=18)return{mult:3,levy:0,tier:3,badge:'×3'};
+  if(t<=20)return{mult:4,levy:3,tier:4,badge:'×4+3'};
+  return{mult:5,levy:5,tier:5,badge:'×5+5'};
 }
 function stageOf(round,stages){
   const list=stages||DEFAULT_STAGES();
@@ -65,89 +70,236 @@ function stageOf(round,stages){
   const s=list[idx];
   return{idx:idx+1,roman:rom[idx]||'I',ante:s.ante,mult:s.mult};
 }
-function revealOf(cards){return cards.length>=2?[...cards].sort(byRank)[0].id:null;}
+function revealOf(cards,pickId=null){
+  const s=[...cards].sort(byRank),n=s.length;
+  if(n<2)return[];
+  if(n<=3)return[s[0].id];
+  if(n<=5)return[s[0].id,s[n-1].id];
+  const mid=s.slice(1,n-1).find(c=>c.id===pickId)||s[1];
+  return[s[0].id,mid.id,s[n-1].id];
+}
 function cardTxt(c){return SUITS[c.s].g+rl(c.r);}
-
-export { ALL, DEFAULT_STAGES, best, cardTxt, cmpEv, decider };
-
-export function startRoundRules(G, al, shuffle) {
-  G.round++;G.pot=0;G.result=null;G.phase='bet';
-  const st=stageOf(G.round,G.stages);
-  G.stage=st.idx;G.stageRoman=st.roman;G.ante=st.ante;G.mult=st.mult;
+function nonRiverCount(p){
+  return(p.batches||[]).reduce((n,b)=>n+(b.kind==='river'?0:b.cards.length),0);
+}
+function startRoundRules(g,al,shuffleFn){
+  g.round++;g.pot=0;g.result=null;g.phase='bet';
+  const st=stageOf(g.round,g.stages);
+  g.stage=st.idx;g.stageRoman=st.roman;g.ante=st.ante;g.mult=st.mult;
+  g.vanguardCfg=Math.max(0,Math.min(2,g.vanguardCfg??1));
+  g.riverCfg=Math.max(0,Math.min(2,g.riverCfg??1));
+  g.roundLivingCount=al.length;
+  al.forEach(p=>{p.hand=p.hand.filter(c=>!c.temp);});
   const used=new Set(al.flatMap(p=>p.hand.map(c=>c.id)));
-  const deck=shuffle(ALL.filter(c=>!used.has(c.id)));
-  G.deck=deck;
+  const deck=shuffleFn(ALL.filter(c=>!used.has(c.id)));
+  g.deck=deck;
   al.forEach(p=>{
+    p.keptCount=p.hand.length;
     while(p.hand.length<6)p.hand.push(deck.pop());
-    p.field=[];p.batches=[];p.bet=0;p.prepCost=0;p.prepped=false;p.extraPaid=0;p.allIn=false;p.refund=0;p.sideWin=0;
+    p.field=[];p.batches=[];p.privCount=0;p.bet=0;p.prepCost=0;p.draftCost=0;p.drafts=0;p.defFee=0;
+    p.prepped=false;p.defending=false;p.extraPaid=0;p.fleePaid=0;p.allIn=false;p.refund=0;p.sideWin=0;
     p.folded=false;p.agreed=false;p.ready=false;p.raises=0;p.start=p.chips;
-    const a=Math.min(G.ante,p.chips);p.chips-=a;p.paid=a;G.pot+=a;
+    const a=Math.min(g.ante,p.chips);p.chips-=a;p.paid=a;g.pot+=a;
   });
-  G.turn=G.players.indexOf(al[(G.round-1)%al.length]);
-}
-
-function clearAgreed(G){G.players.forEach(p=>{if(!p.allIn)p.agreed=false;});}
-
-export function playTerms(G, p, cards, extra, isAllIn, mb) {
-  const cnt=p.field.length+cards.length,cap=cnt*G.mult,need=Math.max(0,mb-p.bet);
-  const normalOk=extra>=need&&extra<=p.chips&&p.bet+extra<=cap&&(cards.length>0||extra>0);
-  const allInOk=isAllIn&&extra===p.chips&&p.bet+extra<=cap&&(p.bet+extra<mb||(p.chips===0&&cards.length>0));
-  if(cnt===0||(!normalOk&&!allInOk))return false;
-  const raised=p.bet+extra>mb;
-  return { allInOk, raised };
-}
-
-export function commitPlay(G, p, cards, addIds, extra, { allInOk, raised }) {
-  if (cards.length) {
-    p.hand=p.hand.filter(c=>!addIds.includes(c.id));
-    const sorted=[...cards].sort(byRank);
-    p.field.push(...cards);
-    p.batches.push({cards:sorted,reveal:revealOf(cards)});
-    clearAgreed(G);
+  g.board=[];
+  for(let i=0;i<g.vanguardCfg&&deck.length;i++){
+    const c=deck.pop();
+    g.board.push({id:c.id,card:c,source:'vanguard',users:[]});
   }
-  p.chips-=extra;p.bet+=extra;G.pot+=extra;
-  if(raised){clearAgreed(G);p.raises++;}
+  g.riverCards=[];
+  for(let i=0;i<g.riverCfg&&deck.length;i++){
+    const c=deck.pop();
+    g.riverCards.push({id:c.id,card:c});
+  }
+  g.riverRevealed=g.riverCards.length===0;
+  const starterIdx=g.players.indexOf(al[(g.round-1)%al.length]);
+  g.roundStarter=starterIdx;
+  g.turn=starterIdx;
+  return st;
+}
+function flipRiverRules(g){
+  if(g.riverRevealed||!g.riverCards||!g.riverCards.length)return[];
+  const flipped=[];
+  const recipients=g.players.filter(p=>!p.out&&!p.folded);
+  const userIds=recipients.map(p=>p.id);
+  for(const r of g.riverCards){
+    const slot={id:r.card.id,card:r.card,source:'river',users:[...userIds]};
+    g.board.push(slot);
+    flipped.push(slot);
+    for(const p of recipients){
+      const copy={...r.card};
+      p.field.push(copy);
+      p.batches.push({cards:[copy],reveals:[copy.id],reveal:copy.id,kind:'river',source:'river'});
+    }
+  }
+  g.riverRevealed=true;
+  clearAgreed(g);
+  return flipped;
+}
+function playTerms(g,p,cards,bSlots,extra,isAllIn,mb){
+  if((p.privCount||0)+cards.length<1)return false;
+  const added=cards.length+(bSlots?bSlots.length:0);
+  const manualCnt=nonRiverCount(p)+added;
+  if(manualCnt<=0||manualCnt>6)return false;
+  const cap=manualCnt*g.mult,need=Math.max(0,mb-p.bet);
+  const normalOk=extra>=need&&extra<=p.chips&&p.bet+extra<=cap&&(added>0||extra>0);
+  const allInOk=isAllIn&&extra===p.chips&&p.bet+extra<=cap&&(p.bet+extra<mb||(p.chips===0&&added>0));
+  if(!normalOk&&!allInOk)return false;
+  const raised=p.bet+extra>mb;
+  return{allInOk,raised};
+}
+function commitPlay(g,p,cards,bSlots,addIds,extra,{allInOk,raised},pickReveal=null){
+  if(cards.length){
+    p.hand=p.hand.filter(c=>!addIds.includes(c.id));
+    const played=cards.map(({id,r,s})=>({id,r,s}));
+    const sorted=[...played].sort(byRank);
+    const reveals=revealOf(played,pickReveal);
+    p.field.push(...played);
+    p.privCount=(p.privCount||0)+played.length;
+    p.batches.push({cards:sorted,reveals,reveal:reveals[0]||null,kind:'hand'});
+    clearAgreed(g);
+  }
+  if(bSlots&&bSlots.length){
+    for(const sl of bSlots){
+      if(!sl.users.includes(p.id))sl.users.push(p.id);
+      const copy={...sl.card};
+      p.field.push(copy);
+      p.batches.push({cards:[copy],reveals:[copy.id],reveal:copy.id,kind:'board',source:sl.source});
+    }
+    clearAgreed(g);
+  }
+  p.chips-=extra;p.bet+=extra;g.pot+=extra;
+  if(raised){clearAgreed(g);p.raises++;}
   if(allInOk||p.chips===0){p.allIn=true;p.agreed=true;}
 }
-
-export function execPrep(G,p,dropIds,log){
-  if(!G||G.phase!=='bet'||G.players[G.turn]!==p||p.field.length>0||p.prepped)return null;
+function execPrep(g,p,dropIds,logFn){
+  if(!g||g.phase!=='bet'||g.players[g.turn]!==p||p.field.length>0||p.prepped||p.defending||p.folded||p.out)return null;
   const uniq=[...new Set(dropIds)].filter(id=>p.hand.some(c=>c.id===id));
   if(uniq.length!==1&&uniq.length!==2)return null;
   const cost=uniq.length===2?1:0;
-  if(p.chips<cost||!G.deck||G.deck.length<uniq.length)return null;
-  if(cost>0){p.chips-=cost;p.prepCost=(p.prepCost||0)+cost;G.pot+=cost;}
+  if(p.chips<cost||!g.deck||g.deck.length<uniq.length)return null;
+  if(cost>0){p.chips-=cost;p.prepCost=(p.prepCost||0)+cost;g.pot+=cost;}
   p.hand=p.hand.filter(c=>!uniq.includes(c.id));
   const drawn=[];
-  for(let i=0;i<uniq.length;i++){const nc=G.deck.pop();p.hand.push(nc);drawn.push(nc);}
+  for(let i=0;i<uniq.length;i++){const nc=g.deck.pop();p.hand.push(nc);drawn.push(nc);}
   p.prepped=true;
-  log(p.name,`整备 ×${uniq.length}`+(cost?'（花 1）':''));
+  if(logFn)logFn(p.name,`整备 ×${uniq.length}`+(cost?'（花 1）':''));
   return{drawn,cost};
 }
-
-export function settleChips(G, winner, mode, rows) {
-  const basePot = G.pot;
-  const bonus=(mode==='show'&&winner.ev)?handBonus(winner.ev.type):{mult:1,levy:0,tier:0,badge:''};
-  const wBet=winner.bet;
-  let mainPot=0;
-  const rem=Object.create(null);
-  G.players.forEach(p=>{
+function execDefend(g,p,handIds,boardIds,pickReveal,logFn){
+  if(!g||g.phase!=='bet'||g.players[g.turn]!==p||(g.roundLivingCount||0)<3||p.field.length>0||p.defending||p.folded||p.out)return null;
+  const hUniq=[...new Set(handIds||[])];
+  if(hUniq.length<1||hUniq.length>6)return null;
+  const hCards=hUniq.map(id=>p.hand.find(c=>c.id===id));
+  if(hCards.some(c=>!c))return null;
+  const bUniq=[...new Set(boardIds||[])];
+  if(hCards.length+bUniq.length>6)return null;
+  const bSlots=bUniq.map(id=>g.board.find(sl=>sl.id===id&&sl.source==='vanguard'&&!sl.users.includes(p.id)));
+  if(bSlots.some(sl=>!sl))return null;
+  p.hand=p.hand.filter(c=>!hUniq.includes(c.id));
+  const played=hCards.map(({id,r,s})=>({id,r,s}));
+  const sorted=[...played].sort(byRank);
+  const reveals=revealOf(played,pickReveal);
+  p.field.push(...played);
+  p.privCount=(p.privCount||0)+played.length;
+  p.batches.push({cards:sorted,reveals,reveal:reveals[0]||null,kind:'hand'});
+  for(const sl of bSlots){
+    if(!sl.users.includes(p.id))sl.users.push(p.id);
+    const copy={...sl.card};
+    p.field.push(copy);
+    p.batches.push({cards:[copy],reveals:[copy.id],reveal:copy.id,kind:'board',source:sl.source});
+  }
+  const fee=Math.min(p.chips,p.field.length);
+  p.chips-=fee;p.defFee=fee;g.pot+=fee;
+  p.defending=true;p.agreed=true;
+  const revTxt=reveals.length?reveals.map(id=>cardTxt(played.find(c=>c.id===id))).join(' '):'暗扣';
+  const claimTxt=bSlots.length?` + 援军 ${bSlots.map(sl=>cardTxt(sl.card)).join(' ')}`:'';
+  if(logFn)logFn(p.name,`防守 ${played.length} 张（${revTxt}${claimTxt}）`+(fee?`，守城费 ${fee}`:''));
+  return{fee,hCards:played,bSlots,reveals};
+}
+function execDraft(g,p,logFn){
+  if(!g||g.phase!=='bet'||g.players[g.turn]!==p||p.out||p.folded||p.defending||p.field.length<=0||nonRiverCount(p)>=6||(p.drafts||0)>=2)return null;
+  const cost=2*g.mult;
+  if(p.chips<cost||!g.deck||g.deck.length<1)return null;
+  p.chips-=cost;p.draftCost=(p.draftCost||0)+cost;g.pot+=cost;p.drafts=(p.drafts||0)+1;
+  const card={...g.deck.pop(),temp:true,revealedHand:true};
+  p.hand.push(card);
+  clearAgreed(g);
+  if(logFn)logFn(p.name,`血战征召 <em>${cardTxt(card)}</em> 入临时手牌（花 ${cost}）`);
+  return{card,cost};
+}
+function settleChips(g,mode){
+  const basePot=g.pot;
+  let taxPot=0,betPot=0,lostDefFees=0;
+  g.players.forEach(p=>{
     if(p.out)return;
-    p.extraPaid=0;p.refund=0;p.sideWin=0;
-    if(p.folded){
-      mainPot+=p.paid+(p.prepCost||0)+p.bet;
-    }else{
-      mainPot+=p.paid+(p.prepCost||0)+Math.min(p.bet,wBet);
-      rem[p.id]=Math.max(0,p.bet-wBet);
-    }
+    p.extraPaid=0;p.fleePaid=0;p.refund=0;p.sideWin=0;
+    taxPot+=(p.paid||0)+(p.prepCost||0)+(p.draftCost||0);
+    betPot+=p.bet||0;
   });
-  const sidePlayers=rows.filter(p=>!p.folded&&p!==winner);
-  for(const r of sidePlayers){
+  const lv=g.players.filter(p=>!p.out&&!p.folded);
+  const warriors=lv.filter(p=>!p.defending);
+  const defenders=lv.filter(p=>p.defending);
+  if(mode==='fold'){
+    const winner=lv[0];
+    winner.ev=winner.field.length?best(winner.field):null;
+    const rows=[winner,...g.players.filter(p=>!p.out&&p!==winner)];
+    const mainPot=basePot;
+    winner.chips+=mainPot;
+    let flexShow=false,fleeBounty=0,flexPot=0;
+    if(winner.ev&&winner.ev.type>=11){
+      fleeBounty=winner.ev.type<=14?1:winner.ev.type<=18?2:3;
+      flexShow=true;
+      for(const q of g.players){
+        if(q.out||q===winner)continue;
+        const take=Math.min(q.chips,fleeBounty);
+        q.chips-=take;q.fleePaid=take;winner.chips+=take;flexPot+=take;
+      }
+    }
+    const pot=basePot+flexPot;
+    g.pot=pot;
+    g.players.forEach(p=>{if(p.out)return;p.delta=p.chips-p.start;p.ready=false;});
+    return{mode:'fold',allDefend:false,winner,taxWinner:winner,betWinner:winner,second:null,step:0,rows,
+      pot,basePot,mainPot,taxPot,betPot,multPot:0,flexPot,fleeBounty,flexShow,
+      bonus:{mult:1,levy:0,tier:0,badge:''}};
+  }
+  for(const p of lv)p.ev=best(p.field);
+  lv.sort((a,b)=>cmpEv(b.ev,a.ev));
+  warriors.sort((a,b)=>cmpEv(b.ev,a.ev));
+  const overallWinner=lv[0],overallSecond=lv[1]||null;
+  const step=overallSecond?decider(overallWinner.ev,overallSecond.ev):0;
+  const rows=[...lv,...g.players.filter(p=>!p.out&&p.folded)];
+  for(const d of defenders){
+    if(d===overallWinner)d.refund+=d.defFee||0;
+    else lostDefFees+=d.defFee||0;
+  }
+  if(warriors.length===0){
+    overallWinner.chips+=taxPot+betPot+lostDefFees;
+    g.players.forEach(p=>{if(p.out)return;p.chips+=p.sideWin+p.refund;p.delta=p.chips-p.start;p.ready=false;});
+    g.pot=basePot;
+    return{mode:'show',allDefend:true,winner:overallWinner,taxWinner:overallWinner,betWinner:null,
+      second:overallSecond,step,rows,pot:basePot,basePot,mainPot:taxPot+betPot+lostDefFees,
+      taxPot,betPot,multPot:0,flexPot:0,fleeBounty:0,flexShow:false,
+      bonus:{mult:1,levy:0,tier:0,badge:''}};
+  }
+  const betWinner=warriors[0];
+  const taxWinner=overallWinner;
+  taxWinner.chips+=taxPot;
+  const wBet=betWinner.bet;
+  let betMain=0;
+  const rem=Object.create(null);
+  g.players.forEach(p=>{
+    if(p.out)return;
+    if(p.folded)betMain+=p.bet||0;
+    else if(!p.defending){betMain+=Math.min(p.bet,wBet);rem[p.id]=Math.max(0,p.bet-wBet);}
+  });
+  const sideWarriors=warriors.filter(p=>p!==betWinner);
+  for(const r of sideWarriors){
     const capR=rem[r.id]||0;
     if(capR<=0)continue;
     let got=0,others=0;
-    for(const q of G.players){
-      if(q.out||q.folded||(rem[q.id]||0)<=0)continue;
+    for(const q of g.players){
+      if(q.out||q.folded||q.defending||(rem[q.id]||0)<=0)continue;
       const take=Math.min(rem[q.id],capR);
       rem[q.id]-=take;got+=take;
       if(q!==r&&take>0)others+=take;
@@ -155,26 +307,30 @@ export function settleChips(G, winner, mode, rows) {
     if(others===0)r.refund+=got;
     else r.sideWin+=got;
   }
-  winner.chips+=mainPot;
-  G.players.forEach(p=>{
-    if(p.out)return;
-    p.chips+=p.sideWin+p.refund;
-  });
+  betWinner.chips+=betMain+lostDefFees;
+  g.players.forEach(p=>{if(p.out)return;p.chips+=p.sideWin+p.refund;});
+  const bonus=betWinner.ev?handBonus(betWinner.ev.type):{mult:1,levy:0,tier:0,badge:''};
   let multPot=0;
-  if(mode==='show'&&(bonus.mult>1||bonus.levy>0)){
-    for(const q of sidePlayers){
+  if(bonus.mult>1||bonus.levy>0){
+    for(const q of sideWarriors){
       const matchedBase=q.paid+Math.min(q.bet,wBet);
-      const needExtra=matchedBase*(bonus.mult-1)+bonus.levy;
+      const needExtra=Math.ceil(matchedBase*(bonus.mult-1))+bonus.levy;
       const actualExtra=Math.min(q.chips,needExtra);
-      q.chips-=actualExtra;q.extraPaid=actualExtra;winner.chips+=actualExtra;multPot+=actualExtra;
+      q.chips-=actualExtra;q.extraPaid=actualExtra;betWinner.chips+=actualExtra;multPot+=actualExtra;
     }
   }
   const pot=basePot+multPot;
-  G.pot=pot;
-  G.players.forEach(p=>{
-    if(p.out)return;
-    p.delta=p.chips-p.start;
-    p.ready = false;
-  });
-  return { pot, basePot, multPot, bonus, mainPot };
+  g.pot=pot;
+  g.players.forEach(p=>{if(p.out)return;p.delta=p.chips-p.start;p.ready=false;});
+  return{mode:'show',allDefend:false,winner:overallWinner,taxWinner,betWinner,
+    second:overallSecond,step,rows,pot,basePot,mainPot:taxPot+betMain+lostDefFees,
+    taxPot,betPot,multPot,flexPot:0,fleeBounty:0,flexShow:false,bonus};
 }
+export const maxBet=(g)=>Math.max(0,...g.players.filter(p=>!p.out&&!p.folded&&!p.defending).map(p=>p.bet));
+export function clearAgreed(g){g.players.forEach(p=>{if(!p.allIn&&!p.defending)p.agreed=false;});}
+
+export {
+  ALL, DEFAULT_STAGES, best, cardTxt, cmpEv, commitPlay, decider,
+  execDefend, execDraft, execPrep, flipRiverRules, handBonus, nonRiverCount,
+  playTerms, revealOf, settleChips, startRoundRules,
+};

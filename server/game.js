@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import {
-  DEFAULT_STAGES, best, cardTxt, cmpEv, commitPlay, decider, execPrep,
-  playTerms, settleChips, startRoundRules,
+  DEFAULT_STAGES, cardTxt, commitPlay, execDefend, execDraft, execPrep,
+  flipRiverRules, maxBet, playTerms, settleChips, startRoundRules,
 } from './game-source.generated.js';
 
 const SEAT_HUES = [42, 205, 28, 150];
@@ -10,7 +10,6 @@ const escapeHTML = text => text.replace(/[&<>"']/g, symbol => HTML_ENTITIES[symb
 const inRange = (n, min, max) => Number.isSafeInteger(n) && n >= min && n <= max;
 const livingPlayers = state => state.players.filter(p => !p.out);
 const livePlayers = state => state.players.filter(p => !p.out && !p.folded);
-const maxBet = state => Math.max(0, ...livePlayers(state).map(p => p.bet));
 
 export class GameRuleError extends Error {
   constructor(code, message) {
@@ -48,9 +47,10 @@ function matchConfig(config) {
   if (!config || typeof config !== 'object' || Array.isArray(config)) {
     throw new GameRuleError('INVALID_CONFIG', '房间设置无效');
   }
-  const { chips = 30, stages = DEFAULT_STAGES() } = config;
-  if (!inRange(chips, 8, 200) || !Array.isArray(stages) || stages.length < 1 || stages.length > 3) {
-    throw new GameRuleError('INVALID_CONFIG', '起始筹码或战火阶段无效');
+  const { chips = 30, stages = DEFAULT_STAGES(), vanguard = 1, river = 1 } = config;
+  if (!inRange(chips, 8, 200) || !inRange(vanguard, 0, 2) || !inRange(river, 0, 2) ||
+      !Array.isArray(stages) || stages.length < 1 || stages.length > 3) {
+    throw new GameRuleError('INVALID_CONFIG', '起始筹码、公共牌或战火阶段无效');
   }
   let previous = 0;
   const validatedStages = [];
@@ -63,14 +63,14 @@ function matchConfig(config) {
     validatedStages.push({ from, ante, mult });
     previous = from;
   }
-  return { chips, stages: validatedStages };
+  return { chips, stages: validatedStages, vanguard, river };
 }
 
 export function createMatch(members, config = {}) {
   if (!Array.isArray(members) || members.length < 2 || members.length > 4) {
     throw new GameRuleError('INVALID_MEMBERS', '对局需要 2 到 4 位玩家');
   }
-  const { chips, stages } = matchConfig(config);
+  const { chips, stages, vanguard, river } = matchConfig(config);
   const ids = new Set();
   const players = Array.from(members, (member, seat) => {
     if (!member || typeof member.id !== 'string' || !member.id || ids.has(member.id) ||
@@ -86,10 +86,15 @@ export function createMatch(members, config = {}) {
       id, name, avatarId: avatarId || (member.provider === 'google' ? null : 'knight'), avatarUrl,
       ch: String.fromCodePoint(name.codePointAt(0)), h: SEAT_HUES[seat],
       chips, hand: [], out: false, ev: null, delta: 0,
+      privCount: 0, keptCount: 0, draftCost: 0, drafts: 0, defFee: 0, defending: false, fleePaid: 0,
       stats: { wins: 0, bestType: 0, maxPot: 0, knockouts: 0 },
     };
   });
-  const state = { players, stages, round: 0, log: [], champion: null };
+  const state = {
+    players, stages, vanguardCfg: vanguard, riverCfg: river,
+    round: 0, roundLivingCount: players.length, board: [], riverCards: [], riverRevealed: river === 0,
+    log: [], champion: null,
+  };
   startRound(state);
   return state;
 }
@@ -105,54 +110,96 @@ function ownedCards(player, ids, min, max) {
   });
 }
 
+function claimableBoardSlots(state, player, boardIds = []) {
+  if (!Array.isArray(boardIds) || new Set(boardIds).size !== boardIds.length || boardIds.length > 4) {
+    throw new GameRuleError('INVALID_ACTION', '所选公共牌无效');
+  }
+  return Array.from(boardIds, id => {
+    const slot = typeof id === 'string' && state.board.find(s => s.id === id && s.source === 'vanguard' && !s.users.includes(player.id));
+    if (!slot) throw new GameRuleError('INVALID_ACTION', '该公共牌不可选用或你已复制');
+    return slot;
+  });
+}
+
 function play(state, player, action) {
-  const { ids, extra, allIn } = action;
+  const { ids, boardIds = [], pickReveal = null, extra, allIn } = action;
   const cards = ownedCards(player, ids, 0, 6);
+  const bSlots = claimableBoardSlots(state, player, boardIds);
+  if (pickReveal !== null && typeof pickReveal !== 'string') {
+    throw new GameRuleError('INVALID_ACTION', '明牌选择无效');
+  }
   if (!inRange(extra, 0, player.chips) || typeof allIn !== 'boolean' ||
       (allIn && extra !== player.chips)) {
     throw new GameRuleError('INVALID_ACTION', '投入筹码或全押金额无效');
   }
-  const terms = playTerms(state, player, cards, extra, allIn, maxBet(state));
+  const terms = playTerms(state, player, cards, bSlots, extra, allIn, maxBet(state));
   if (!terms) throw new GameRuleError('INVALID_ACTION', '投入或所选牌不满足当前押注条件');
 
-  commitPlay(state, player, cards, ids, extra, terms);
+  const hadHand = player.batches.some(b => b.kind !== 'board' && b.kind !== 'draft');
+  commitPlay(state, player, cards, bSlots, ids, extra, terms, pickReveal);
   const messages = [];
   if (cards.length) {
-    const batch = player.batches.at(-1);
-    const verb = player.batches.length === 1 ? '打出' : '加牌';
-    const publicCard = batch.reveal ? `公开 <em>${cardTxt(batch.cards[0])}</em>` : '暗扣';
+    const batch = player.batches.filter(b => b.kind === 'hand').at(-1);
+    const revs = batch ? batch.reveals : [];
+    const verb = !hadHand ? '打出' : '加牌';
+    const publicCard = revs.length ? `公开 <em>${revs.map(id => cardTxt(cards.find(c => c.id === id))).join(' ')}</em>` : '暗扣';
     messages.push(`${verb} ${cards.length} 张，${publicCard}`);
+  }
+  if (bSlots.length) {
+    messages.push(`选用援军 <em>${bSlots.map(sl => cardTxt(sl.card)).join(' ')}</em>`);
   }
   if (terms.allInOk) {
     messages.push(`<em>背水一战</em>${extra > 0 ? `（全押 ${extra}）` : ''}`);
   } else if (extra > 0) {
-    if (cards.length) messages.push(`投入 ${extra}（累计 ${player.bet}）`);
-    else messages.push(terms.raised ? `加注到 <em>${player.bet}</em>` : `跟注，补 ${extra}`);
+    if (!cards.length && !bSlots.length) messages.push(terms.raised ? `加注到 <em>${player.bet}</em>` : `跟注，补 ${extra}`);
+    else messages.push(`投入 ${extra}（累计 ${player.bet}）`);
   }
   record(state, player.name, messages.join('，'));
 }
 
-function finishRound(state, winner, mode, rows, step, second) {
-  const amounts = settleChips(state, winner, mode, rows);
+function finishRound(state, mode) {
+  const res = settleChips(state, mode);
   for (const p of livingPlayers(state)) {
-    if (p === winner) p.stats.wins++;
-    p.stats.maxPot = Math.max(p.stats.maxPot, amounts.mainPot + amounts.multPot);
+    const wonAny = p === res.winner || p === res.betWinner || p === res.taxWinner;
+    if (wonAny) p.stats.wins++;
+    p.stats.maxPot = Math.max(p.stats.maxPot, res.mainPot + res.multPot + res.flexPot);
     if (p.ev) p.stats.bestType = Math.max(p.stats.bestType, p.ev.type);
   }
   state.phase = 'result';
   state.result = {
-    mode, winner: winner.id, rows: rows.map(p => p.id), step, second: second?.id ?? null, ...amounts,
+    mode: res.mode,
+    allDefend: res.allDefend,
+    winner: res.winner.id,
+    taxWinner: res.taxWinner?.id ?? null,
+    betWinner: res.betWinner?.id ?? null,
+    rows: res.rows.map(p => p.id),
+    step: res.step,
+    second: res.second?.id ?? null,
+    pot: res.pot,
+    basePot: res.basePot,
+    mainPot: res.mainPot,
+    taxPot: res.taxPot,
+    betPot: res.betPot,
+    multPot: res.multPot,
+    flexPot: res.flexPot,
+    fleeBounty: res.fleeBounty,
+    flexShow: res.flexShow,
+    bonus: res.bonus,
   };
-  const bonus = amounts.multPot ? `（${amounts.bonus.badge}）` : '';
-  record(state, '', `${escapeHTML(winner.name)} 拿走奖池 ${amounts.pot}${bonus}`);
+  const bTxt = res.multPot ? `（${res.bonus.badge}）` : res.flexPot ? `（扬威 +${res.flexPot}）` : '';
+  if (res.betWinner && res.taxWinner && res.taxWinner !== res.betWinner) {
+    record(state, '', `${escapeHTML(res.taxWinner.name)} 守城赢税池 ${res.taxPot}，${escapeHTML(res.betWinner.name)} 赢战池` + bTxt);
+  } else {
+    record(state, '', `${escapeHTML(res.winner.name)} 拿走奖池 ${res.pot}` + bTxt);
+  }
 }
 
 function advance(state) {
   const live = livePlayers(state);
-  if (live.length === 1) {
-    const [winner] = live;
-    winner.ev = best(winner.field);
-    finishRound(state, winner, 'fold', [winner, ...livingPlayers(state).filter(p => p !== winner)], 0, null);
+  const warriors = live.filter(p => !p.defending);
+  const defenders = live.filter(p => p.defending);
+  if (warriors.length === 1 && defenders.length === 0) {
+    finishRound(state, 'fold');
     return;
   }
   const count = state.players.length;
@@ -164,12 +211,25 @@ function advance(state) {
       return;
     }
   }
-
-  for (const p of live) p.ev = best(p.field);
-  live.sort((a, b) => cmpEv(b.ev, a.ev));
-  const [winner, second] = live;
-  const rows = [...live, ...livingPlayers(state).filter(p => p.folded)];
-  finishRound(state, winner, 'show', rows, decider(winner.ev, second.ev), second);
+  if (!state.riverRevealed && state.riverCards && state.riverCards.length) {
+    const flipped = flipRiverRules(state);
+    if (flipped.length) {
+      record(state, '', `翻开决胜河牌 ${flipped.map(sl => cardTxt(sl.card)).join(' ')}，已附加至全体未弃牌出战区`);
+    }
+    const actionable = warriors.filter(w => !w.allIn);
+    if (actionable.length >= 2 || (actionable.length === 1 && defenders.length >= 1)) {
+      const start = state.roundStarter || 0;
+      for (let k = 0; k < count; k++) {
+        const index = (start + k) % count;
+        const player = state.players[index];
+        if (!player.out && !player.folded && !player.agreed) {
+          state.turn = index;
+          return;
+        }
+      }
+    }
+  }
+  finishRound(state, 'show');
 }
 
 function ready(state, player) {
@@ -193,8 +253,9 @@ function ready(state, player) {
   for (const p of living) {
     if (!p.out) continue;
     Object.assign(p, {
-      hand: [], field: [], batches: [], ev: null,
-      bet: 0, paid: 0, prepCost: 0, prepped: false, extraPaid: 0,
+      hand: [], field: [], batches: [], ev: null, privCount: 0, keptCount: 0,
+      bet: 0, paid: 0, prepCost: 0, draftCost: 0, drafts: 0, defFee: 0,
+      prepped: false, defending: false, extraPaid: 0, fleePaid: 0,
       allIn: false, refund: 0, sideWin: 0, folded: false, agreed: false, ready: false,
       raises: 0, delta: 0, start: 0,
     });
@@ -223,6 +284,23 @@ export function applyGameAction(state, playerId, action) {
         throw new GameRuleError('INVALID_ACTION', '当前无法整备这些手牌');
       }
       return state;
+    case 'defend': {
+      const handIds = ownedCards(player, action.ids, 1, 6).map(c => c.id);
+      claimableBoardSlots(state, player, action.boardIds || []);
+      const pickReveal = action.pickReveal ?? null;
+      if (pickReveal !== null && typeof pickReveal !== 'string') {
+        throw new GameRuleError('INVALID_ACTION', '明牌选择无效');
+      }
+      if (!execDefend(state, player, handIds, action.boardIds || [], pickReveal, (who, message) => record(state, who, message))) {
+        throw new GameRuleError('INVALID_ACTION', '当前无法选择防守');
+      }
+      break;
+    }
+    case 'draft':
+      if (!execDraft(state, player, (who, message) => record(state, who, message))) {
+        throw new GameRuleError('INVALID_ACTION', '当前无法血战征召');
+      }
+      return state;
     case 'play':
       play(state, player, action);
       break;
@@ -249,22 +327,36 @@ const hiddenCard = (round, seat, zone, index) => ({ hidden: true, id: `hidden-${
 
 function visiblePlayer(state, player, seat, playerId) {
   const own = player.id === playerId;
-  const show = state.result?.mode === 'show' && !player.folded && state.result.rows.includes(player.id);
+  const show = (state.result?.mode === 'show' && !player.folded && state.result.rows.includes(player.id))
+    || (state.result?.mode === 'fold' && Boolean(state.result?.flexShow) && state.result.winner === player.id);
   const revealField = own || show;
-  const batches = revealField ? player.batches : player.batches.map(({ cards, reveal }, batchIndex) => ({
-    reveal,
-    cards: cards.map((card, index) => card.id === reveal
-      ? card
-      : hiddenCard(state.round, seat, `batch-${batchIndex}`, index)),
-  }));
-  const hand = own ? player.hand : player.hand.map((_, index) => hiddenCard(state.round, seat, 'hand', index));
+  const batches = revealField ? player.batches : player.batches.map((b, batchIndex) => {
+    const revSet = new Set(b.reveals || (b.reveal ? [b.reveal] : []));
+    const kind = b.kind || 'hand';
+    return {
+      kind,
+      source: b.source,
+      reveal: b.reveal,
+      reveals: b.reveals || (b.reveal ? [b.reveal] : []),
+      cards: b.cards.map((card, index) => (kind === 'board' || kind === 'river' || revSet.has(card.id))
+        ? card
+        : hiddenCard(state.round, seat, `batch-${batchIndex}`, index)),
+    };
+  });
+  const hand = own
+    ? player.hand
+    : player.hand.map((card, index) => (card.revealedHand ? card : hiddenCard(state.round, seat, 'hand', index)));
   return {
     id: player.id, name: player.name,
     avatarId: Object.hasOwn(player, 'avatarId') ? player.avatarId : 'knight', avatarUrl: player.avatarUrl ?? null,
     ch: player.ch, h: player.h, human: own,
     chips: player.chips, hand, field: revealField ? player.field : batches.flatMap(batch => batch.cards), batches,
-    bet: player.bet, paid: player.paid, prepCost: player.prepCost, prepped: player.prepped,
-    extraPaid: player.extraPaid, allIn: player.allIn, refund: player.refund, sideWin: player.sideWin,
+    privCount: player.privCount || 0, keptCount: player.keptCount || 0,
+    bet: player.bet, paid: player.paid, prepCost: player.prepCost, draftCost: player.draftCost || 0,
+    drafts: player.drafts || 0, defFee: player.defFee || 0,
+    prepped: player.prepped, defending: Boolean(player.defending),
+    extraPaid: player.extraPaid, fleePaid: player.fleePaid || 0,
+    allIn: player.allIn, refund: player.refund, sideWin: player.sideWin,
     folded: player.folded, agreed: player.agreed, ready: player.ready, out: player.out,
     raises: player.raises, delta: player.delta, start: player.start, ev: revealField ? player.ev : null,
   };
@@ -276,6 +368,8 @@ export function playerView(state, playerId) {
   return structuredClone({
     players: state.players.map((p, seat) => visiblePlayer(state, p, seat, playerId)),
     stages: state.stages, stage: state.stage, stageRoman: state.stageRoman, mult: state.mult, ante: state.ante,
+    vanguardCfg: state.vanguardCfg, riverCfg: state.riverCfg, roundLivingCount: state.roundLivingCount,
+    board: state.board, riverCount: state.riverCards.length, riverRevealed: state.riverRevealed,
     round: state.round, pot: state.pot, turn: state.turn, phase: state.phase, deckCount: state.deck.length,
     log: state.log, result: state.result, stats: viewer.stats, champion: state.champion,
   });
