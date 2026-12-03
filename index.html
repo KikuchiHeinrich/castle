@@ -2934,20 +2934,195 @@ b{font-weight:800}
   .decision{padding-top:5px;gap:4px}
   .btn{padding:5px 10px}
 }
+
+/* ======================================================================
+   WAR TABLE (UX v10): topbar, central pot/board, log dock, action bubbles
+   Appended last on purpose; legacy sidebar rules above are now dead code.
+   ====================================================================== */
+:root{
+  --bg:#0b110f;--panel:#2a2723;--panel2:#1c1a18;--panel3:#38342e;--border:#0d0c0b;
+  --paper:#f1e6c6;--ink-dim:#a9a496;--t-tap:90ms;--t-fast:140ms;--t-base:220ms;--t-move:320ms;
+  --ease-out:cubic-bezier(.2,.9,.25,1);
+  --notch:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));
+}
+#crt{z-index:1;opacity:.5}
+.pxi{width:16px;height:16px;flex:none;image-rendering:pixelated;display:block}
+.app{
+  max-width:1480px;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto minmax(0,1fr);gap:10px 12px;padding:8px 12px;min-height:100vh;
+}
+.topbar{
+  grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:7px 14px;min-height:46px;
+  background:linear-gradient(180deg,#26221e 0,#1a1816 100%);
+  border:3px solid var(--border);box-shadow:inset 0 0 0 2px #3d362c,inset 0 -3px 0 rgba(0,0,0,.35);
+  clip-path:var(--notch);
+}
+.tb-brand{display:flex;align-items:center;gap:8px;color:var(--gold2);font-family:var(--disp);font-size:20px;font-weight:900;letter-spacing:.14em;text-shadow:2px 2px 0 var(--border);white-space:nowrap}
+.tb-brand .crest{width:22px;height:22px;color:var(--gold)}
+.tb-round{display:flex;align-items:baseline;gap:6px;padding:2px 10px;background:#0f0e0d;border:2px solid #4a4235;white-space:nowrap}
+.tb-round small{font-size:12px;color:var(--ink-dim);font-weight:800;letter-spacing:.08em}
+.tb-round b{font-family:var(--mono);font-size:20px;color:#fff;font-weight:900;line-height:1}
+.stagetrack{display:flex;align-items:center;gap:0;white-space:nowrap}
+.stagetrack .stn{
+  width:24px;height:24px;display:grid;place-items:center;font-style:normal;font-family:var(--mono);font-size:12px;font-weight:900;
+  background:#14120f;color:#6d675a;border:2px solid #3a342b;
+}
+.stagetrack .stn.done{background:#1c4a33;color:#9ff0b9;border-color:#2e7a52}
+.stagetrack .stn.cur{background:var(--gold);color:var(--border);border-color:var(--gold2);box-shadow:0 0 0 2px var(--border),0 0 10px rgba(247,185,36,.5)}
+.stagetrack .stl{width:14px;height:4px;background:repeating-linear-gradient(90deg,#4a4235 0 3px,transparent 3px 6px)}
+.stagetrack .stnext{margin-left:10px;font-size:12px;font-weight:800;color:var(--gold2)}
+.tb-rules{display:flex;gap:6px}
+.tb-chip{padding:2px 8px;font-size:12px;font-weight:800;color:var(--ink2);background:#14120f;border:2px solid #3a342b;white-space:nowrap}
+.tb-chip b{font-family:var(--mono);color:#fff;font-size:14px}
+.tb-chip.mult b{color:var(--gold2)}
+.tb-chip.st.s1 b{color:#ffb15c}.tb-chip.st.s2 b{color:#ff7d6e}
+.tb-acts{margin-left:auto;display:flex;align-items:center;gap:6px}
+.tbn{
+  display:flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;color:var(--ink);font-size:13px;font-weight:800;
+  background:var(--panel3);border:2px solid var(--border);box-shadow:0 3px 0 #0a0908,inset 0 2px 0 rgba(255,255,255,.08);
+  transition:transform var(--t-tap),background var(--t-fast),box-shadow var(--t-tap);white-space:nowrap;
+}
+.tbn:hover{background:#4a443b}
+.tbn:active{transform:translateY(2px);box-shadow:0 1px 0 #0a0908}
+.tbn.on{background:#3a2f12;color:var(--gold2);border-color:#7a5a12}
+.tbn:disabled{opacity:.45}
+.tbn:focus-visible,.seg:focus-visible,.btn:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.tb-online{padding:6px 10px;font-size:12px;font-weight:800;color:var(--gold2);border:2px dashed #7a5a12}
+
+/* ---- central strip: pot + board ---- */
+.mid{display:flex;align-items:center;justify-content:center;gap:22px;flex:1 1 auto;min-height:96px}
+.potbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none;position:relative}
+.potbar .pot-box{
+  display:flex;align-items:center;gap:12px;padding:8px 16px 8px 12px;margin:0;
+  background:linear-gradient(180deg,#33291a 0,#211a10 100%);border:3px solid var(--border);
+  box-shadow:inset 0 0 0 2px #7a5a12,inset 0 -4px 0 rgba(0,0,0,.35);clip-path:var(--notch);overflow:visible;
+}
+.potbar .pot-box::before{display:none}
+.potbar .war-chest{width:46px;height:42px}
+.pot-core{display:flex;flex-direction:column;gap:0;line-height:1}
+.pot-core small{font-size:12px;font-weight:800;color:#d9b45a;letter-spacing:.1em}
+.potbar .pot-val{font-size:40px;line-height:1.05;color:var(--gold2);text-shadow:3px 3px 0 var(--border)}
+.pot-meta{display:flex;gap:6px}
+.pot-meta .pm{
+  flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 8px;
+  background:#15130f;border:2px solid #3a342b;position:relative;cursor:help;
+}
+.pot-meta .pm small{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--ink-dim);white-space:nowrap}
+.pot-meta .pm small .pxi{width:12px;height:12px}
+.pot-meta .pm b{font-family:var(--mono);font-size:16px;color:var(--gold2)}
+.pot-meta .pm.tax b{color:#7dd3fc}
+.pot-meta .pm.deck b{color:var(--ink)}
+.pot-meta .pm[data-tip]:hover::after,.pot-meta .pm[data-tip]:focus::after{
+  content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:60;width:210px;padding:6px 8px;
+  font-size:12px;font-weight:600;line-height:1.4;color:#2a2014;background:var(--paper);border:2px solid var(--border);box-shadow:3px 3px 0 var(--border);
+}
+.potbar .turnbar{
+  margin:0;padding:3px 10px;justify-content:center;font-size:13px;background:#15130f;
+  border:2px solid hsl(var(--oh,205),55%,38%);
+}
+.potbar .turnbar.me{background:#3a2f12;border-color:var(--gold2)}
+.mid .board-strip{flex:0 1 auto;min-height:0;padding:10px 6px;gap:14px}
+.mid .board-strip.empty{display:none}
+
+/* ---- opponent seat: last-action bubble ---- */
+.act-bubble{
+  position:relative;margin:7px 0 0;padding:3px 8px;font-size:12px;font-weight:700;line-height:1.35;color:#2a2014;background:var(--paper);
+  border:2px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+  animation:bubbleIn var(--t-base) var(--ease-out) both;
+}
+@keyframes bubbleIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.opp.st-turn{animation:none;box-shadow:0 0 0 3px var(--border),0 0 0 6px var(--gold2),0 0 22px rgba(255,224,102,.35)}
+.opps:has(.opp.st-turn) .opp:not(.st-turn):not(.out):not(.st-fold){filter:brightness(.88)}
+
+/* ---- my status strip inside hand header ---- */
+.hand-bet-badge .hb-lbl.gold{display:flex;align-items:center;gap:3px}
+.hb-gold{font-family:var(--mono);font-size:18px;font-weight:900;color:var(--gold2);text-shadow:2px 2px 0 var(--border)}
+
+/* ---- log dock ---- */
+.logdock{
+  grid-column:2;grid-row:2;display:none;flex-direction:column;width:244px;min-height:0;
+  background:var(--panel2);border:3px solid var(--border);box-shadow:inset 0 0 0 2px #34302a;clip-path:var(--notch);
+}
+.logdock.open{display:flex}
+.lg-head{display:flex;align-items:center;gap:8px;padding:9px 10px;color:var(--gold2);font-weight:900;font-size:14px;letter-spacing:.1em;border-bottom:3px solid var(--border);background:#26221e}
+.lg-x{margin-left:auto;width:26px;height:26px;color:var(--ink-dim);font-size:18px;line-height:1;border:2px solid #3a342b}
+.lg-x:hover{color:#fff;background:#38342e}
+.lg-list{list-style:none;overflow-y:auto;padding:6px 8px 10px;display:flex;flex-direction:column;gap:5px;min-height:0;flex:1}
+.lg-list li{
+  padding:4px 7px 4px 9px;font-size:12.5px;line-height:1.45;color:var(--ink2);background:#14120f;
+  border-left:4px solid hsl(var(--oh,205),68%,50%);word-break:break-word;
+}
+.lg-list li .lg-who{display:block;font-size:12px;color:hsl(var(--oh,205),78%,72%)}
+.lg-list li em{font-style:normal;color:var(--gold2);font-weight:800}
+.lg-list li.lg-sys{border-left-color:#7a5a12;color:var(--gold2)}
+.lg-list li.lg-round{background:transparent;border:0;padding:8px 0 0;color:var(--ink-dim);font-size:12px;font-weight:900;letter-spacing:.06em;text-align:center;
+  display:flex;align-items:center;gap:6px}
+.lg-list li.lg-round::before,.lg-list li.lg-round::after{content:"";flex:1;height:2px;background:#3a342b}
+
+/* ---- table surface a touch calmer ---- */
+.table{gap:10px;padding:12px 14px}
+
+@media (max-width:1100px){
+  .logdock{position:fixed;right:10px;top:68px;bottom:10px;width:min(300px,88vw);z-index:44;box-shadow:0 0 0 3px var(--border),8px 8px 0 rgba(0,0,0,.45)}
+}
+@media (max-width:1080px){
+  .app{grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 10px}
+  .tb-rules{display:none}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);gap:8px;padding:8px}
+  .tbn .tbl{display:none}
+  .tbn{padding:0;width:38px;justify-content:center}
+  .stagetrack .stnext{display:none}
+  .tb-brand b{display:none}
+}
+@media (max-width:680px){
+  body.in-game .app{display:flex;flex-direction:column;gap:4px}
+  .topbar{padding:4px 6px;gap:6px;min-height:40px;flex:0 0 auto;border-width:2px}
+  .tb-brand .crest{width:20px;height:20px}
+  .tb-round{padding:1px 6px;gap:4px}
+  .tb-round small{display:none}
+  .tb-round b{font-size:16px}
+  .stagetrack .stn{width:20px;height:20px;font-size:11px}
+  .stagetrack .stl{width:6px}
+  .tb-acts{gap:3px}
+  .tbn{width:34px;min-height:34px;border-width:2px}
+  .tb-online{display:none}
+  .mid{flex:0 0 auto;flex-direction:column;gap:4px;min-height:0}
+  .potbar{flex-direction:row;align-items:center;gap:6px;width:100%}
+  .potbar .pot-box{padding:3px 10px 3px 6px;gap:6px;flex:none}
+  .potbar .war-chest{width:26px;height:24px}
+  .pot-core small{display:none}
+  .potbar .pot-val{font-size:24px}
+  .pot-meta{flex:1;gap:3px;min-width:0}
+  .pot-meta .pm{padding:1px 5px;gap:4px}
+  .pot-meta .pm small{font-size:11px}
+  .pot-meta .pm small .pxi{display:none}
+  .pot-meta .pm b{font-size:14px}
+  .potbar .turnbar{display:none}
+  .mid .board-strip{width:100%;padding:8px 4px 2px}
+  .table{padding:5px;gap:4px}
+  .logdock{left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:48dvh}
+  #opps[style*="--opp-n:3"] .act-bubble{display:none}
+  .act-bubble{margin-top:3px;font-size:11px;padding:1px 5px}
+  .hb-lbl.gold{font-size:0}
+  .hb-gold{font-size:15px}
+}
 </style>
 </head>
 <body>
 <div id="crt"></div>
 <div class="app">
-  <aside class="sidebar">
-    <header class="top" id="top"></header>
-    <section class="center" id="center"></section>
-  </aside>
+  <header class="topbar" id="top"></header>
   <main class="table">
     <section class="opps" id="opps"></section>
-    <section class="board-strip empty" id="boardStrip"></section>
+    <section class="mid" id="mid">
+      <div class="potbar" id="center"></div>
+      <section class="board-strip empty" id="boardStrip"></section>
+    </section>
     <section class="me" id="me"></section>
   </main>
+  <aside class="logdock" id="logdock" aria-label="战报"></aside>
 </div>
 <div id="overlay"></div>
 <aside class="drawer" id="drawer"></aside>
@@ -5008,7 +5183,7 @@ function settleChips(g,mode){
     second:overallSecond,step,rows,pot,basePot,mainPot:taxPot+betMain+lostDefFees,
     taxPot,betPot,multPot,flexPot:0,fleeBounty:0,flexShow:false,bonus};
 }
-function launchPotCoin(fromSel='.stats-row .stat-tile',amt=1){
+function launchPotCoin(fromSel='#me .hand-bet-badge',amt=1){
   const fromEl=document.querySelector(fromSel),toEl=$('#pot');
   if(!fromEl||!toEl||reducedMotion()||!document.body||!document.body.appendChild)return;
   const a=fromEl.getBoundingClientRect(),b=toEl.getBoundingClientRect();
@@ -5023,7 +5198,7 @@ function launchPotCoin(fromSel='.stats-row .stat-tile',amt=1){
   });
   setTimeout(()=>ch.remove(),540);
 }
-function launchPrepCoin(){launchPotCoin('.stats-row .stat-tile',1);}
+function launchPrepCoin(){launchPotCoin('#me .hand-bet-badge',1);}
 function doHumanPrep(){
   const p=me(),pl=myPlan();
   if(!pl.turn||p.field.length>0||p.prepped||p.defending||UI.prepBusy)return;
@@ -5081,7 +5256,7 @@ function doHumanDefend(){
   res.bSlots.forEach(sl=>UI.boardClaimFresh.add(`${p.id}:${sl.card.id}`));
   UI.sel.clear();UI.boardSel.clear();UI.pickReveal=null;UI.extra=null;UI.confirmFold=false;
   SFX.defend();
-  if(res.fee>0)launchPotCoin('.stats-row .stat-tile',res.fee);
+  if(res.fee>0)launchPotCoin('#me .hand-bet-badge',res.fee);
   triggerShake('sm');
   coachEvent('play');
   advance(G.players.indexOf(p));
@@ -5095,7 +5270,7 @@ function doHumanDraft(){
   UI.draftFresh.add(res.card.id);
   UI.extra=null;UI.confirmFold=false;
   SFX.draft();
-  launchPotCoin('.stats-row .stat-tile',res.cost);
+  launchPotCoin('#me .hand-bet-badge',res.cost);
   triggerShake('sm');
   render();
 }
@@ -5771,13 +5946,13 @@ function myPlan(){
   let mode='none',label='选牌，或调整投入';
   if(allInCapOk){
     mode='allin';
-    label=`<span class="b-main">背水一战</span><span class="b-pill">${p.chips>0?`ALL IN ${p.chips}`:'零筹出战'}</span>`;
+    label=`<span class="b-main">背水一战</span><span class="b-pill">${p.chips>0?`全押 ${p.chips}`:'零筹出战'}</span>`;
   }else if(added&&feas)mode=p.field.length?'add':'play';
   else if(feas&&extra>need)mode='raise';
   else if(feas&&extra===need&&need>0)mode='call';
-  if(mode==='play')label=`<span class="b-main">出征</span><span class="b-pill">COST ${extra}</span>`;
-  if(mode==='add')label=`<span class="b-main">增援</span><span class="b-pill">COST ${extra}</span>`;
-  if(mode==='raise')label=`<span class="b-main">加注</span><span class="b-pill">TO ${p.bet+extra}</span>`;
+  if(mode==='play')label=`<span class="b-main">出征</span><span class="b-pill">投入 ${extra}</span>`;
+  if(mode==='add')label=`<span class="b-main">增援</span><span class="b-pill">投入 ${extra}</span>`;
+  if(mode==='raise')label=`<span class="b-main">加注</span><span class="b-pill">加到 ${p.bet+extra}</span>`;
   if(mode==='call')label=`<span class="b-main">跟注</span><span class="b-pill">+${extra}</span>`;
   const canAgree=turn&&p.field.length>0&&!p.defending&&p.bet>=mb;
   const canDefend=turn&&(G.roundLivingCount||0)>=3&&p.field.length===0&&!p.defending&&!p.folded&&sel.length>=1&&sel.length+boardSel.length<=6;
@@ -6536,21 +6711,73 @@ function refreshOnlineReady(){
     button.textContent=label;button.disabled=disabled;
   }
 }
+// 12x12 pixel icons (crispEdges) used by the war-table chrome
+const PX_ICONS={
+  book:'M1 2h4v1h2V2h4v8H7v1H5v-1H1zM2 3v6h3V4h2v5h3V3H7v1H5V3z',
+  scroll:'M3 1h7v1h1v2H9v6h1v1H3V9H2V7h2V2H3zM5 3v6h3V3zM6 4h1v1H6zm0 2h1v1H6z',
+  door:'M2 1h7v10H2zm1 1v8h5V2zm4 3h1v2H7zM9 3h2v6H9z',
+  coach:'M5 1h2v1h1v1h1v2H8v1h1v1h1v3H8V9H7v2H5V9H4v2H2V7h1V6h1V5H3V3h1V2h1zM5 3v2h2V3z',
+  restart:'M4 2h4v1h2v2h1v2h-2V5H8V4H5v1H4v1h1v1H2V3h2zM3 8h2v1h3V8h2v1H9v1H4V9H3z',
+  sound:'M1 4h2l3-2v8L3 8H1zm6 0h1v4H7zm2-2h1v8H9z',
+  mute:'M1 4h2l3-2v8L3 8H1zm6 1h1v1h1V5h1v1H9v1h1v1H9V7H8v1H7V7h1V6H7z',
+  log:'M2 2h8v1H2zm0 2h8v1H2zm0 2h6v1H2zm0 2h8v1H2zm0 2h5v1H2z',
+  chest:'M1 4h10v6H1zm1-2h8v2H2zm3 4h2v2H5z',
+  deck:'M3 1h7v9H3zM1 3h1v9h7v-1H2V3z',
+  shield:'M2 1h8v5H9v2H8v1H7v1H5V9H4V8H3V6H2z',
+  flag:'M2 1h1v10H2zm1 0h6v1h1v3H9v1H3z',
+};
+function pxIcon(name,cls=''){
+  return`<svg class="pxi ${cls}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${PX_ICONS[name]||''}"/></svg>`;
+}
+function nextStageInfo(){
+  const st=G.stages||[],nx=st[G.stage+1];
+  return nx?{from:nx.from,left:Math.max(0,nx.from-G.round)}:null;
+}
+function stageTrackHTML(){
+  const st=G.stages||[],rom=['I','II','III'],nx=nextStageInfo();
+  const nodes=rom.slice(0,Math.max(1,st.length)).map((r,i)=>`<i class="stn ${i<G.stage?'done':i===G.stage?'cur':''} s${i}">${r}</i>`).join('<b class="stl"></b>');
+  return`<div class="stagetrack" title="${nx?`第 ${nx.from} 回合进入下一阶段`:'已是最终阶段'}">${nodes}<span class="stnext">${nx?(nx.left>0?`${nx.left} 回合后升级`:'下回合升级'):'决战阶段'}</span></div>`;
+}
 function renderTop(){
   const online=onlineInGame();
+  if(UI.logOpen===undefined)UI.logOpen=innerWidth>=1100;
+  const tbtn=(act,icon,label,on,extra='')=>`<button class="tbn ${on?'on':''}" data-act="${act}" title="${label}" aria-label="${label}" ${extra}>${pxIcon(icon)}<span class="tbl">${label}</span></button>`;
   $('#top').innerHTML=`
-  <div class="brand-row">
-    <div class="logo"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 21V7h3.2v2.6h2V7h3.2v2.6h1.2V7h3.2v2.6h2V7H22v14h-7v-5.4a3 3 0 0 0-6 0V21z"/></svg>城堡</div>
-    <button class="sbtn-aud ${UI.soundOn?'on':''}" data-act="soundToggle" title="音效与音乐">${UI.soundOn?'🔊':'🔇'}</button>
-    <span class="round-tag">第 <b>${G.round}</b> 回合</span>
-  </div>
-  <div class="util-grid">
-    <button class="tbtn ${UI.drawer?'on':''}" data-act="types">牌型表</button>
-    <button class="tbtn" data-act="learn">规则</button>
-    ${online?`<span class="tbtn online-chip" title="${escapeHTML(ONLINE.code)}">${onlineConnectionLabel()}</span>`:
-      `<button class="tbtn ${UI.coachOn?'on':''}" data-act="coachToggle">引导 ${UI.coachOn?'开':'关'}</button>`}
-    <button class="tbtn" data-act="home" ${online&&ONLINE.pending?'disabled':''}>${online?'离开':'重开'}</button>
+  <div class="tb-brand"><svg class="crest" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 21V7h3.2v2.6h2V7h3.2v2.6h1.2V7h3.2v2.6h2V7H22v14h-7v-5.4a3 3 0 0 0-6 0V21z"/></svg><b>城堡</b></div>
+  <div class="tb-round"><small>回合</small><b>${G.round}</b></div>
+  ${stageTrackHTML()}
+  <div class="tb-rules"><span class="tb-chip st s${G.stage}">底注 <b>${G.ante}</b></span><span class="tb-chip mult">倍率 <b>×${G.mult}</b></span></div>
+  <div class="tb-acts">
+    ${tbtn('types','book','牌型',UI.drawer)}
+    ${tbtn('learn','scroll','规则',false)}
+    ${tbtn('logToggle','log','战报',UI.logOpen)}
+    ${online?`<span class="tb-online" title="${escapeHTML(ONLINE.code)}">${onlineConnectionLabel()}</span>`:
+      tbtn('coachToggle','coach',`引导${UI.coachOn?'开':'关'}`,UI.coachOn)}
+    ${tbtn('soundToggle',UI.soundOn?'sound':'mute','声音',UI.soundOn)}
+    ${tbtn('home',online?'door':'restart',online?'离开':'重开',false,online&&ONLINE.pending?'disabled':'')}
   </div>`;
+}
+function lastActOf(p){
+  for(const l of G.log){
+    if(!l.who&&/^第 \d+ 回合/.test(l.text||''))break;
+    if(l.who===p.name)return String(l.text).replace(/<[^>]+>/g,'').replace(/&(amp|lt|gt|quot|#39);/g,(_,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[k]);
+  }
+  return'';
+}
+function agreeProgress(){
+  const w=G.players.filter(p=>!p.out&&!p.folded&&!p.defending);
+  return{n:w.filter(p=>p.agreed).length,total:w.length,who:w.filter(p=>p.agreed)};
+}
+function renderLogDock(){
+  const dock=$('#logdock');if(!dock)return;
+  const open=Boolean(UI.logOpen);
+  dock.className='logdock'+(open?' open':'');
+  const items=G.log.slice(0,14).map(l=>{
+    if(!l.who)return/^第 \d+ 回合/.test(l.text||'')?`<li class="lg-round"><span>${safeLogText(l.text)}</span></li>`:`<li class="lg-sys">${safeLogText(l.text)}</li>`;
+    const pl=G.players.find(q=>q.name===l.who);
+    return`<li style="--oh:${pl?pl.h:205}"><b class="lg-who">${escapeHTML(l.who)}</b><span>${safeLogText(l.text)}</span></li>`;
+  }).join('');
+  dock.innerHTML=`<div class="lg-head">${pxIcon('log')}<b>战报</b><button class="lg-x" data-act="logToggle" aria-label="收起战报">×</button></div><ul class="lg-list">${items}</ul>`;
 }
 function statusOf(p){
   if(p.out)return['淘汰','x'];
@@ -6616,6 +6843,8 @@ function renderOpps(){
     const oppPr=UI.oppPrep&&UI.oppPrep.id===p.id;
     const oppUnit=p.field.length?unitStageHTML(p,{hooded:true,cls:'sm-pad',deploy:oppDp?'opp':0,noGlyph:true}):'';
     const oppSwapFx=oppPr?`<div class="opp-swap-fx">${Array.from({length:UI.oppPrep.count},(_,i)=>`<div class="opp-sw-wrap" style="--d:${i*70}ms"><div class="card back sm opp-sw-out"></div><div class="card back sm opp-sw-in"></div></div>`).join('')}</div>`:'';
+    const lastAct=(!p.out&&G.phase==='bet')?lastActOf(p):'';
+    const actBubble=lastAct?`<div class="act-bubble" title="${escapeHTML(lastAct)}">${escapeHTML(lastAct)}</div>`:'';
     const keptTag=!p.out&&p.keptCount>0?`<span class="kept-tag">留${p.keptCount}</span>`:'';
     const tempCards=(p.out?[]:(p.hand||[]).filter(c=>c.revealedHand&&!c.hidden));
     const tempPeeks=tempCards.length?`<div class="temp-peeks">${tempCards.map(c=>`<span class="temp-peek">临${cardTxt(c)}</span>`).join('')}</div>`:'';
@@ -6631,6 +6860,7 @@ function renderOpps(){
         <div class="opp-stat"><small>${p.defending?'守城':'已押'}</small><div class="opp-bet-wrap"><span class="chip-tok lg ${tokCls} ${betPunch?'punch':''}">${p.defending?p.defFee:p.bet}</span>${gap>0?`<span class="gap-tag">差${gap}</span>`:''}</div></div>
         <div class="opp-stat"><small>已税</small><span class="chip-tok lg tax ${taxPunch?'punch':''}">${tax}</span></div>
       </div>
+      ${actBubble}
       <div class="ofield">${oppUnit}<div class="ofield-cards">${stack||'<span class="empty">未出征</span>'}</div>${p.field.length>=2?`<span class="ofield-tot">${p.field.length}张</span>`:''}${tempPeeks}${oppSwapFx}</div>
     </div>`;}).join('');
 }
@@ -6669,58 +6899,25 @@ function renderBoard(){
   bs.innerHTML=`<div class="bs-head"><span class="bs-tag">公共牌 ${availCnt}可用</span>${riverBadge}</div><div class="bs-cards">${slots}${backs}</div>`;
 }
 function renderCenter(){
-  const p=me(),pl=myPlan(),mb=maxBet(),cur=G.players[G.turn];
+  const mb=maxBet(),cur=G.players[G.turn];
   const potChanged=G.pot!==UI.lastPot;UI.lastPot=G.pot;
-  const ev=p.field.length?best(p.field):null;
-  const previewCards=p.field.concat(
-    pl.sel.map(id=>p.hand.find(c=>c.id===id)).filter(Boolean),
-    pl.boardSel.map(id=>(G.board||[]).find(sl=>sl.id===id)?.card).filter(Boolean)
-  );
-  const pv=(pl.sel.length||pl.boardSel.length)?best(previewCards):null;
-  const activeEv=pv||ev;
-  const isPv=Boolean(pv&&(!ev||pv.type!==ev.type||pv.junk!==ev.junk||pv.top!==ev.top));
-  let handBox;
-  if(!activeEv){
-    handBox=`<div class="cm-blue empty">未出牌</div><div class="cm-red"><span>杂牌</span><b>0</b></div>`;
-  }else{
-    const b=handBonus(activeEv.type);
-    handBox=`<div class="cm-blue ${isPv?'pv':''}">${avHTML(activeEv.type,'sm')}<div class="cm-meta"><div class="cm-name">${tName(activeEv.type)}${b.badge?`<span class="bonus-mini t${b.tier}">${b.badge}</span>`:''}</div>${glyphHTML(activeEv.type,activeEv.junk)}</div></div>
-      <div class="cm-red ${activeEv.junk===0?'clean':''}"><span>杂牌</span><b>${activeEv.junk}</b></div>`;
-  }
+  const deckN=onlineInGame()?(G.deckCount||0):(G.deck?G.deck.length:0);
+  const taxPool=totalTaxOf();
   const turnTxt=G.phase==='bet'
-    ?`<div class="turnbar ${cur.human?'me':''}"><span class="dot"></span>${cur.human?'轮到你':nameHTML(cur)+' 决策中'}</div>`
+    ?`<div class="turnbar ${cur.human?'me':''}" style="--oh:${cur.h??205}"><span class="dot"></span>${cur.human?'轮到你':nameHTML(cur)+' 决策中'}</div>`
     :'';
-  const liveMe=!p.out&&!p.folded&&!p.defending;
-  const gap=liveMe?Math.max(0,mb-p.bet):0;
-  const betPunch=UI.prevBet[p.id]!==undefined&&p.bet>UI.prevBet[p.id];
-  const myTax=taxOf(p),taxPool=totalTaxOf();
-  const taxPunch=UI.prevTax[p.id]!==undefined&&myTax>UI.prevTax[p.id];
-  const tokCls=p.defending?'ok':gap>0?'behind':(liveMe&&p.bet>0&&p.bet===mb?'ok':'');
   $('#center').innerHTML=`
   <div class="pot-box" id="pot">
-    <div class="pot-head"><span class="stage-badge s${G.stage}">阶段 ${G.stageRoman}</span><span class="mult-tag">×${G.mult}</span><span class="ante-tag">底注 <b>${G.ante}</b></span></div>
-    <div class="pot-main">
-      ${warChestSVG()}
-      <strong class="pot-val ${potChanged?'bump':''}">${G.pot}</strong>
-      <div class="pot-sub"><span>最高</span><b>${mb}</b></div>
-    </div>
+    ${warChestSVG()}
+    <div class="pot-core"><small>战利宝箱</small><strong class="pot-val ${potChanged?'bump':''}">${G.pot}</strong></div>
   </div>
-  <div class="hand-box">
-    <div class="box-lbl"><span>出战兵种</span>${isPv?'<span class="pv-pill">预出战</span>':''}</div>
-    <div class="cm-grid">${handBox}</div>
+  <div class="pot-meta">
+    <div class="pm" data-tip="本回合已有玩家押到的最高注，跟注需补到此数"><small>最高注</small><b>${mb}</b></div>
+    <div class="pm tax" data-tip="底注、整备费、征召费汇入税池，守城者按此赢取"><small>税池</small><b>${taxPool}</b></div>
+    <div class="pm deck" data-tip="牌堆剩余张数，整备与征召都会消耗"><small>${pxIcon('deck')}牌堆</small><b>${deckN}</b></div>
   </div>
-  <div class="stats-row">
-    <div class="stat-tile"><small><i class="coin-ico"></i>金库</small><b>${p.chips}</b></div>
-    <div class="stat-tile bet"><small>${p.defending?'守城':'已押'}</small>
-      <div class="my-bet-line"><span class="chip-tok lg ${tokCls} ${betPunch?'punch':''}">${p.defending?p.defFee:p.bet}</span>${gap>0?`<span class="gap-tag">-${gap}</span>`:''}</div>
-      <div class="cap-sub">${p.defending?'免受翻倍':`上限 ${pl.cap}`}</div>
-    </div>
-    <div class="stat-tile tax"><small>已税</small>
-      <div class="my-bet-line"><span class="chip-tok lg tax ${taxPunch?'punch':''}">${myTax}</span></div>
-      <div class="tax-sub">税池 ${taxPool}</div>
-    </div>
-  </div>
-  <div class="feedbox">${turnTxt}<ul class="feed">${G.log.slice(0,1).map(l=>`<li>${l.who?`<b>${l.who}</b> `:''}${l.text}</li>`).join('')}</ul></div>`;
+  ${turnTxt}`;
+  renderLogDock();
 }
 function sortedHand(p){
   const h=[...p.hand];
@@ -6801,23 +6998,23 @@ function renderMe(){
   UI.lastPreviewType=pv?pv.type:null;
   let prepBtn='',defBtn='',draftBtn='';
   if(p.field.length===0&&!p.folded&&!p.out&&!p.defending){
-    let pCost='1-2张',pCostCls='',pDis=true,pTxt='整备';
-    if(p.prepped){pTxt='已整备';pCost='DONE';}
-    else if(!pl.turn||UI.prepBusy||(onlineInGame()&&G.deckCount<pl.sel.length)){pCost='WAIT';}
-    else if(pl.sel.length===1){pDis=false;pCost='COST 0';pCostCls='free';}
+    let pCost='选1至2张',pCostCls='',pDis=true,pTxt='整备';
+    if(p.prepped){pTxt='已整备';pCost='本回合已用';}
+    else if(!pl.turn||UI.prepBusy||(onlineInGame()&&G.deckCount<pl.sel.length)){pCost='等待';}
+    else if(pl.sel.length===1){pDis=false;pCost='免费';pCostCls='free';}
     else if(pl.sel.length===2){
-      if(p.chips>=1){pDis=false;pCost='COST 1';pCostCls='gold';}
-      else{pCost='NO GOLD';pCostCls='bad';}
+      if(p.chips>=1){pDis=false;pCost='花 1';pCostCls='gold';}
+      else{pCost='金库不足';pCostCls='bad';}
     }
     prepBtn=`<div class="prep-unit"><button class="mini prep-btn ${p.prepped?'done':(!pDis?'ready '+(pCostCls==='gold'?'cost':''):'')}" ${pDis?'disabled':'data-act="prep"'}>${pTxt}</button><span class="prep-cost ${pCostCls}">${pCost}</span></div>`;
     if((G.roundLivingCount||0)>=3){
       const dDis=!pl.canDefend||UI.prepBusy;
-      const dCost=pl.canDefend?`COST ${pl.defCost}`:'1-6张';
+      const dCost=pl.canDefend?(pl.defCost>0?`花 ${pl.defCost}`:'免费'):'选1至6张';
       defBtn=`<div class="prep-unit"><button class="mini def-btn ${!dDis?'ready':''}" ${dDis?'disabled':'data-act="defend"'}>防守</button><span class="prep-cost ${!dDis?(pl.defCost>0?'gold':'free'):''}">${dCost}</span></div>`;
     }
   }else if(p.field.length>0&&!p.folded&&!p.out&&!p.defending){
     const drDis=!pl.canDraft||UI.prepBusy;
-    const drCost=(p.drafts||0)>=2?'MAX':pl.manualCur>=6?'FULL':p.chips<pl.draftCost?'NO GOLD':`COST ${pl.draftCost}`;
+    const drCost=(p.drafts||0)>=2?'次数已满':pl.manualCur>=6?'出战区已满':p.chips<pl.draftCost?'金库不足':`花 ${pl.draftCost}`;
     draftBtn=`<div class="prep-unit"><button class="mini draft-btn ${!drDis?'ready':''}" ${drDis?'disabled':'data-act="draft"'}>征召</button><span class="prep-cost ${!drDis?'gold':(p.chips<pl.draftCost&&(p.drafts||0)<2&&pl.manualCur<6?'bad':'')}">${drCost}</span></div>`;
   }
   $('#me').innerHTML=`
@@ -6830,6 +7027,7 @@ function renderMe(){
     <div class="hand" id="hand">
       <div class="zlabel">${avatar(p)}${onlineInGame()?`<h3 class="online-player-name" title="${nameHTML(p)}">${nameHTML(p)}</h3>`:'<h3>城主手牌</h3>'}<span class="turn-pill ${pillCls} ${stChanged?'stamp-pop':''}">${pillTxt}</span>
         <div class="hand-bet-badge">
+          <span class="hb-lbl gold"><i class="coin-ico"></i>金库</span><b class="hb-gold">${p.chips}</b><span class="hb-sep"></span>
           <span class="hb-lbl">${p.defending?'守城':'已押'}</span>
           <span class="chip-tok lg ${tokCls} ${betPunch?'punch':''}">${p.defending?p.defFee:p.bet}</span>
           ${gap>0?`<span class="gap-tag">-${gap}</span>`:''}
@@ -6861,6 +7059,7 @@ function decisionHTML(p,pl,modeChanged=false){
     segs+=`<div class="${c}" data-seg="${i}">${i}</div>`;
   }
   const trkCls=`track ${T>12?'seg-18':T>6?'seg-12':''} ${mb>0?'has-tick':''} ${UI.draggingTrack?'dragging':''}`;
+  const agr=agreeProgress();
   const primary=`<button class="btn primary ${pl.mode} ${modeChanged?'mode-pop':''}" data-act="primary" id="primaryBtn" ${pl.canPrimary?'':'disabled'}>${pl.label}</button>`;
   return`<div class="decision ${pl.turn?'mine':''}" id="decision">
     <div class="meter-row ${T>6?'wide':''}">
@@ -6881,7 +7080,7 @@ function decisionHTML(p,pl,modeChanged=false){
     <div class="ctl">
       <div class="btns">
         ${primary}
-        <button class="btn agree" data-act="agree" id="agreeBtn" ${pl.canAgree?'':'disabled'}><span class="b-main">开战</span><span class="b-pill">摊牌</span></button>
+        <button class="btn agree" data-act="agree" id="agreeBtn" ${pl.canAgree?'':'disabled'}><span class="b-main">开战</span><span class="b-pill">${agr.n}/${agr.total} 同意</span></button>
         <button class="btn fold ${UI.confirmFold?'confirm':''}" data-act="fold" ${pl.turn?'':'disabled'}><span class="b-main">${UI.confirmFold?'确认撤兵':'撤兵'}</span><span class="b-pill">${UI.confirmFold?'确认':'弃牌'}</span></button>
       </div>
     </div>
@@ -7521,6 +7720,7 @@ document.addEventListener('click',e=>{
     case'prep':doHumanPrep();break;
     case'defend':doHumanDefend();break;
     case'draft':doHumanDraft();break;
+    case'logToggle':SFX.btn();UI.logOpen=!UI.logOpen;if(G){renderTop();renderLogDock();}break;
     case'sort':SFX.btn();UI.sort=UI.sort==='rank'?'suit':'rank';render();break;
     case'step':{if(UI.prepBusy||onlineLocked())break;const pl=myPlan();const next=Math.max(pl.minE,Math.min(pl.maxE,pl.extra+(+t.dataset.d)));if(next!==pl.extra){SFX.chip(Math.max(0,next));UI.extra=next;render();}break;}
     case'primary':doPrimary();break;
