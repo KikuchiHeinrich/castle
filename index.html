@@ -2158,6 +2158,45 @@ b{font-weight:600}
   padding:1px 6px;border-radius:4px;border:1.5px solid var(--border);
   background:#103a56;color:#7dd3fc;font-size:12px;font-weight:600;letter-spacing:0;
 }
+.ai-roster{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 10px;background:#14171d;border:2.5px solid var(--border);
+  border-radius:7px;box-shadow:0 2px 0 #0c0d10;
+}
+.ai-roster-sum{display:flex;align-items:center;gap:6px;min-width:0;text-align:left}
+.ai-roster-sum strong{font-family:var(--disp);font-size:11.5px;font-weight:400;color:var(--gold2);flex:none}
+.ai-roster-sum small{color:var(--ink2);font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cfg-modal.ai-roster-modal{width:min(760px,100%)}
+.ai-roster-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ai-roster-status{color:var(--muted);font-size:12.5px;font-weight:400}
+.ai-roster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ai-role{
+  min-width:0;padding:8px;background:var(--panel);border:2.5px solid var(--border);border-radius:8px;
+  display:flex;flex-direction:column;gap:5px;
+}
+.ai-role.selected{border-color:var(--gold);background:#252319}
+.ai-role-pick{
+  width:100%;min-height:40px;display:flex;align-items:center;gap:8px;text-align:left;
+  color:var(--ink);border:2px solid transparent;border-radius:6px;padding:4px 5px;background:transparent;
+}
+.ai-role-pick:hover:not(:disabled){background:var(--panel3)}
+.ai-role-pick:disabled{opacity:.45;cursor:not-allowed}
+.ai-role-pick:focus-visible,.ai-story summary:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.ai-role-pick[aria-pressed="true"]{background:var(--gold2);border-color:var(--gold);color:var(--border)}
+.ai-role-pick[aria-pressed="true"]:hover:not(:disabled){background:#ffea8a;border-color:var(--gold);color:var(--border)}
+.ai-role-mark{
+  flex:0 0 26px;height:26px;display:grid;place-items:center;border:2px solid var(--border);
+  border-radius:5px;background:hsl(var(--h,205),48%,32%);color:#fff;font-size:13px;font-weight:600;
+}
+.ai-role-copy{min-width:0;display:grid;gap:2px}
+.ai-role-copy b{font-size:13px;font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+.ai-role-copy small{font-size:12px;font-weight:400;opacity:.9;line-height:1.35;overflow-wrap:anywhere}
+.ai-story{margin:auto 2px 0;padding-top:2px;color:var(--muted);font-size:12px;line-height:1.4}
+.ai-story summary{width:max-content;max-width:100%;cursor:pointer;color:var(--gold2);font-weight:500}
+.ai-story p{margin:4px 0 0;color:var(--ink2);font-weight:400;overflow-wrap:anywhere}
+@media (max-width:720px){.ai-roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.ai-roster-grid{grid-template-columns:1fr}}
+@media (max-width:680px){.ai-role-copy b{font-size:12px}.ai-role-copy small,.ai-story{font-size:11.5px}}
 .seg2{
   display:flex;gap:4px;padding:4px;border-radius:7px;
   background:#14171d;border:3px solid var(--border);align-items:center;
@@ -2302,8 +2341,9 @@ b{font-weight:600}
 }
 .cr-btn:hover:not(:disabled){background:var(--blue)}
 .cr-btn:disabled{opacity:.3;cursor:not-allowed}
-.cfg-mfoot{display:flex;justify-content:flex-end;gap:10px;padding-top:4px}
-.cfg-mfoot .btn{min-width:100px;padding:9px 18px}
+.cfg-mfoot{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding-top:4px;flex-wrap:wrap}
+.cfg-mfoot .btn{width:auto;height:auto;min-width:110px;min-height:42px;padding:9px 18px;flex-direction:row;white-space:nowrap}
+.cfg-mfoot .btn.ghost{border:3px solid var(--border);background:var(--panel3);color:#fff;box-shadow:0 4px 0 #101319}
 
 .land .go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .land .btn{white-space:nowrap;flex:none;min-width:110px}
@@ -4029,7 +4069,7 @@ function matchEpithet(win,st,champ,meP){
   return'CROWNED KING';
 }
 let G=null;
-const UI={cfg:{opp:1,chips:30,stages:DEFAULT_STAGES(),vanguard:1,river:1},customOpen:false,stageAdvOpen:false,endStage:3,heroIdx:0,stageBanner:null,riverBanner:null,draggingTrack:false,dragRect:null,
+const UI={cfg:{opp:1,chips:30,stages:DEFAULT_STAGES(),vanguard:1,river:1,aiRoster:[]},customOpen:false,stageAdvOpen:false,endStage:3,heroIdx:0,aiRosterOpen:false,stageBanner:null,riverBanner:null,draggingTrack:false,dragRect:null,
   cardSweeping:false,sweepAdd:true,sweptCards:null,justPoppedCard:null,lastPointerSelTs:0,
   prepBusy:false,prepFresh:new Set(),oppPrep:null,draftFresh:new Set(),boardClaimFresh:new Set(),soundOn:true,
   sel:new Set(),boardSel:new Set(),pickReveal:null,extra:null,sort:'rank',confirmFold:false,coachOn:true,coachStep:0,coachDone:false,
@@ -4783,7 +4823,15 @@ const SFX=(()=>{
     }
   };
 })();
-const AIS=[{name:'Rowan',ch:'R',h:205},{name:'Cael',ch:'C',h:28},{name:'Sera',ch:'S',h:150}];
+const AIS=[
+  {key:'rush',name:'Lan',ch:'L',h:5,style:'Vanguard Rush',hook:'Claims the field early and raises steady pressure to force showdowns.',story:'She held the northern stone bridge alone while reinforcements ran late. Since then, she seizes the board first and forces rivals to chase her tempo.'},
+  {key:'guard',name:'Eve',ch:'E',h:210,style:'Fortress Guard',hook:'Avoids wasteful bets, waits for raises, then locks a solid defense.',story:'Once tricked into opening a side gate by a false alarm, she now reads every surge before committing her garrison.'},
+  {key:'forge',name:'Milo',ch:'M',h:27,style:'Hand Forger',hook:'Swaps weak hands early to forge dependable high-tier formations.',story:'A mountain smith who ruined an entire batch by hammering too fast. Now he cuts cracks early and tempers only cards worth keeping.'},
+  {key:'veil',name:'Noya',ch:'N',h:275,style:'Hidden Bluff',hook:'Masks real strength with quiet plays and punishes rival misreads.',story:'While smuggling dispatches for caravans, she hid real letters in plain bread sacks while rivals fought over empty gilded boxes.'},
+  {key:'scout',name:'Tarn',ch:'T',h:158,style:'Open Scout',hook:'Tracks revealed cards and stakes closely, retreating when danger spikes.',story:'On a foggy watch, Tarn read footprints and gate lamps to track intruders. He trusts only the evidence left on the table.'},
+  {key:'ration',name:'Sera',ch:'S',h:43,style:'Vault Keeper',hook:'Treats every coin as supply, protecting gold for decisive late rounds.',story:'Having rationed grain across a brutal winter, Sera knows how much gold you save today decides what options survive tomorrow.'}
+];
+const AI_DEFAULT_ROSTER=['rush','guard','forge'];
 const me=()=>G.players[0];
 const alive=()=>G.players.filter(p=>!p.out);
 const live=()=>G.players.filter(p=>!p.out&&!p.folded);
@@ -4888,7 +4936,11 @@ function clearSettle(){
 function newGame(){
   clearTimeout(UI.timer);clearSettle();clearDeploy();
   const players=[{id:0,name:'You',ch:'Y',h:42,human:true}];
-  for(let i=0;i<UI.cfg.opp;i++)players.push({id:i+1,...AIS[i],human:false});
+  const chosen=selectedAIKeys();
+  const fallback=AI_DEFAULT_ROSTER.filter(key=>!chosen.includes(key));
+  const roster=chosen.length?[...chosen,...fallback]:AI_DEFAULT_ROSTER;
+  const selected=roster.map(key=>AIS.find(a=>a.key===key)).filter(Boolean);
+  for(let i=0;i<UI.cfg.opp;i++)players.push({id:i+1,...(selected[i]||AIS[i]),human:false});
   players.forEach(p=>{Object.assign(p,{chips:UI.cfg.chips,hand:[],field:[],batches:[],privCount:0,keptCount:0,bet:0,paid:0,prepCost:0,draftCost:0,drafts:0,defFee:0,prepped:false,defending:false,extraPaid:0,fleePaid:0,allIn:false,refund:0,sideWin:0,folded:false,agreed:false,ready:false,out:false,raises:0,aggr:.5+Math.random()*.4,delta:0,start:UI.cfg.chips});});
   const stages=(UI.cfg.stages||DEFAULT_STAGES()).map(s=>({...s}));
   const vanguardCfg=Math.max(0,Math.min(2,UI.cfg.vanguard??1));
@@ -5844,15 +5896,21 @@ function aiPlan(p){
     }
   }
   opts.sort((a,b)=>b.score-a.score);
-  return{o:opts[0],need,mb};
+  return{o:opts.find(x=>x.feas)||opts[0]||null,need,mb,choices:opts,hold:opts.find(x=>x.feas&&!x.add.length&&!x.bAdd.length)||null};
 }
 const BASE=[0,1,2,3.4,5,7.5,10];
 function aiChoosePrep(p){
   if(p.field.length>0||p.prepped||p.defending||!G.deck||!G.deck.length)return null;
   const ev=best(p.hand);
   if(!ev||ev.type>2)return null;
-  const prob=ev.type===1?.6:.45;
-  if(Math.random()>prob)return null;
+  const shared=(G.board||[]).filter(sl=>sl.source==='vanguard'&&!sl.users.includes(p.id)).slice(0,4).map(sl=>sl.card);
+  for(let m=1;m<(1<<shared.length);m++)if(best(p.hand.concat(shared.filter((_,i)=>m>>i&1))).type>2)return null;
+  const need=Math.max(0,maxBet()-p.bet),rules={
+    rush:{prob:ev.type===1?.50:.28,max:1},guard:{prob:ev.type===1?.42:.30,max:1},
+    forge:{prob:ev.type===1?.88:.72,max:p.chips>=1?2:1},veil:{prob:need<=1?(ev.type===1?.45:.20):.08,max:1},
+    scout:{prob:ev.type===1?.48:.26,max:1},ration:{prob:ev.type===1?.35:.15,max:1}
+  }[p.key]||{prob:.3,max:1};
+  if(Math.random()>rules.prob)return null;
   const rCnt={},sCnt={};
   p.hand.forEach(c=>{rCnt[c.r]=(rCnt[c.r]||0)+1;sCnt[c.s]=(sCnt[c.s]||0)+1;});
   const scored=p.hand.map(c=>{
@@ -5863,19 +5921,78 @@ function aiChoosePrep(p){
     if(near)sc+=10;
     return{id:c.id,sc};
   }).sort((a,b)=>a.sc-b.sc);
-  let cnt=(p.chips>=1&&ev.type===1&&Math.random()<.55)?2:1;
+  let cnt=(rules.max===2&&G.deck.length>=2&&ev.type===1&&Math.random()<.7)?2:1;
   cnt=Math.min(cnt,G.deck.length);
   if(cnt<=0)return null;
   return scored.slice(0,cnt).map(x=>x.id);
 }
-function aiChooseDefend(p,need){
+function aiSetState(p,state,reason){
+  if(!p.aiBrain)p.aiBrain={state:'ASSESS',turns:0};
+  if(!Number.isFinite(p.aiBrain.turns))p.aiBrain.turns=0;
+  p.aiBrain.state=state;p.aiBrain.reason=reason;p.aiBrain.turns++;p.aiBrain.round=G.round;
+  if(p.key==='veil'&&state==='MASK')p.aiBrain.maskUsedRound=G.round;
+}
+function aiPublicThreat(p){
+  let threat=1.4;
+  live().forEach(q=>{if(q===p)return;const count=Math.min(6,(q.field||[]).length);
+    threat=Math.max(threat,BASE[count]+(q.bet>=3?.55:0)+(q.allIn?.6:0));
+    const shown=[...(q.batches||[]).flatMap(b=>b.reveals||[]).map(id=>ALL.find(c=>c.id===id)),...(q.revealedHand||[]),...(q.hand||[]).filter(c=>c.revealedHand)].filter(Boolean);
+    const unique=[...new Map(shown.map(c=>[c.id,c])).values()];
+    if(unique.length){const ev=best(unique);if(ev)threat=Math.max(threat,Math.min(8,ev.type*.48+count*.35+(q.bet>=3?.4:0)));}
+  });return threat;
+}
+function aiDecision(p,plan){
+  const {o,need,mb}=plan,style=p.key||'rush';
+  const rivals=live().filter(q=>q!==p&&!q.defending);
+  const locked=rivals.every(q=>q.allIn);
+  const retreat={rush:'ASSESS',guard:'HOLD',forge:'SORT',veil:'SLIP_AWAY',scout:'WITHDRAW',ration:'SAVE'}[style]||'ASSESS';
+  if(!o||!o.feas)return{action:'fold',state:retreat,reason:'No legal play can cover the bet'};
+  const own=o.ev.type,threat=aiPublicThreat(p),pressure=need/Math.max(1,p.chips),first=p.field.length===0,capRaise=p.raises<3&&!locked;
+  const brain=p.aiBrain||{}, changed=(brain.lastThreat!==undefined&&threat>brain.lastThreat+.05)||(brain.lastPublicBet!==undefined&&mb>brain.lastPublicBet);
+  p.aiBrain=p.aiBrain||{};p.aiBrain.lastThreat=threat;p.aiBrain.lastPublicBet=mb;
+  let state='ASSESS',reason='Play best available option for board state',extra=need,chosen=o;
+  if(style==='rush'){
+    if(o.allIn){state='LAST_STAND';reason='Check all-in cap on short stack';if(own<3)return{action:'fold',state,reason};extra=p.chips;}
+    else if(own>=5){state='BREAK';reason='Press strong formation aggressively';if(capRaise)extra=Math.min(o.maxE,need+Math.min(3,1+Math.floor((own-5)/2)));}
+    else{state=first?'ASSESS':'PRESS';reason='Claim field early and hold pressure';if(capRaise&&own>=3&&o.maxE>need)extra=Math.min(o.maxE,need+1);}
+  }else if(style==='guard'){
+    if(need>0&&own<4)return{action:'fold',state:'HOLD',reason:'Hand too weak for chasing raise'};
+    const actual=p.field.length?best(p.field):null;
+    if(need===0&&!first&&actual&&actual.type>=3)return{action:'agree',state:'GARRISON',reason:'Current formation holds without extra spend'};
+    state=need?'COUNTER':'GARRISON';reason=need?'Counter rival raise with solid formation':'Hold position while capping cost';if(capRaise&&need&&own>=5)extra=Math.min(o.maxE,need+1);
+  }else if(style==='forge'){
+    const cur=p.field.length?best(p.field):null, baseType=cur?cur.type:1;
+    const candidates=plan.choices.filter(x=>x.feas&&(x.add.length||x.bAdd.length)).map(x=>({x,gain:((x.ev.type-baseType)*12+(x.ev.top-(cur?.top||0))/20)/Math.max(1,x.add.length+x.bAdd.length*.5)})).sort((a,b)=>b.gain-a.gain);
+    if(candidates[0]&&candidates[0].gain>0){chosen=candidates[0].x;state='SHAPE';reason='Forge highest-efficiency rank upgrade';extra=need;}
+    else if(cur&&need===0)return{action:'agree',state:'COMPLETE',reason:'Formation complete; conserve gold'};
+    else{state='SORT';reason='Wait for stronger forging line';}
+  }else if(style==='veil'){
+    if(own>=5&&(changed||brain.maskUsedRound===G.round||!first)){state='REVEAL';reason='Spring trap with strong hand after bet shift';if(capRaise&&o.maxE>need)extra=Math.min(o.maxE,need+1);}
+    else if(need>Math.max(1,Math.floor(p.chips*.22))&&own<4)return{action:'fold',state:'SLIP_AWAY',reason:'Avoid overpaying to maintain bluff'};
+    else if(first&&brain.maskUsedRound!==G.round){state='MASK';reason='Conceal strength with minimal 1-card commit';const one=plan.choices.find(x=>x.feas&&x.add.length===1&&!x.bAdd.length);if(one)chosen=one;}
+    else{state='BAIT';reason='Match table quietly at low cost';chosen=plan.hold||o;}
+  }else if(style==='scout'){
+    if(need>0&&own+1.2<threat&&pressure>.12)return{action:'fold',state:'WITHDRAW',reason:'Public intel and bets signal high danger'};
+    if((changed||own>threat+1.8)&&own>threat+1&&capRaise&&o.maxE>need){state='INTERCEPT';reason='Open table intel favors counter-raise';extra=Math.min(o.maxE,need+1);}
+    else{state='PATROL';reason='Track open cards and keep stakes tight';}
+  }else if(style==='ration'){
+    if(need>0&&((pressure>.28&&own<5)||(pressure>.52&&own<7)))return{action:'fold',state:'SAVE',reason:'Calling drains too much reserve gold'};
+    if(own>=6&&capRaise&&o.maxE>need){state='SPEND';reason='Strong unit justifies measured raise';extra=Math.min(o.maxE,need+1);}
+    else{state=need?'COUNT':'RESERVE';reason='Preserve gold for decisive turns';const actual=p.field.length?best(p.field):null;if(!first&&need===0&&actual&&actual.type>=4)return{action:'agree',state,reason};}
+  }
+  if(o.allIn){if(own<3)return{action:'fold',state:retreat,reason:'Hand too weak to go all-in'};extra=p.chips;}
+  const opt=chosen||o,ids=opt.add.map(c=>c.id),boardIds=opt.bAdd.map(c=>c.id);
+  if(!ids.length&&!boardIds.length&&need===0&&extra===0&&p.field.length)
+    return{action:'agree',state,reason:'Already deployed with zero call needed'};
+  return{action:'play',state,reason,ids,boardIds,extra,allIn:Boolean(o.allIn),option:opt};
+}
+function aiChooseDefend(p){
   if((G.roundLivingCount||0)<3||p.field.length>0||p.defending||p.hand.length===0)return null;
   const availB=(G.board||[]).filter(sl=>sl.source==='vanguard'&&!sl.users.includes(p.id)).slice(0,4);
   const H=p.hand.length;
   let bestDef=null;
   for(let m=1;m<(1<<H);m++){
     const add=[];for(let i=0;i<H;i++)if(m>>i&1)add.push(p.hand[i]);
-    if(add.length>4&&need<3)continue;
     for(let bm=0;bm<(1<<availB.length);bm++){
       const bAdd=[];for(let j=0;j<availB.length;j++)if(bm>>j&1)bAdd.push(availB[j].card);
       if(add.length+bAdd.length>6)continue;
@@ -5886,18 +6003,29 @@ function aiChooseDefend(p,need){
       if(!bestDef||sc>bestDef.sc)bestDef={add,bAdd,ev,fee,sc};
     }
   }
-  if(!bestDef)return null;
-  const lowStack=p.chips<=Math.max(4,G.ante*2)&&need>=2;
-  const midTrap=bestDef.ev.type>=2&&bestDef.ev.type<=7&&need>=2&&Math.random()<.34;
-  if(lowStack||midTrap)return bestDef;
-  return null;
+  return bestDef;
+}
+function aiWantsDefend(p,plan,defense){
+  if(!defense)return false;
+  const {need,o}=plan,rank=defense.ev.type;
+  const rivals=live().filter(q=>q!==p&&!q.defending).length;
+  if(p.key==='guard')return rank>=4&&(need>=2||(rivals>=2&&rank>=5&&p.chips>defense.fee));
+  if(p.key==='ration')return rank>=4&&need>=2&&defense.fee<=need&&p.chips>defense.fee
+    &&(!o?.feas||need/Math.max(1,p.chips)>=.24);
+  if(!o?.feas)return rank>=3;
+  if(need<2)return false;
+  const chance={rush:.05,forge:.20,veil:.12,scout:.30}[p.key]||0;
+  const minRank={rush:7,forge:6,veil:6,scout:5}[p.key]||6;
+  return rank>=minRank&&Math.random()<chance;
 }
 function aiAct(){
   if(G.phase!=='bet')return;
   const p=G.players[G.turn];if(p.human)return;
+  if(!p.aiBrain||p.aiBrain.round!==G.round){p.aiBrain=p.aiBrain||{};p.aiBrain.round=G.round;p.aiBrain.maskUsedRound=0;p.aiBrain.lastThreat=undefined;p.aiBrain.lastPublicBet=undefined;}
   if(p.field.length===0&&!p.prepped&&!p.defending){
     const drops=aiChoosePrep(p);
     if(drops&&execPrep(G,p,drops,log)){
+      aiSetState(p,{rush:'REBUILD',guard:'RELIEF',forge:'SORT',veil:'MASK',scout:'PATROL',ration:'COUNT'}[p.key]||'ASSESS',`Swapped ${drops.length}`);
       UI.oppPrep={id:p.id,count:drops.length};
       SFX.prep(0);
       render();
@@ -5905,12 +6033,14 @@ function aiAct(){
       return;
     }
   }
-  const{o,need,mb}=aiPlan(p);
+  const plan=aiPlan(p),{o,need}=plan;
+  const stateBase={rush:'PRESS',guard:'GARRISON',forge:'SORT',veil:'MASK',scout:'PATROL',ration:'COUNT'}[p.key]||'ASSESS';
   if(p.field.length===0&&!p.defending&&(G.roundLivingCount||0)>=3){
-    const defPick=!o.feas?aiChooseDefend(p,99):aiChooseDefend(p,need);
-    if(defPick){
+    const defPick=aiChooseDefend(p);
+    if(aiWantsDefend(p,plan,defPick)){
       const res=execDefend(G,p,defPick.add.map(c=>c.id),defPick.bAdd.map(c=>c.id),null,log);
       if(res){
+        aiSetState(p,'FORTIFY',`Guarding at Tier ${defPick.ev.type}, fee ${res.fee}`);
         res.hCards.forEach(c=>UI.fresh.add(c.id));
         res.bSlots.forEach(sl=>UI.boardClaimFresh.add(`${p.id}:${sl.card.id}`));
         SFX.defend();
@@ -5922,9 +6052,14 @@ function aiAct(){
   }
   if(p.field.length>0&&nonRiverCount(p)<6&&!p.defending&&(p.drafts||0)<2&&G.deck&&G.deck.length>=1){
     const curEv=best(p.field),dCost=2*G.mult;
-    if(p.chips>=dCost+need+3&&curEv&&curEv.type<=8&&Math.random()<.30){
+    const draftBias={rush:.08,guard:.05,forge:.58,veil:.12,scout:.18,ration:.05}[p.key]||.1;
+    const draftRoom=p.chips>=dCost+need+({forge:2,ration:5,guard:4}[p.key]||3);
+    const readyReinforcement=o?.feas&&curEv&&o.ev.type>=curEv.type+2;
+    const unusedDraft=p.hand.some(c=>c.temp);
+    if(!readyReinforcement&&!unusedDraft&&draftRoom&&curEv&&curEv.type<=({forge:10,scout:6,veil:5}[p.key]||4)&&Math.random()<draftBias){
       const res=execDraft(G,p,log);
       if(res){
+        aiSetState(p,p.key==='forge'?'TEMPER':'RECRUIT',`Drafted temp card (-${dCost}G)`);
         UI.draftFresh.add(res.card.id);
         SFX.draft();
         render();
@@ -5933,40 +6068,18 @@ function aiAct(){
       }
     }
   }
+  const d=aiDecision(p,plan);aiSetState(p,d.state||stateBase,d.reason||'');
+  if(d.action==='fold')return doFold(p);
+  if(d.action==='agree')return doAgree(p);
+  const chosen=d.option||o;
   if(!o||!o.feas)return doFold(p);
-  const othersLive=live().filter(q=>q!==p&&!q.defending);
-  if(othersLive.length>0&&othersLive.every(q=>q.allIn)&&p.field.length>0&&need===0)return doAgree(p);
-  let threat=1.5;
-  live().forEach(q=>{if(q!==p)threat=Math.max(threat,BASE[Math.min(6,q.field.length)]+(q.bet>=3?.5:0));});
-  const myT=o.ev.type,margin=myT-threat+(Math.random()*3-1.5);
-  const bIds=o.bAdd.map(c=>c.id);
+  const bIds=(d.boardIds||chosen.bAdd.map(c=>c.id));
   let pickRev=null;
-  if(o.add.length===6){
-    const mid4=[...o.add].sort(byRank).slice(1,5);
+  if(d.ids.length>=4){
+    const mid4=[...d.ids].map(id=>p.hand.find(c=>c.id===id)).filter(Boolean).sort(byRank).slice(1,5);
     pickRev=mid4[Math.floor(Math.random()*mid4.length)]?.id||null;
   }
-  if(o.allIn){
-    if(margin<-2.2&&Math.random()<.45)return doFold(p);
-    return act(p,o.add.map(c=>c.id),p.chips,true,bIds,pickRev)||doFold(p);
-  }
-  if(need>0){
-    let fp=margin<-3?.85:margin<-1.5?.5:margin<-.5?.2:margin<0?.1:0;
-    if(need<=1)fp*=.3;
-    if(Math.random()<fp)return doFold(p);
-  }
-  const ids=o.add.map(c=>c.id);let extra=need;
-  const canRaise=margin>.3&&p.raises<3&&Math.random()<p.aggr&&!(othersLive.length>0&&othersLive.every(q=>q.allIn));
-  if(!ids.length&&!bIds.length){
-    if(need===0){
-      if(!canRaise||o.maxE<1)return doAgree(p);
-      extra=Math.min(o.maxE,1+Math.floor(Math.max(0,margin)/1.5));
-    }else if(canRaise&&o.maxE>need)extra=Math.min(o.maxE,need+1+(margin>3?1:0));
-  }else{
-    if(need===0&&Math.random()<.8)extra=Math.min(o.maxE,1+Math.floor(Math.max(0,margin)/1.5));
-    else if(canRaise&&o.maxE>need)extra=Math.min(o.maxE,need+1+(margin>3?1:0));
-    extra=Math.max(extra,need);
-  }
-  if(!act(p,ids,extra,false,bIds,pickRev))doFold(p);
+  if(!act(p,d.ids,d.extra,Boolean(d.allIn),bIds,pickRev))doFold(p);
 }
 
 // ============================== HELPERS (UI) ==============================
@@ -7460,6 +7573,51 @@ function consoleConfigHTML(online,disabled){
     </div>
   </div>`;
 }
+function selectedAIKeys(){
+  const valid=new Set(AIS.map(ai=>ai.key));
+  const limit=Math.max(1,Math.min(3,Number(UI.cfg.opp)||1));
+  return [...new Set((Array.isArray(UI.cfg.aiRoster)?UI.cfg.aiRoster:[]).filter(key=>valid.has(key)))].slice(0,limit);
+}
+function aiRosterHTML(){
+  const selected=selectedAIKeys(),limit=Math.max(1,Math.min(3,Number(UI.cfg.opp)||1));
+  const labels=selected.map(key=>AIS.find(ai=>ai.key===key)?.name).filter(Boolean);
+  const summary=labels.length
+    ?labels.join(', ')
+    :`Default: ${AI_DEFAULT_ROSTER.map(key=>AIS.find(ai=>ai.key===key)?.name).filter(Boolean).slice(0,limit).join(', ')}`;
+  return `<section class="ai-roster" aria-label="Solo AI Rivals">
+    <div class="ai-roster-sum"><strong>RIVALS</strong><small>${escapeHTML(summary)}</small></div>
+    <button class="cfg-edit-btn ${selected.length?'custom':''}" data-act="toggleAIRoster" aria-expanded="${UI.aiRosterOpen}">${selected.length?'Custom':'Select'}</button>
+  </section>`;
+}
+function aiRosterModalHTML(){
+  const selected=selectedAIKeys(),limit=Math.max(1,Math.min(3,Number(UI.cfg.opp)||1));
+  const status=selected.length
+    ?`Selected ${selected.length}/${limit}${selected.length<limit?' (remaining filled by default)':''}`
+    :'Using default mixed lineup';
+  return `<div class="cfg-modal-veil" data-act="closeAIRoster" role="dialog" aria-modal="true" aria-label="Select Rivals">
+    <div class="cfg-modal ai-roster-modal">
+      <div class="cfg-mhead"><h3>SELECT RIVALS</h3><button class="x" data-act="closeAIRoster">×</button></div>
+      <div class="ai-roster-head">
+        <div class="ai-roster-status" role="status">Select up to ${limit} — ${status}</div>
+      </div>
+      <div class="ai-roster-grid">${AIS.map(ai=>{
+        const active=selected.includes(ai.key),full=selected.length>=limit&&!active;
+        return `<article class="ai-role ${active?'selected':''}">
+          <button class="ai-role-pick" data-act="cfgAI" data-key="${escapeHTML(ai.key)}" aria-pressed="${active}" aria-label="${escapeHTML(ai.name)} - ${escapeHTML(ai.style)}" ${full?'disabled':''}>
+            <span class="ai-role-mark" aria-hidden="true" style="--h:${ai.h}">${escapeHTML(ai.ch)}</span>
+            <span class="ai-role-copy"><b>${escapeHTML(ai.name)}</b><small>${escapeHTML(ai.style)}</small></span>
+          </button>
+          <div class="ai-role-copy"><small>${escapeHTML(ai.hook)}</small></div>
+          <details class="ai-story"><summary>Backstory</summary><p>${escapeHTML(ai.story)}</p></details>
+        </article>`;
+      }).join('')}</div>
+      <div class="cfg-mfoot">
+        <button class="btn ghost" data-act="cfgAIClear" ${selected.length?'':'disabled'}>Reset Default</button>
+        <button class="btn primary" data-act="closeAIRoster">Done</button>
+      </div>
+    </div>
+  </div>`;
+}
 function renderLanding(){
   const el=$('#landing');
   if(!UI.landing){stopLobbyFeed();el.innerHTML='';return;}
@@ -7468,6 +7626,7 @@ function renderLanding(){
   const cfgHTML=consoleConfigHTML(online,online?disabled:'');
   const consoleInner=online?onlineEntryHTML(cfgHTML,disabled):`
     ${cfgHTML}
+    ${aiRosterHTML()}
     <div class="go"><button class="btn primary cta-full" data-act="start">START MATCH</button></div>`;
   el.innerHTML=`<div class="landing">
     ${landingAmbHTML()}
@@ -7486,6 +7645,7 @@ function renderLanding(){
       </div>
     </div>
     ${UI.customOpen?customModalHTML(online?disabled:''):''}
+    ${!online&&UI.aiRosterOpen?aiRosterModalHTML():''}
   </div>`;
   syncLobbyFeed();
   if(online)mountGoogleButton();
@@ -7698,7 +7858,16 @@ document.addEventListener('click',e=>{
     case'onlineLeave':SFX.btn();sendOnlineCommand('leave');break;
     case'onlineBack':exitOnlineRoom();break;
     case'onlineRetry':ONLINE.retryCount=0;onlineMessage();connectOnlineRoom();break;
-    case'cfgOpp':SFX.btn();UI.cfg.opp=+t.dataset.v;renderLanding();break;
+    case'cfgOpp':SFX.btn();UI.cfg.opp=+t.dataset.v;UI.cfg.aiRoster=selectedAIKeys();renderLanding();break;
+    case'cfgAI':{
+      const key=t.dataset.key,keys=selectedAIKeys(),limit=Math.max(1,Math.min(3,Number(UI.cfg.opp)||1));
+      if(keys.includes(key))UI.cfg.aiRoster=keys.filter(item=>item!==key);
+      else if(keys.length<limit)UI.cfg.aiRoster=[...keys,key];
+      UI.aiRosterOpen=true;SFX.btn();renderLanding();document.querySelector('.ai-role-pick[data-key="'+key+'"]')?.focus({preventScroll:true});break;
+    }
+    case'toggleAIRoster':UI.aiRosterOpen=!UI.aiRosterOpen;SFX.btn();renderLanding();break;
+    case'closeAIRoster':if(t.classList.contains('cfg-modal-veil')&&e.target!==t)break;SFX.btn();UI.aiRosterOpen=false;renderLanding();break;
+    case'cfgAIClear':UI.cfg.aiRoster=[];UI.aiRosterOpen=true;SFX.btn();renderLanding();document.querySelector('.ai-roster-modal [data-act="cfgAIClear"]')?.focus({preventScroll:true});break;
     case'cfgChips':SFX.btn();UI.cfg.chips=+t.dataset.v;renderLanding();break;
     case'cfgPreset':{
       const p=CFG_PRESETS.find(x=>x.id===t.dataset.v);
@@ -7721,7 +7890,7 @@ document.addEventListener('click',e=>{
     case'closeCustom':if(t.classList.contains('cfg-modal-veil')&&e.target!==t)break;SFX.btn();UI.customOpen=false;renderLanding();break;
     case'toggleStageAdv':SFX.btn();UI.stageAdvOpen=!UI.stageAdvOpen;renderLanding();break;
     case'cfgReset':
-      SFX.btn();UI.cfg={opp:UI.cfg.opp,chips:30,stages:DEFAULT_STAGES(),vanguard:1,river:1};UI.stageAdvOpen=false;renderLanding();break;
+      SFX.btn();UI.cfg={opp:UI.cfg.opp,chips:30,stages:DEFAULT_STAGES(),vanguard:1,river:1,aiRoster:selectedAIKeys()};UI.stageAdvOpen=false;renderLanding();break;
     case'cfgBoardSet':{
       const k=t.dataset.k,v=Math.max(0,Math.min(2,+t.dataset.v||0));
       if(k==='vanguard'||k==='river')UI.cfg[k]=v;
@@ -7920,7 +8089,7 @@ window.addEventListener('pointercancel',()=>{
 });
 document.addEventListener('keydown',e=>{
   SFX.unlock();
-  if(e.key==='Escape'){UI.learn=false;UI.drawer=false;UI.customOpen=false;renderDrawer();$('#learn').innerHTML='';if(UI.landing)renderLanding();return;}
+  if(e.key==='Escape'){UI.learn=false;UI.drawer=false;UI.customOpen=false;UI.aiRosterOpen=false;renderDrawer();$('#learn').innerHTML='';if(UI.landing)renderLanding();return;}
   if(e.key==='Enter'&&UI.landing&&ONLINE.mode==='online'&&!ONLINE.code&&!ONLINE.busy){
     if(e.target.id==='onlineJoinCode')makeOnlineRoom('join');
     else if(e.target.id==='onlineServer')onlineServerSave();
