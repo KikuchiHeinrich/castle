@@ -2149,6 +2149,30 @@ b{font-weight:800}
   padding:1px 6px;border-radius:4px;border:1.5px solid var(--border);
   background:#103a56;color:#7dd3fc;font-size:10px;font-weight:900;letter-spacing:0;
 }
+.ai-roster{width:100%;padding:9px;text-align:left;background:#1b1e25;border:2.5px solid var(--border);border-radius:8px;box-shadow:3px 3px 0 #0c0d10}
+.ai-roster-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;color:var(--ink2);font-size:12px;font-weight:900}
+.ai-roster-toggle:focus-visible,.ai-roster-clear:focus-visible,.ai-role-pick:focus-visible,.ai-story summary:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.ai-roster-toggle strong{color:var(--gold2)}
+.ai-roster-toggle small{color:var(--muted);font-size:10.5px;font-weight:800}
+.ai-roster-toggle i{font-style:normal;color:var(--gold2);font-size:15px}
+.ai-roster-content{padding-top:8px}
+.ai-roster-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.ai-roster-title{color:var(--gold2);font-size:13px;font-weight:900}
+.ai-roster-status{color:var(--muted);font-size:11px;font-weight:800}
+.ai-roster-clear{min-height:30px;padding:4px 8px;border:2px solid var(--border);border-radius:5px;background:var(--panel3);color:var(--ink2);font-size:10.5px;font-weight:800}
+.ai-roster-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ai-role{min-width:0;padding:6px;background:#14171d;border:2px solid var(--border);border-radius:6px}
+.ai-role-pick{width:100%;min-height:38px;display:flex;align-items:center;gap:7px;text-align:left;color:var(--ink2);border:2px solid transparent;border-radius:4px;padding:3px;background:transparent}
+.ai-role-pick:hover{background:var(--panel3)}
+.ai-role-pick[aria-pressed="true"]{background:var(--gold2);border-color:var(--gold);color:var(--border)}
+.ai-role-mark{flex:0 0 26px;height:26px;display:grid;place-items:center;border:2px solid currentColor;border-radius:5px;font-size:14px;font-weight:900}
+.ai-role-copy{min-width:0;display:grid;gap:1px}
+.ai-role-copy b{font-size:11.5px;font-weight:900;overflow-wrap:anywhere}
+.ai-role-copy small{font-size:10px;font-weight:800;opacity:.82;overflow-wrap:anywhere}
+.ai-story{margin:4px 2px 0;color:var(--muted);font-size:10px;line-height:1.4}
+.ai-story summary{width:max-content;max-width:100%;cursor:pointer;color:var(--gold2);font-weight:800}
+.ai-story p{margin:4px 0 0;color:var(--ink2);overflow-wrap:anywhere}
+@media (max-width:360px){.ai-role-mark{flex-basis:23px;height:23px;font-size:12px}.ai-role-copy b{font-size:10.5px}.ai-role-copy small{font-size:9px}}
 .seg2{
   display:flex;gap:4px;padding:4px;border-radius:7px;
   background:#14171d;border:3px solid var(--border);align-items:center;
@@ -3780,7 +3804,7 @@ function matchEpithet(win,st,champ,meP){
   return'守土称王';
 }
 let G=null;
-const UI={cfg:{opp:1,chips:30,stages:DEFAULT_STAGES(),vanguard:1,river:1},customOpen:false,stageAdvOpen:false,endStage:3,heroIdx:0,stageBanner:null,riverBanner:null,draggingTrack:false,dragRect:null,
+const UI={cfg:{opp:1,chips:30,stages:DEFAULT_STAGES(),vanguard:1,river:1,aiRoster:[]},customOpen:false,stageAdvOpen:false,endStage:3,heroIdx:0,aiRosterOpen:false,stageBanner:null,riverBanner:null,draggingTrack:false,dragRect:null,
   cardSweeping:false,sweepAdd:true,sweptCards:null,justPoppedCard:null,lastPointerSelTs:0,
   prepBusy:false,prepFresh:new Set(),oppPrep:null,draftFresh:new Set(),boardClaimFresh:new Set(),soundOn:true,
   sel:new Set(),boardSel:new Set(),pickReveal:null,extra:null,sort:'rank',confirmFold:false,coachOn:true,coachStep:0,coachDone:false,
@@ -4534,7 +4558,15 @@ const SFX=(()=>{
     }
   };
 })();
-const AIS=[{name:'小林',ch:'林',h:205},{name:'阿澈',ch:'澈',h:28},{name:'白露',ch:'露',h:150}];
+const AIS=[
+  {key:'rush',name:'赤桥岚',ch:'岚',h:5,style:'先锋压迫',hook:'先手铺场，用持续加压逼对手尽早摊牌。',story:'她曾独守北境石桥，熬过援军迟到的几个钟头。从那以后，她习惯先占位置，让别人决定是否追上她的节奏。'},
+  {key:'guard',name:'堡钟伊芙',ch:'伊',h:210,style:'守城反击',hook:'少付不必要的筹码，等对手抬价后再稳固阵线。',story:'她年轻时曾为假警报打开侧门。从此每次反击前，她都要先看清来势。'},
+  {key:'forge',name:'铸阶米洛',ch:'米',h:27,style:'牌组构筑',hook:'弱牌先整备，逐步把散牌锻造成更可靠的组合。',story:'山中铁匠米洛毁过一炉急着成形的铁。从此他先挑出裂纹，留下还能接着锻打的部分。'},
+  {key:'veil',name:'灰面诺娅',ch:'诺',h:275,style:'暗牌诱导',hook:'用克制的投入隐藏真实意图，借公开节奏引对手犯错。',story:'诺娅替商队送信时，把真正的信放进最普通的面包袋；空盒反倒一路有人争抢。'},
+  {key:'scout',name:'巡风塔恩',ch:'塔',h:158,style:'公开情报',hook:'持续记录公开出牌与下注，危险信号出现时及时撤退。',story:'一次雾夜里，塔恩靠脚印和城门灯的先后变化判断来客方向。他只相信桌面留下的线索。'},
+  {key:'ration',name:'冬仓塞拉',ch:'塞',h:43,style:'金库管理',hook:'把每枚筹码当作补给，优先控制成本并保存翻盘余地。',story:'塞拉负责过一整个冬季的粮食分配，知道仓里留多少决定明天还有多少选择。'}
+];
+const AI_DEFAULT_ROSTER=['rush','guard','forge'];
 const me=()=>G.players[0];
 const alive=()=>G.players.filter(p=>!p.out);
 const live=()=>G.players.filter(p=>!p.out&&!p.folded);
@@ -4639,7 +4671,11 @@ function clearSettle(){
 function newGame(){
   clearTimeout(UI.timer);clearSettle();clearDeploy();
   const players=[{id:0,name:'你',ch:'你',h:42,human:true}];
-  for(let i=0;i<UI.cfg.opp;i++)players.push({id:i+1,...AIS[i],human:false});
+  const chosen=selectedAIKeys();
+  const fallback=AI_DEFAULT_ROSTER.filter(key=>!chosen.includes(key));
+  const roster=chosen.length?[...chosen,...fallback]:AI_DEFAULT_ROSTER;
+  const selected=roster.map(key=>AIS.find(a=>a.key===key)).filter(Boolean);
+  for(let i=0;i<UI.cfg.opp;i++)players.push({id:i+1,...(selected[i]||AIS[i]),human:false});
   players.forEach(p=>{Object.assign(p,{chips:UI.cfg.chips,hand:[],field:[],batches:[],privCount:0,keptCount:0,bet:0,paid:0,prepCost:0,draftCost:0,drafts:0,defFee:0,prepped:false,defending:false,extraPaid:0,fleePaid:0,allIn:false,refund:0,sideWin:0,folded:false,agreed:false,ready:false,out:false,raises:0,aggr:.5+Math.random()*.4,delta:0,start:UI.cfg.chips});});
   const stages=(UI.cfg.stages||DEFAULT_STAGES()).map(s=>({...s}));
   const vanguardCfg=Math.max(0,Math.min(2,UI.cfg.vanguard??1));
@@ -5595,15 +5631,21 @@ function aiPlan(p){
     }
   }
   opts.sort((a,b)=>b.score-a.score);
-  return{o:opts[0],need,mb};
+  return{o:opts.find(x=>x.feas)||opts[0]||null,need,mb,choices:opts,hold:opts.find(x=>x.feas&&!x.add.length&&!x.bAdd.length)||null};
 }
 const BASE=[0,1,2,3.4,5,7.5,10];
 function aiChoosePrep(p){
   if(p.field.length>0||p.prepped||p.defending||!G.deck||!G.deck.length)return null;
   const ev=best(p.hand);
   if(!ev||ev.type>2)return null;
-  const prob=ev.type===1?.6:.45;
-  if(Math.random()>prob)return null;
+  const shared=(G.board||[]).filter(sl=>sl.source==='vanguard'&&!sl.users.includes(p.id)).slice(0,4).map(sl=>sl.card);
+  for(let m=1;m<(1<<shared.length);m++)if(best(p.hand.concat(shared.filter((_,i)=>m>>i&1))).type>2)return null;
+  const need=Math.max(0,maxBet()-p.bet),rules={
+    rush:{prob:ev.type===1?.50:.28,max:1},guard:{prob:ev.type===1?.42:.30,max:1},
+    forge:{prob:ev.type===1?.88:.72,max:p.chips>=1?2:1},veil:{prob:need<=1?(ev.type===1?.45:.20):.08,max:1},
+    scout:{prob:ev.type===1?.48:.26,max:1},ration:{prob:ev.type===1?.35:.15,max:1}
+  }[p.key]||{prob:.3,max:1};
+  if(Math.random()>rules.prob)return null;
   const rCnt={},sCnt={};
   p.hand.forEach(c=>{rCnt[c.r]=(rCnt[c.r]||0)+1;sCnt[c.s]=(sCnt[c.s]||0)+1;});
   const scored=p.hand.map(c=>{
@@ -5614,19 +5656,78 @@ function aiChoosePrep(p){
     if(near)sc+=10;
     return{id:c.id,sc};
   }).sort((a,b)=>a.sc-b.sc);
-  let cnt=(p.chips>=1&&ev.type===1&&Math.random()<.55)?2:1;
+  let cnt=(rules.max===2&&G.deck.length>=2&&ev.type===1&&Math.random()<.7)?2:1;
   cnt=Math.min(cnt,G.deck.length);
   if(cnt<=0)return null;
   return scored.slice(0,cnt).map(x=>x.id);
 }
-function aiChooseDefend(p,need){
+function aiSetState(p,state,reason){
+  if(!p.aiBrain)p.aiBrain={state:'ASSESS',turns:0};
+  if(!Number.isFinite(p.aiBrain.turns))p.aiBrain.turns=0;
+  p.aiBrain.state=state;p.aiBrain.reason=reason;p.aiBrain.turns++;p.aiBrain.round=G.round;
+  if(p.key==='veil'&&state==='MASK')p.aiBrain.maskUsedRound=G.round;
+}
+function aiPublicThreat(p){
+  let threat=1.4;
+  live().forEach(q=>{if(q===p)return;const count=Math.min(6,(q.field||[]).length);
+    threat=Math.max(threat,BASE[count]+(q.bet>=3?.55:0)+(q.allIn?.6:0));
+    const shown=[...(q.batches||[]).flatMap(b=>b.reveals||[]).map(id=>ALL.find(c=>c.id===id)),...(q.revealedHand||[]),...(q.hand||[]).filter(c=>c.revealedHand)].filter(Boolean);
+    const unique=[...new Map(shown.map(c=>[c.id,c])).values()];
+    if(unique.length){const ev=best(unique);if(ev)threat=Math.max(threat,Math.min(8,ev.type*.48+count*.35+(q.bet>=3?.4:0)));}
+  });return threat;
+}
+function aiDecision(p,plan){
+  const {o,need,mb}=plan,style=p.key||'rush';
+  const rivals=live().filter(q=>q!==p&&!q.defending);
+  const locked=rivals.every(q=>q.allIn);
+  const retreat={rush:'ASSESS',guard:'HOLD',forge:'SORT',veil:'SLIP_AWAY',scout:'WITHDRAW',ration:'SAVE'}[style]||'ASSESS';
+  if(!o||!o.feas)return{action:'fold',state:retreat,reason:'没有合规出牌可以跟进'};
+  const own=o.ev.type,threat=aiPublicThreat(p),pressure=need/Math.max(1,p.chips),first=p.field.length===0,capRaise=p.raises<3&&!locked;
+  const brain=p.aiBrain||{}, changed=(brain.lastThreat!==undefined&&threat>brain.lastThreat+.05)||(brain.lastPublicBet!==undefined&&mb>brain.lastPublicBet);
+  p.aiBrain=p.aiBrain||{};p.aiBrain.lastThreat=threat;p.aiBrain.lastPublicBet=mb;
+  let state='ASSESS',reason='按当前可见牌面选择方案',extra=need,chosen=o;
+  if(style==='rush'){
+    if(o.allIn){state='LAST_STAND';reason='短筹码时检查全押上限';if(own<3)return{action:'fold',state,reason};extra=p.chips;}
+    else if(own>=5){state='BREAK';reason='强牌型主动施压';if(capRaise)extra=Math.min(o.maxE,need+Math.min(3,1+Math.floor((own-5)/2)));}
+    else{state=first?'ASSESS':'PRESS';reason='抢先铺场并维持攻势';if(capRaise&&own>=3&&o.maxE>need)extra=Math.min(o.maxE,need+1);}
+  }else if(style==='guard'){
+    if(need>0&&own<4)return{action:'fold',state:'HOLD',reason:'牌力不足以承担追击成本'};
+    const actual=p.field.length?best(p.field):null;
+    if(need===0&&!first&&actual&&actual.type>=3)return{action:'agree',state:'GARRISON',reason:'现有阵线足够，保留筹码'};
+    state=need?'COUNTER':'GARRISON';reason=need?'看清加注后再用可靠牌力应对':'控制成本守住牌型';if(capRaise&&need&&own>=5)extra=Math.min(o.maxE,need+1);
+  }else if(style==='forge'){
+    const cur=p.field.length?best(p.field):null, baseType=cur?cur.type:1;
+    const candidates=plan.choices.filter(x=>x.feas&&(x.add.length||x.bAdd.length)).map(x=>({x,gain:((x.ev.type-baseType)*12+(x.ev.top-(cur?.top||0))/20)/Math.max(1,x.add.length+x.bAdd.length*.5)})).sort((a,b)=>b.gain-a.gain);
+    if(candidates[0]&&candidates[0].gain>0){chosen=candidates[0].x;state='SHAPE';reason='选择能提升最多的锻造组合';extra=need;}
+    else if(cur&&need===0)return{action:'agree',state:'COMPLETE',reason:'组合已成形，保留筹码'};
+    else{state='SORT';reason='等待更有价值的组合提升';}
+  }else if(style==='veil'){
+    if(own>=5&&(changed||brain.maskUsedRound===G.round||!first)){state='REVEAL';reason='公开下注变化后用强牌反制';if(capRaise&&o.maxE>need)extra=Math.min(o.maxE,need+1);}
+    else if(need>Math.max(1,Math.floor(p.chips*.22))&&own<4)return{action:'fold',state:'SLIP_AWAY',reason:'避免为诱导投入过多'};
+    else if(first&&brain.maskUsedRound!==G.round){state='MASK';reason='以低成本动作隐藏后续意图';const one=plan.choices.find(x=>x.feas&&x.add.length===1&&!x.bAdd.length);if(one)chosen=one;}
+    else{state='BAIT';reason='按低成本跟进';chosen=plan.hold||o;}
+  }else if(style==='scout'){
+    if(need>0&&own+1.2<threat&&pressure>.12)return{action:'fold',state:'WITHDRAW',reason:'公开牌数、下注与亮牌显示风险偏高'};
+    if((changed||own>threat+1.8)&&own>threat+1&&capRaise&&o.maxE>need){state='INTERCEPT';reason='公开线索支持反制';extra=Math.min(o.maxE,need+1);}
+    else{state='PATROL';reason='比较公开出牌、亮牌和下注控制成本';}
+  }else if(style==='ration'){
+    if(need>0&&((pressure>.28&&own<5)||(pressure>.52&&own<7)))return{action:'fold',state:'SAVE',reason:'跟注会占用过多可用筹码'};
+    if(own>=6&&capRaise&&o.maxE>need){state='SPEND';reason='强牌允许有限加注';extra=Math.min(o.maxE,need+1);}
+    else{state=need?'COUNT':'RESERVE';reason='保留后续回合的筹码';const actual=p.field.length?best(p.field):null;if(!first&&need===0&&actual&&actual.type>=4)return{action:'agree',state,reason};}
+  }
+  if(o.allIn){if(own<3)return{action:'fold',state:retreat,reason:'全押牌力不足'};extra=p.chips;}
+  const opt=chosen||o,ids=opt.add.map(c=>c.id),boardIds=opt.bAdd.map(c=>c.id);
+  if(!ids.length&&!boardIds.length&&need===0&&extra===0&&p.field.length)
+    return{action:'agree',state,reason:'已有出战牌且无需投入'};
+  return{action:'play',state,reason,ids,boardIds,extra,allIn:Boolean(o.allIn),option:opt};
+}
+function aiChooseDefend(p){
   if((G.roundLivingCount||0)<3||p.field.length>0||p.defending||p.hand.length===0)return null;
   const availB=(G.board||[]).filter(sl=>sl.source==='vanguard'&&!sl.users.includes(p.id)).slice(0,4);
   const H=p.hand.length;
   let bestDef=null;
   for(let m=1;m<(1<<H);m++){
     const add=[];for(let i=0;i<H;i++)if(m>>i&1)add.push(p.hand[i]);
-    if(add.length>4&&need<3)continue;
     for(let bm=0;bm<(1<<availB.length);bm++){
       const bAdd=[];for(let j=0;j<availB.length;j++)if(bm>>j&1)bAdd.push(availB[j].card);
       if(add.length+bAdd.length>6)continue;
@@ -5637,18 +5738,29 @@ function aiChooseDefend(p,need){
       if(!bestDef||sc>bestDef.sc)bestDef={add,bAdd,ev,fee,sc};
     }
   }
-  if(!bestDef)return null;
-  const lowStack=p.chips<=Math.max(4,G.ante*2)&&need>=2;
-  const midTrap=bestDef.ev.type>=2&&bestDef.ev.type<=7&&need>=2&&Math.random()<.34;
-  if(lowStack||midTrap)return bestDef;
-  return null;
+  return bestDef;
+}
+function aiWantsDefend(p,plan,defense){
+  if(!defense)return false;
+  const {need,o}=plan,rank=defense.ev.type;
+  const rivals=live().filter(q=>q!==p&&!q.defending).length;
+  if(p.key==='guard')return rank>=4&&(need>=2||(rivals>=2&&rank>=5&&p.chips>defense.fee));
+  if(p.key==='ration')return rank>=4&&need>=2&&defense.fee<=need&&p.chips>defense.fee
+    &&(!o?.feas||need/Math.max(1,p.chips)>=.24);
+  if(!o?.feas)return rank>=3;
+  if(need<2)return false;
+  const chance={rush:.05,forge:.20,veil:.12,scout:.30}[p.key]||0;
+  const minRank={rush:7,forge:6,veil:6,scout:5}[p.key]||6;
+  return rank>=minRank&&Math.random()<chance;
 }
 function aiAct(){
   if(G.phase!=='bet')return;
   const p=G.players[G.turn];if(p.human)return;
+  if(!p.aiBrain||p.aiBrain.round!==G.round){p.aiBrain=p.aiBrain||{};p.aiBrain.round=G.round;p.aiBrain.maskUsedRound=0;p.aiBrain.lastThreat=undefined;p.aiBrain.lastPublicBet=undefined;}
   if(p.field.length===0&&!p.prepped&&!p.defending){
     const drops=aiChoosePrep(p);
     if(drops&&execPrep(G,p,drops,log)){
+      aiSetState(p,{rush:'REBUILD',guard:'RELIEF',forge:'SORT',veil:'MASK',scout:'PATROL',ration:'COUNT'}[p.key]||'ASSESS',`整备 ${drops.length} 张`);
       UI.oppPrep={id:p.id,count:drops.length};
       SFX.prep(0);
       render();
@@ -5656,12 +5768,14 @@ function aiAct(){
       return;
     }
   }
-  const{o,need,mb}=aiPlan(p);
+  const plan=aiPlan(p),{o,need}=plan;
+  const stateBase={rush:'PRESS',guard:'GARRISON',forge:'SORT',veil:'MASK',scout:'PATROL',ration:'COUNT'}[p.key]||'ASSESS';
   if(p.field.length===0&&!p.defending&&(G.roundLivingCount||0)>=3){
-    const defPick=!o.feas?aiChooseDefend(p,99):aiChooseDefend(p,need);
-    if(defPick){
+    const defPick=aiChooseDefend(p);
+    if(aiWantsDefend(p,plan,defPick)){
       const res=execDefend(G,p,defPick.add.map(c=>c.id),defPick.bAdd.map(c=>c.id),null,log);
       if(res){
+        aiSetState(p,'FORTIFY',`以 ${defPick.ev.type} 阶牌型防守，守城费 ${res.fee}`);
         res.hCards.forEach(c=>UI.fresh.add(c.id));
         res.bSlots.forEach(sl=>UI.boardClaimFresh.add(`${p.id}:${sl.card.id}`));
         SFX.defend();
@@ -5673,9 +5787,14 @@ function aiAct(){
   }
   if(p.field.length>0&&nonRiverCount(p)<6&&!p.defending&&(p.drafts||0)<2&&G.deck&&G.deck.length>=1){
     const curEv=best(p.field),dCost=2*G.mult;
-    if(p.chips>=dCost+need+3&&curEv&&curEv.type<=8&&Math.random()<.30){
+    const draftBias={rush:.08,guard:.05,forge:.58,veil:.12,scout:.18,ration:.05}[p.key]||.1;
+    const draftRoom=p.chips>=dCost+need+({forge:2,ration:5,guard:4}[p.key]||3);
+    const readyReinforcement=o?.feas&&curEv&&o.ev.type>=curEv.type+2;
+    const unusedDraft=p.hand.some(c=>c.temp);
+    if(!readyReinforcement&&!unusedDraft&&draftRoom&&curEv&&curEv.type<=({forge:10,scout:6,veil:5}[p.key]||4)&&Math.random()<draftBias){
       const res=execDraft(G,p,log);
       if(res){
+        aiSetState(p,p.key==='forge'?'TEMPER':'RECRUIT',`支付 ${dCost} 征召临时牌`);
         UI.draftFresh.add(res.card.id);
         SFX.draft();
         render();
@@ -5684,40 +5803,18 @@ function aiAct(){
       }
     }
   }
+  const d=aiDecision(p,plan);aiSetState(p,d.state||stateBase,d.reason||'');
+  if(d.action==='fold')return doFold(p);
+  if(d.action==='agree')return doAgree(p);
+  const chosen=d.option||o;
   if(!o||!o.feas)return doFold(p);
-  const othersLive=live().filter(q=>q!==p&&!q.defending);
-  if(othersLive.length>0&&othersLive.every(q=>q.allIn)&&p.field.length>0&&need===0)return doAgree(p);
-  let threat=1.5;
-  live().forEach(q=>{if(q!==p)threat=Math.max(threat,BASE[Math.min(6,q.field.length)]+(q.bet>=3?.5:0));});
-  const myT=o.ev.type,margin=myT-threat+(Math.random()*3-1.5);
-  const bIds=o.bAdd.map(c=>c.id);
+  const bIds=(d.boardIds||chosen.bAdd.map(c=>c.id));
   let pickRev=null;
-  if(o.add.length===6){
-    const mid4=[...o.add].sort(byRank).slice(1,5);
+  if(d.ids.length>=4){
+    const mid4=[...d.ids].map(id=>p.hand.find(c=>c.id===id)).filter(Boolean).sort(byRank).slice(1,5);
     pickRev=mid4[Math.floor(Math.random()*mid4.length)]?.id||null;
   }
-  if(o.allIn){
-    if(margin<-2.2&&Math.random()<.45)return doFold(p);
-    return act(p,o.add.map(c=>c.id),p.chips,true,bIds,pickRev)||doFold(p);
-  }
-  if(need>0){
-    let fp=margin<-3?.85:margin<-1.5?.5:margin<-.5?.2:margin<0?.1:0;
-    if(need<=1)fp*=.3;
-    if(Math.random()<fp)return doFold(p);
-  }
-  const ids=o.add.map(c=>c.id);let extra=need;
-  const canRaise=margin>.3&&p.raises<3&&Math.random()<p.aggr&&!(othersLive.length>0&&othersLive.every(q=>q.allIn));
-  if(!ids.length&&!bIds.length){
-    if(need===0){
-      if(!canRaise||o.maxE<1)return doAgree(p);
-      extra=Math.min(o.maxE,1+Math.floor(Math.max(0,margin)/1.5));
-    }else if(canRaise&&o.maxE>need)extra=Math.min(o.maxE,need+1+(margin>3?1:0));
-  }else{
-    if(need===0&&Math.random()<.8)extra=Math.min(o.maxE,1+Math.floor(Math.max(0,margin)/1.5));
-    else if(canRaise&&o.maxE>need)extra=Math.min(o.maxE,need+1+(margin>3?1:0));
-    extra=Math.max(extra,need);
-  }
-  if(!act(p,ids,extra,false,bIds,pickRev))doFold(p);
+  if(!act(p,d.ids,d.extra,Boolean(d.allIn),bIds,pickRev))doFold(p);
 }
 
 // ============================== HELPERS (UI) ==============================
@@ -7197,6 +7294,35 @@ function consoleConfigHTML(online,disabled){
     </div>
   </div>`;
 }
+function selectedAIKeys(){
+  const valid=new Set(AIS.map(ai=>ai.key));
+  const limit=Math.max(1,Math.min(3,Number(UI.cfg.opp)||1));
+  return [...new Set((Array.isArray(UI.cfg.aiRoster)?UI.cfg.aiRoster:[]).filter(key=>valid.has(key)))].slice(0,limit);
+}
+function aiRosterHTML(){
+  const selected=selectedAIKeys(),limit=Math.max(1,Math.min(3,Number(UI.cfg.opp)||1));
+  const status=selected.length?`已自选 ${selected.length}/${limit} 位${selected.length<limit?'，其余席位由默认混编补足':''}`:'未自选时使用默认混编队列';
+  const labels=selected.map(key=>AIS.find(ai=>ai.key===key)?.name).filter(Boolean);
+  const summary=labels.length?labels.join('、'):`默认混编 · ${AI_DEFAULT_ROSTER.map(key=>AIS.find(ai=>ai.key===key)?.name).filter(Boolean).slice(0,limit).join('、')}`;
+  return `<section class="ai-roster" aria-label="单机 AI 对手">
+    <button class="ai-roster-toggle" data-act="toggleAIRoster" aria-expanded="${UI.aiRosterOpen}">
+      <span><strong>AI 人物</strong> <small>${escapeHTML(summary)}</small></span><i aria-hidden="true">${UI.aiRosterOpen?'−':'+'}</i>
+    </button>
+    ${UI.aiRosterOpen?`<div class="ai-roster-content">
+    <div class="ai-roster-head"><div><div class="ai-roster-title">选择对手人物（最多 ${limit} 位）</div><div class="ai-roster-status" role="status">${status}</div></div>
+      <button class="ai-roster-clear" data-act="cfgAIClear" ${selected.length?'':'disabled'}>恢复默认混编</button></div>
+    <div class="ai-roster-grid">${AIS.map(ai=>{
+      const active=selected.includes(ai.key),full=selected.length>=limit&&!active;
+      return `<article class="ai-role">
+        <button class="ai-role-pick" data-act="cfgAI" data-key="${escapeHTML(ai.key)}" aria-pressed="${active}" aria-label="${escapeHTML(ai.name)}，${escapeHTML(ai.style)}，${escapeHTML(ai.hook)}" ${full?'disabled':''}>
+          <span class="ai-role-mark" aria-hidden="true">${escapeHTML(ai.ch)}</span><span class="ai-role-copy"><b>${escapeHTML(ai.name)}</b><small>${escapeHTML(ai.style)}</small></span>
+        </button>
+        <div class="ai-role-copy"><small>${escapeHTML(ai.hook)}</small></div>
+        <details class="ai-story"><summary>人物故事</summary><p>${escapeHTML(ai.story)}</p></details>
+      </article>`;
+    }).join('')}</div></div>`:''}
+  </section>`;
+}
 function renderLanding(){
   const el=$('#landing');
   if(!UI.landing){stopLobbyFeed();el.innerHTML='';return;}
@@ -7205,6 +7331,7 @@ function renderLanding(){
   const cfgHTML=consoleConfigHTML(online,online?disabled:'');
   const consoleInner=online?onlineEntryHTML(cfgHTML,disabled):`
     ${cfgHTML}
+    ${aiRosterHTML()}
     <div class="go"><button class="btn primary cta-full" data-act="start">开始入座</button></div>`;
   el.innerHTML=`<div class="landing">
     ${landingAmbHTML()}
@@ -7435,7 +7562,15 @@ document.addEventListener('click',e=>{
     case'onlineLeave':SFX.btn();sendOnlineCommand('leave');break;
     case'onlineBack':exitOnlineRoom();break;
     case'onlineRetry':ONLINE.retryCount=0;onlineMessage();connectOnlineRoom();break;
-    case'cfgOpp':SFX.btn();UI.cfg.opp=+t.dataset.v;renderLanding();break;
+    case'cfgOpp':SFX.btn();UI.cfg.opp=+t.dataset.v;UI.cfg.aiRoster=selectedAIKeys();renderLanding();break;
+    case'cfgAI':{
+      const key=t.dataset.key,keys=selectedAIKeys(),limit=Math.max(1,Math.min(3,Number(UI.cfg.opp)||1));
+      if(keys.includes(key))UI.cfg.aiRoster=keys.filter(item=>item!==key);
+      else if(keys.length<limit)UI.cfg.aiRoster=[...keys,key];
+      UI.aiRosterOpen=true;SFX.btn();renderLanding();document.querySelector('.ai-role-pick[data-key="'+key+'"]')?.focus({preventScroll:true});break;
+    }
+    case'toggleAIRoster':UI.aiRosterOpen=!UI.aiRosterOpen;SFX.btn();renderLanding();document.querySelector('.ai-roster-toggle')?.focus({preventScroll:true});break;
+    case'cfgAIClear':UI.cfg.aiRoster=[];UI.aiRosterOpen=true;SFX.btn();renderLanding();document.querySelector('.ai-roster-clear')?.focus({preventScroll:true});break;
     case'cfgChips':SFX.btn();UI.cfg.chips=+t.dataset.v;renderLanding();break;
     case'cfgPreset':{
       const p=CFG_PRESETS.find(x=>x.id===t.dataset.v);
@@ -7458,7 +7593,7 @@ document.addEventListener('click',e=>{
     case'closeCustom':if(t.classList.contains('cfg-modal-veil')&&e.target!==t)break;SFX.btn();UI.customOpen=false;renderLanding();break;
     case'toggleStageAdv':SFX.btn();UI.stageAdvOpen=!UI.stageAdvOpen;renderLanding();break;
     case'cfgReset':
-      SFX.btn();UI.cfg={opp:UI.cfg.opp,chips:30,stages:DEFAULT_STAGES(),vanguard:1,river:1};UI.stageAdvOpen=false;renderLanding();break;
+      SFX.btn();UI.cfg={opp:UI.cfg.opp,chips:30,stages:DEFAULT_STAGES(),vanguard:1,river:1,aiRoster:selectedAIKeys()};UI.stageAdvOpen=false;renderLanding();break;
     case'cfgBoardSet':{
       const k=t.dataset.k,v=Math.max(0,Math.min(2,+t.dataset.v||0));
       if(k==='vanguard'||k==='river')UI.cfg[k]=v;
